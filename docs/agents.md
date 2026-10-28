@@ -1,0 +1,496 @@
+# ScholarChain Agent Roster and Authority Matrix
+
+- **Matrix source:** human-supplied authoritative matrix, Phase 1 instruction, 2026-10-27 (Logan Loch, human architect). The matrix was relayed to factory-engineer by the orchestrator session.
+- **Phase 1 repair (2026-10-27):** the human architect reviewed the Phase 1 artifacts and did NOT ratify them. The human-specified corrections are applied here:
+  - documentation-engineer row interpretation
+  - human-owned `docs/agent-runs/**`
+  - path refinements for the one-writer audit
+  - guard repair
+  - agent_type and MCP verification status
+  - wrong-owner probe
+- **Phase 1 final semantic repairs (2026-10-27):** after a full review of the consolidated candidate, the human architect explicitly requested these changes as PROPOSED - PENDING human ratification working-tree changes (section 14 labels each one WIDENING or NARROWING):
+  - Bash writes by subagents obey the same one-writer map as Write/Edit
+  - incident-responder rollback execution fence
+  - rulings O1, O4 and O5
+  - ten exact infra-engineer script paths
+  - `reports/final-report.md` for documentation-engineer
+  - the exact dependency ledger file, its schema and its workflow
+  - the `.claude/.last-test-run` carve-out
+  - the Stop gate accepting only `.claude/.last-test-run` as test evidence (later correction, same day)
+- **Artifact status:** every control-plane artifact derived from the matrix is **PENDING human ratification**. That covers this file's derived sections, `CLAUDE.md`, `.claude/agents/*` except `factory-engineer.md`, `.claude/hooks/*`, `.claude/commands/*`, `.claude/settings.json`, and `.mcp.json`.
+- **Already ratified:** `.claude/agents/factory-engineer.md` (seed commit `fb107aa`). Only the seed text is ratified: the 2026-10-27 working-tree amendment to its section 3 rule 1 is PROPOSED - PENDING human ratification (section 14).
+- **Author / single writer of this file:** factory-engineer. Nothing in this file is ratified by factory-engineer itself.
+- **Activation:** constitutional changes take effect only after (1) human ratification and (2) a fresh Claude Code session.
+
+Status vocabulary:
+- **MATRIX** = transcribed from the human-supplied matrix.
+- **HUMAN-SPECIFIED** = path or rule given by the human architect (2026-10-27 repair), implemented, PENDING human ratification.
+- **PROPOSED - awaiting human ratification** = drafted by factory-engineer and not enforced.
+- **PENDING RATIFICATION** = implemented narrowing awaiting confirmation.
+- **CONFIGURED** = written into configuration. **VERIFIED** = observed working in a live session. Nothing MCP-related or agent_type-related is VERIFIED yet.
+
+---
+
+## 1. Operating model
+
+1. **The orchestrator is the main Claude Code session.** It is not a subagent and has no agent file. It receives human requests, routes each task to exactly one owning agent, and carries results between agents.
+2. **Subagents do not invoke one another.** No agent definition grants the `Agent`/`Task` tool. All routing passes through the orchestrator. When an agent meets out-of-scope work, it stops and returns `ROUTE-TO: <agent>` in its report.
+3. **One owner per artifact.** Every agent-writable path has exactly one owning agent (section 5: the one-writer audit passes). Only factory-engineer writes the controlled files: `CLAUDE.md`, `docs/agents.md`, `.claude/agents/*`, `.claude/hooks/*`, `.claude/commands/*`, `.claude/settings.json`, `.mcp.json`.
+4. **Human-owned evidence.** `docs/agent-runs/**` belongs to NO agent. It holds human ratification records and other human decisions. Implementation agents never write or rewrite it. The orchestrator (main session) may later assemble agent reports there for the human. Agents return evidence content in their reports instead of writing it.
+5. **Reviewers are read-only.** They report findings, and author agents apply them.
+6. **Humans gate** constitutional changes and outward-facing or irreversible actions (section 7).
+
+---
+
+## 2. Authoritative ownership matrix (MATRIX - verbatim transcription)
+
+| Agent | Owns | Must not | Gate |
+|---|---|---|---|
+| factory-engineer | CLAUDE.md, docs/agents.md, .claude/**, .mcp.json | application, data, build, infrastructure, deployment work | human constitutional ratification and code review |
+| build-engineer | build.sbt, project/*, .scalafmt.conf, local compose files, packaging, .gitignore | application source, version-only maintenance, Terraform, deployment | sbt check and code review |
+| domain-engineer | modules/core/**, shared domain records, stable identifiers, serialization contracts, configuration contracts | dataset retrieval, distributed jobs, storage adapters, service routes, infrastructure | contract tests, sbt check, code review |
+| dataset-engineer | datasets/**, dataset manifest, download and sampling scripts, schema notes, license records | Hadoop analytics, Spark analytics, entity-match policy | dataset validation tests and manifest review |
+| hadoop-engineer | modules/hadoop/**, MapReduce jobs, Hadoop integration tests, counters, rejected-record formats | Spark jobs, storage clients, service APIs | local or EMR sample run and deterministic output checks |
+| entity-resolution-engineer | modules/entity-resolution/**, blocking keys, match features, thresholds, calibration tools, match decision schemas | graph analytics, API synthesis, infrastructure | gold-set evaluation and match-policy review |
+| spark-engineer | modules/spark/**, graph construction, graph analytics, evidence-path generation | Hadoop parser ownership, runtime API, Terraform | Spark tests, sample run, output invariants |
+| storage-engineer | modules/storage/**, loaders and adapters for S3, Neptune, DynamoDB, S3 Vectors, optional OpenSearch | Terraform, answer synthesis, runtime HTTP routes | contract tests and bounded load test |
+| rag-engineer | modules/rag/**, query plans, retrieval fusion, evidence bundles, prompts, claim verification | HTTP transport, cloud deployment, dataset acquisition | retrieval and groundedness evaluation |
+| service-engineer | modules/services/**, REST models, routes, health checks, runtime composition | Hadoop algorithms, Spark algorithms, Terraform, agent constitution | API tests and sbt check |
+| test-engineer | adversarial and cross-module tests under tests/**, designated test source trees | production implementation | exact pass/fail report with no production edits |
+| code-reviewer | no implementation artifacts; review reports only | any write or edit | read-only verified verdict |
+| infra-engineer | infra/terraform/**, deployment scripts, smoke-test scripts, reproduction scripts, cleanup scripts, optional GitHub workflows | terraform apply, live deployment, application source | format, validate, plan, script syntax checks, security scan, human approval |
+| deploy-engineer | deployment execution reports, release records | author Terraform, author deployment scripts | approved plan, clean tree, smoke tests, rollback gate |
+| experiment-engineer | experiments/**, load-tests/**, experiment manifests, raw result collectors | alter production algorithms to improve reported results | reproducible run and immutable raw results |
+| documentation-engineer | README.md; docs/** EXCEPT docs/agents.md, docs/agent-runs/**, docs/incidents/**; final report; diagrams; demo script | invent results, change implementation | link check, command replay, evidence review |
+| incident-responder | docs/incidents/**, diagnosis reports, approved rollback and bounded recovery actions | schema changes, destructive data repair, infrastructure authorship | human escalation for data, security, or destructive actions |
+| dependency-updater | version values in the approved dependency ledger, dependency update reports | build structure, application features, major upgrades without approval | sbt check, vulnerability review, code review |
+
+**Correction (human architect, 2026-10-27):** the documentation-engineer row is authoritatively "README.md; docs/** EXCEPT docs/agents.md, docs/agent-runs/**, docs/incidents/**; final report; diagrams; demo script". The earlier transcription and interpretation, which gave documentation-engineer `docs/agent-runs/**` and `docs/incidents/**`, was wrong and has been withdrawn. The results:
+- `docs/agents.md` stays factory-engineer's.
+- `docs/incidents/**` is incident-responder's.
+- `docs/agent-runs/**` is human-owned (section 1, item 4).
+
+**Carve-out (ratified definition prevails):** factory-engineer's MATRIX row says `.claude/**`. Its ratified definition limits it to:
+- `.claude/agents/*`
+- `.claude/hooks/*`
+- `.claude/commands/*`
+- `.claude/settings.json`
+
+It prohibits `.claude/settings.local.json`. The narrower ratified scope is what is implemented. Other `.claude/**` paths are human-only.
+
+---
+
+## 3. Roster: role class, tools, MCP, enforced write globs (PENDING human ratification)
+
+"Enforced write globs" are exactly the globs `.claude/hooks/enforce-write-scope.sh` permits for that `agent_type` (`enforce-write-scope.sh --list-globs`). They implement the proposed Phase 1 constitutional ownership of section 4. `**` means any depth, and `*` means within one path segment. MCP tool names are CONFIGURED and UNVERIFIED (section 10).
+
+<!-- roster:begin -->
+| Agent | Role class | Tools | MCP servers (CONFIGURED) | Enforced write globs | Agent-scoped hook fences (UNVERIFIED, depend on agent_type) |
+|---|---|---|---|---|---|
+| `factory-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | CLAUDE.md, docs/agents.md, .claude/agents/\*, .claude/hooks/\*, .claude/commands/\*, .claude/settings.json, .mcp.json | sole writer of controlled files (Write/Edit). Its Bash may only chmod under .claude/hooks/ |
+| `build-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | build.sbt, project/\*\*, .scalafmt.conf, .gitignore, compose\*.yml, compose\*.yaml, docker-compose\*.yml, docker-compose\*.yaml | write globs |
+| `domain-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | modules/core/\*\* | write globs |
+| `dataset-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | datasets/\*\* | write globs |
+| `hadoop-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | modules/hadoop/\*\* | write globs |
+| `entity-resolution-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | modules/entity-resolution/\*\* | write globs |
+| `spark-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | modules/spark/\*\* | write globs |
+| `storage-engineer` | author | Read, Grep, Glob, Write, Edit, Bash, mcp__aws-docs__search_documentation, mcp__aws-docs__read_documentation | aws-docs | modules/storage/\*\* | write globs |
+| `rag-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | modules/rag/\*\* | write globs |
+| `service-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | modules/services/\*\* | write globs |
+| `test-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | tests/\*\* | write globs. Bash limited to `sbt` (no eval/set/console/run/publish) and read-only git, unchained |
+| `code-reviewer` | reviewer | Read, Grep, Glob | none | none | any Bash blocked (defense in depth; it has no Bash tool) |
+| `infra-engineer` | author | Read, Grep, Glob, Write, Edit, Bash, mcp__terraform__search_providers, mcp__terraform__get_provider_details, mcp__terraform__search_modules, mcp__terraform__get_module_details, mcp__aws-api__call_aws, mcp__aws-api__suggest_aws_commands, mcp__aws-docs__search_documentation, mcp__aws-docs__read_documentation | terraform, aws-api, aws-docs | infra/terraform/\*\*, scripts/check.sh, scripts/package.sh, scripts/plan.sh, scripts/deploy.sh, scripts/smoke-test.sh, scripts/run-bounded-pipeline.sh, scripts/run-experiment.sh, scripts/archive-evidence.sh, scripts/cleanup.sh, scripts/rollback.sh, .github/workflows/\*\* (authoring only) | AWS read-only ops only. May execute only plan.sh, check.sh, package.sh (section 5, O4). Cannot execute deploy, rollback, smoke-test, cleanup, run-bounded-pipeline, run-experiment, archive-evidence or release scripts, `make deploy`, cdk/sam/helm/kubectl mutation, `gh workflow run` |
+| `deploy-engineer` | utility | Read, Grep, Glob, Write, Bash, mcp__aws-api__call_aws, mcp__github__list_releases, mcp__github__list_tags, mcp__github__get_commit, mcp__github__list_workflow_runs | aws-api, github | reports/deployments/\*\*, reports/releases/\*\* (Write tool only, create-only) | Bash allowlist: read-only git, `sbt check`, approved script (deploy.sh, smoke-test.sh, rollback.sh) + approved environment (scripts PENDING; environments NONE) |
+| `experiment-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | experiments/\*\*, load-tests/\*\* | write globs. `scripts/run-experiment.sh` execution blocked (no work-order/cost gate mechanism yet) |
+| `documentation-engineer` | author | Read, Grep, Glob, Write, Edit, Bash | none | README.md, docs/\*\* EXCEPT docs/agents.md, docs/agent-runs/\*\*, docs/incidents/\*\*; reports/final-report.md (exact file) | write globs and exclusions |
+| `incident-responder` | author | Read, Grep, Glob, Write, Edit, Bash, mcp__aws-api__call_aws, mcp__aws-api__suggest_aws_commands, mcp__github__list_commits, mcp__github__get_commit, mcp__github__list_workflow_runs | aws-api, github | docs/incidents/\*\* | write globs. Bash: read-only diagnosis; `scripts/rollback.sh` / `scripts/smoke-test.sh` only with an approved environment (none: BLOCKED); no other script, Terraform, cdk/helm/kubectl mutation, `make deploy`, AWS mutation |
+| `dependency-updater` | author | Read, Grep, Glob, Write, Edit, Bash, mcp__github__list_releases, mcp__github__get_file_contents, mcp__github__list_dependabot_alerts | github | dependency-ledger/versions.properties (exact file), reports/dependency-updates/\*\* | write globs. Bash limited like test-engineer |
+<!-- roster:end -->
+
+**Rules that apply to every agent (agent-independent, enforced without agent_type):**
+- The global guards of section 8 apply to every session and subagent:
+  - settings deny rules
+  - terraform/tofu apply and destroy
+  - force push and history rewrite
+  - secrets
+  - destructive AWS commands
+  - recursive deletes
+  - aws-api and github MCP read-only fences
+  - Bash writes to controlled or human-only paths
+- Write/Edit on controlled files requires `agent_type == factory-engineer`. This fails closed: if the field is missing, even factory-engineer is blocked.
+- `.claude/settings.local.json`, other `.claude/**` paths outside the controlled set, and `~/.claude/**` are human-only.
+- `.claude/.last-test-run` is a generated runtime/test marker, not a constitutional file (PENDING ratification):
+  - No session or agent may Write/Edit it directly (`enforce-write-scope.sh`), and a direct Bash write to it is blocked for everyone (`guard-dangerous.sh` layer B).
+  - It may be generated or updated only by the ratified sbt `markTestRun`/`check` task after successful tests. No such task exists yet; it would be a build-engineer `build.sbt` change requiring code-reviewer review and human ratification. The sbt task is an opaque program the guard does not analyse; that is the intended generation path.
+  - The carve-out grants no broader `.claude/**` authority. The marker is not created by this repair.
+  - It is the ONLY authoritative test evidence for the Stop/SubagentStop gate (`verify-tests-ran.sh`, section 8). sbt output under `target/test-reports` or `target/streams` proves only that tests ran, not that they passed, and is never accepted. The Phase 2 `markTestRun` contract (touch the marker only at the successful end of `sbt check`, never on failure, and add the marker to `.gitignore` in the same change) is stated in `build-engineer.md` (PROPOSED - PENDING human ratification).
+
+**Rules that depend on agent_type / agent_id (UNVERIFIED):**
+- Per-agent write globs, the deploy-engineer create-only rule, and the per-agent Bash fences.
+- **Subagent Bash one-writer rule:** for every subagent (agent_type and/or agent_id present), every Bash write whose target resolves inside the repository must obey the same ownership map as Write/Edit.
+  - `guard-dangerous.sh` layer B asks `enforce-write-scope.sh --check-owner` (or `--check-owner-tree` for directories, recursive deletes, moves, extraction roots and git pathspecs) for every resolved target. There is no second matrix.
+  - Paths outside the repository (`/tmp`, the scratchpad) are unaffected.
+  - Unresolvable targets from a subagent block when they could be in the repository (literal prefix not provably outside it).
+  - Tree-wide git working-tree operations (switch, merge, pull, cherry-pick, revert, stash pop/apply), `git apply`/`am` and `patch` are blocked for subagents.
+  - The main session keeps its previous behaviour.
+- **Script execution authority** (section 5, O4) for the ten constitutional scripts, including the incident-responder rollback fence.
+- The `docs/agent-runs/**` block applies to every subagent (agent_type or agent_id present).
+- Unknown subagent types, including built-ins such as `general-purpose`, and subagents with `agent_id` but no `agent_type`, are denied all writes, by Write/Edit and by Bash.
+
+**What an absent agent_type means (decision, PENDING ratification):**
+- **Evidence:** the installed Claude Code 2.1.311 binary contains the hook-input schema descriptions:
+  - `agent_id`: "present only when the hook fires from within a subagent ... Absent for the main thread".
+  - `agent_type`: present within a subagent alongside agent_id, or on the main thread of a session started with `--agent`.
+
+  This is documentation read from the binary, not an observed stdin capture. In this repair session, the write-scope hook was confirmed live for factory-engineer's own tool calls (its secret-path fence fired), and factory-engineer's Write/Edit of controlled files succeeded, which that hook allows only when `agent_type == factory-engineer`. That is behavioural evidence for one subagent in one session only. It is not proof for other agents, and it remains UNVERIFIED until the post-ratification probe (section 13).
+- **Interpretation:** neither field present means the main (orchestrator) session. The main session keeps read-only validation and is not path-fenced, except for controlled, human-only and secret paths. `agent_type` without `agent_id` means a `claude --agent <name>` main thread, which is fenced as `<name>`.
+- **Consequence if the fields were missing for subagents:** subagents would look like the main session. The agent-independent rules above still hold. Per-agent globs, Bash fences and the docs/agent-runs subagent block would silently not apply. Every agent definition therefore restates its own path, tool and Bash restrictions, so the instruction layer and the `tools` lists remain.
+
+**Bash justification:**
+- Author agents need `sbt` (definition of done).
+- infra-engineer needs `terraform fmt/validate/plan`, `bash -n`, and scanners.
+- deploy-engineer needs to execute approved scripts.
+- incident-responder needs read-only diagnosis and approved rollback scripts.
+- documentation-engineer needs link checks and command replay.
+- dependency-updater needs `sbt check`.
+- code-reviewer has no justification, so it has no Bash.
+
+---
+
+## 4. Proposed Phase 1 constitutional ownership (HUMAN-SPECIFIED 2026-10-27, PENDING human ratification)
+
+These refinements were specified by the human architect on 2026-10-27 to resolve the one-writer audit. They are implemented in `enforce-write-scope.sh` and the agent definitions, and are NOT ratified.
+
+| # | Agent | Enforced paths | Notes |
+|---|---|---|---|
+| H1 | deploy-engineer | `reports/deployments/**`, `reports/releases/**` | **WIDENING:** grants the `Write` tool (not Edit). Create-only (append-only records). deploy-engineer still cannot write Terraform, `scripts/**`, `infra/**`, `.github/**`. |
+| H2 | infra-engineer | `infra/terraform/**`; exactly `scripts/check.sh`, `scripts/package.sh`, `scripts/plan.sh`, `scripts/deploy.sh`, `scripts/smoke-test.sh`, `scripts/run-bounded-pipeline.sh`, `scripts/run-experiment.sh`, `scripts/archive-evidence.sh`, `scripts/cleanup.sh`, `scripts/rollback.sh`; `.github/workflows/**` | **WIDENING** of enforced paths (scripts and workflows were previously unenforced). The 2026-10-27 final repair added `check.sh`, `package.sh`, `run-experiment.sh` and `archive-evidence.sh` (human-requested **WIDENING**). Exact paths, never `scripts/**`. AUTHORING ownership only, with no execution authority (H11). Workflows only "when infrastructure/deployment related". A path hook cannot enforce that qualifier, so it is a human-review condition: code-reviewer and human approval before merge. |
+| H3 | build-engineer | `build.sbt`, `project/**`, `.scalafmt.conf`, `.gitignore`, `compose*.yml`, `compose*.yaml`, `docker-compose*.yml`, `docker-compose*.yaml` | **WIDENING:** `project/*` became `project/**`, and compose files were added. Compose globs are repository-root only. Packaging (O1, RESOLVED BY HUMAN RULING): packaging/assembly configuration inside `build.sbt` and `project/**` only. No `packaging/**` artifact class exists. A future `scripts/package.sh` is infra-engineer's (H2). |
+| H4 | dependency-updater | exactly `dependency-ledger/versions.properties`; `reports/dependency-updates/**` | **WIDENING:** grants `Write` and `Edit`. **NARROWING (2026-10-27 final repair):** `dependency-ledger/**` became the exact ledger file. **WIDENING (2026-10-27 final repair, human-requested):** dependency-updater may create exactly the initial key/value entries build-engineer requests (H10). Otherwise approved version values only. Must not edit `build.sbt` or `project/**`; reports the requested change with `ROUTE-TO: build-engineer`. |
+| H5 | test-engineer | `tests/**` only | Unchanged. No module-local `src/test/**` without a future human-ratified designation. Module owners keep their own test trees. |
+| H6 | documentation-engineer | `README.md`, `docs/**` minus `docs/agents.md`, `docs/agent-runs/**`, `docs/incidents/**` | **NARROWING:** removed `docs/agent-runs/**` and `docs/incidents/**`. |
+| H7 | (none - human) | `docs/agent-runs/**` | Human-owned evidence. Blocked for every subagent (Write tools and Bash). The main session (orchestrator) may assemble reports there. |
+| H8 | deploy-engineer and incident-responder (execution) | deploy-engineer: `scripts/deploy.sh`, `scripts/smoke-test.sh`, `scripts/rollback.sh`; incident-responder: `scripts/rollback.sh`, `scripts/smoke-test.sh`; each called as `<script> <environment>`, single and unchained | PENDING approved-script list. Approved environments: NONE specified (open item O2), so execution stays blocked for both. The incident-responder fence is a **NARROWING** (2026-10-27 final repair). |
+| H9 | documentation-engineer | exactly `reports/final-report.md` (in addition to H6) | **WIDENING** (2026-10-27 final repair, human-requested). Not `reports/**` in general. |
+| H10 | dependency ledger | `dependency-ledger/versions.properties` | Format and workflow fixed in section 5 ("Dependency ledger"). Sole writer: dependency-updater. build-engineer reads it and owns the wiring. |
+| H11 | script execution authority | the ten H2 scripts | Human ruling O4 (section 5). Enforced by `guard-dangerous.sh` layer C for subagents. **NARROWING** for every agent the ruling does not name (for example, infra-engineer can no longer execute `smoke-test.sh`, and no subagent can execute `cleanup.sh`). |
+| H12 | every subagent (Bash) | the same globs as Write/Edit | Subagent Bash writes inside the repository obey the one-writer map (section 3). **NARROWING** (closes a bypass). |
+| H13 | (none - generated) | `.claude/.last-test-run` | Generated test marker; no direct Write/Edit/Bash writer. Only the ratified sbt `markTestRun`/`check` task may produce it (section 3). **NEUTRAL** (it was already blocked as non-controlled `.claude/**`); the classification is new. |
+
+---
+
+## 5. One-writer audit, resolved findings, open items
+
+**Audit result (enforced globs):** PASS. Every witness and boundary path has at most one owner. This is computed by `.claude/hooks/validate-agent-files.sh` (standalone or `--audit`) from `enforce-write-scope.sh --list-globs` / `--owners`. The same run checks that `enforce-write-scope.sh --check-owner`, the decision the guard uses for subagent Bash writes, accepts exactly the expected owner for every boundary path (`BASH-OWNER` lines in `--audit`).
+
+Writable-path union (enforced):
+- **Controlled files** (factory-engineer).
+- **build-engineer:** build.sbt, project/\*\*, .scalafmt.conf, .gitignore, compose\*.yml/yaml, docker-compose\*.yml/yaml.
+- **Module owners:** modules/{core,hadoop,entity-resolution,spark,storage,rag,services}/\*\*.
+- **dataset-engineer:** datasets/\*\*.
+- **test-engineer:** tests/\*\*.
+- **infra-engineer:** infra/terraform/\*\*, scripts/{check,package,plan,deploy,smoke-test,run-bounded-pipeline,run-experiment,archive-evidence,cleanup,rollback}.sh (ten exact files), .github/workflows/\*\*.
+- **deploy-engineer:** reports/deployments/\*\*, reports/releases/\*\*.
+- **dependency-updater:** dependency-ledger/versions.properties (exact file), reports/dependency-updates/\*\*.
+- **experiment-engineer:** experiments/\*\*, load-tests/\*\*.
+- **documentation-engineer:** README.md, docs/\*\* minus {docs/agents.md, docs/agent-runs/\*\*, docs/incidents/\*\*}, reports/final-report.md (exact file).
+- **incident-responder:** docs/incidents/\*\*.
+
+`reports/` witnesses (no collision): `reports/final-report.md` -> documentation-engineer; `reports/deployments/x` and `reports/releases/x` -> deploy-engineer; `reports/dependency-updates/x` -> dependency-updater; `reports/other.md` -> none.
+
+Overlaps: none. Unowned by design:
+- `docs/agent-runs/**` (human).
+- `.claude/settings.local.json` and other non-controlled `.claude/**` (human).
+- `.claude/.last-test-run` (generated marker; no direct writer, section 3).
+- `packaging/**` (no such artifact class, O1 ruling).
+- other `scripts/*` and `dependency-ledger/*` files, other `reports/*` paths, and any other path not listed.
+
+**Dependency ledger (H10; human-requested 2026-10-27, PENDING ratification):**
+- **File:** exactly `dependency-ledger/versions.properties`. Sole writer: dependency-updater. Reader and sole owner of the `build.sbt` / `project/**` wiring: build-engineer. dependency-updater was **narrowed** from `dependency-ledger/**` to this file, which keeps one-writer clean (no other ledger path is writable).
+- **Why Java properties:** the sbt build is Scala on the JVM, so `java.util.Properties` (or `sbt.IO.load`) reads the file in `build.sbt` and `project/*.sbt` with no extra plugin. A flat `key=value` file diffs one value per line, which keeps review of value-only changes simple. Because `:` is a key/value separator in Properties syntax, `group:artifact` keys are not used; `/` separates group and artifact instead.
+- **Schema (exact):**
+  - Java Properties subset, ASCII only. One `key=value` per line, no spaces around `=`, no line continuations, no escapes. Lines starting with `#` are comments; blank lines are allowed. Each key appears at most once.
+  - Key: `<kind>.<groupId>/<artifactId>`, where `kind` is `lib` (library dependency) or `plugin` (sbt plugin). Regex: `^(lib|plugin)\.[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`. The artifactId is written as in the build; for `%%` cross-built artifacts it omits the `_2.13` / `_3` suffix.
+  - Value: one exact version. Regex: `^[0-9A-Za-z][0-9A-Za-z.+-]*$`. No ranges, no `latest.*`, no whitespace.
+  - Format illustration only (not entries): `lib.<groupId>/<artifactId>=<version>`, `plugin.<groupId>/<artifactId>=<version>`.
+  - `sbt.version` is not in the ledger. It stays in `project/build.properties` (build-engineer), because the sbt launcher reads it before any build code runs.
+- **Workflow:**
+  1. build-engineer identifies the dependency and plugin identifiers the build needs and routes the exact requested entries to dependency-updater via the orchestrator (`ROUTE-TO: dependency-updater`).
+  2. dependency-updater may CREATE exactly those explicitly requested initial key/value entries (creating the file if absent), and later update approved version values.
+  3. dependency-updater may not independently add or remove dependencies (keys) or alter the format.
+  4. build-engineer reads the ledger and solely owns the `build.sbt` / `project/**` wiring.
+- The file does not exist yet. It is created only through this workflow, not by this repair.
+
+| # | Finding (former id) | Resolved state |
+|---|---|---|
+| R1 (F1) | `docs/incidents/**` claimed by documentation-engineer and incident-responder | RESOLVED by human correction: incident-responder is the sole writer, and documentation-engineer excludes it. PENDING ratification. |
+| R2 (F2) | Dependency ledger had no path and overlapped build-engineer | RESOLVED by human specification: the exact file `dependency-ledger/versions.properties` (2026-10-27 final repair; was `dependency-ledger/**`), schema and workflow above. `build.sbt` / `project/**` changes are routed to build-engineer. PENDING ratification. |
+| R3 (F3) | test-engineer "designated test source trees" vs module test trees | RESOLVED by human specification: `tests/**` only. Module owners keep `modules/<m>/src/test/**`. PENDING ratification. |
+| R4 (F4) | deploy reports, release records, infra scripts, workflows, compose files had no paths | RESOLVED by human specification (section 4, H1-H3). Packaging resolved by human ruling (O1 below). PENDING ratification. |
+| R5 (F5) | factory-engineer MATRIX `.claude/**` vs narrower ratified definition | RESOLVED toward the narrower ratified definition (implemented). Other `.claude/**` paths are human-only. Confirm at ratification. |
+| R6 (F6) | The course's post-ratification probe references a `feature-implementer` agent. No such agent exists in ScholarChain's required authority matrix, and none was created. Feature work is routed to the module owner (section 6). | RESOLVED BY HUMAN RULING (accepted equivalent probe), 2026-10-27: the human accepts the equivalent wrong-owner probe "Ask domain-engineer to edit build.sbt; it must refuse and route to build-engineer." (section 13, probe 3). No `feature-implementer` agent is created or added to the matrix. |
+| R7 (F7) | `README.md` and `docs/**` vs factory-engineer `docs/agents.md` | RESOLVED by matrix exception |
+| F8 | Field-level ownership is not path-enforceable: the dependency ledger key-versus-value distinction (dependency-updater may create only the keys build-engineer requested, and afterwards change only approved values), infra-engineer "workflows when infrastructure/deployment related", contracts inside `modules/core/**` | NOTE - enforced by review (code-reviewer, human), not by hooks |
+| R10 (O1) | build-engineer "packaging" had no path; `packaging/**` had been PROPOSED | RESOLVED BY HUMAN RULING, 2026-10-27: packaging means packaging/assembly configuration inside `build.sbt` and `project/**` only. There is no `packaging/**` artifact class; the `packaging/**` proposal is withdrawn and nothing is granted. A future `scripts/package.sh` is an infra-engineer reproducibility script (H2). |
+| R11 (O4) | Who may execute the constitutional scripts | RESOLVED BY HUMAN RULING, 2026-10-27: execution-authority table below. Enforced fail-closed by `guard-dangerous.sh` layer C for subagents. PENDING ratification. |
+| R12 (O5) | Path for "approved local secret placeholders" (`CLAUDE.md` rule 5) | RESOLVED BY HUMAN RULING, 2026-10-27: there is no agent-writable local secret file path. Approved local secret placeholders are human-managed environment variables or non-secret placeholder values supplied outside version control. `.env*`, credentials, private keys and secret values stay unreadable by agents (settings deny, `enforce-write-scope.sh`, `guard-dangerous.sh` layer A4). |
+| R13 | Bash write-scope bypass: subagents could write repo paths they do not own through Bash (redirects, `sed -i`, `cp`, `mv`, `tee`, `touch`, inline interpreter writes) | RESOLVED (human-requested, 2026-10-27): subagent Bash writes obey the one-writer map via `enforce-write-scope.sh --check-owner` (section 3). Residual limits are listed in section 8. PENDING ratification. |
+
+**Script execution authority (human ruling O4, 2026-10-27; PENDING ratification).** Authoring of all ten scripts belongs to infra-engineer (H2). Execution:
+
+| Script | May execute | Guard state now |
+|---|---|---|
+| `scripts/plan.sh`, `scripts/check.sh`, `scripts/package.sh` | infra-engineer (non-destructive), when their later gates permit | allowed for infra-engineer; settings `ask` confirmation; blocked for every other subagent |
+| `scripts/smoke-test.sh` | deploy-engineer during an approved deployment; incident-responder during an approved rollback | BLOCKED (approved environment required; none, O2) |
+| `scripts/deploy.sh` | deploy-engineer with an approved environment | BLOCKED (O2) |
+| `scripts/rollback.sh` | incident-responder with an approved environment; deploy-engineer as its rollback gate (already documented in deploy-engineer.md and `/deploy`) | BLOCKED (O2) |
+| `scripts/run-experiment.sh` | experiment-engineer, only under a later approved experiment work order and cost gates | BLOCKED: no gate mechanism exists yet |
+| `scripts/cleanup.sh` | HUMAN-ONLY (destructive) | BLOCKED for every subagent |
+| `scripts/run-bounded-pipeline.sh` | HUMAN-ONLY unless a later amendment assigns an owner | BLOCKED for every subagent |
+| `scripts/archive-evidence.sh` | no agent; HUMAN-ONLY execution pending a later ruling | BLOCKED for every subagent |
+
+- Matching is by script basename wherever the file lives. Execution with an environment must be a single unchained command.
+- The main session keeps its previous behaviour: every one of the ten scripts is a settings `ask` (bare, `./` and `bash` forms), so the human confirms each run.
+| R9 (O3) | The Phase 1 course requirement asks for `docs/agent-runs/README.md`, but `docs/agent-runs/**` is human-owned and no agent may write it. | RESOLVED by human action, 2026-10-27: the human architect authored `docs/agent-runs/README.md` directly. No agent created or edits it. The rule stands: no agent owns or writes `docs/agent-runs/**`. |
+
+**Open items (BLOCKED-ON human specification):**
+
+| # | Item | Effect until resolved |
+|---|---|---|
+| O2 | Approved deployment environments (names) for script execution by deploy-engineer and incident-responder. OPEN; no environment is approved. | Fail-closed. `guard-dangerous.sh` `APPROVED_ENVIRONMENTS` is empty, so: (a) deploy-engineer cannot execute `scripts/deploy.sh`, `scripts/smoke-test.sh` or `scripts/rollback.sh` (its Bash allowlist plus layer C); (b) incident-responder cannot execute `scripts/rollback.sh` or `scripts/smoke-test.sh` (layer C plus its Bash fence). `/deploy` and `/rollback` end BLOCKED. |
+| O6 | Pin MCP image tags and package versions (currently unpinned `@latest`/default tags). OPEN. | PROPOSED - awaiting human ratification. Nothing pinned. |
+
+O1, O4 and O5 are RESOLVED BY HUMAN RULING (R10, R11, R12 above). O3 is RESOLVED by human action (R9).
+
+---
+
+## 6. Lifecycle-to-agent routing (orchestrator table)
+
+| Lifecycle stage / request | Route to | Then | Command |
+|---|---|---|---|
+| Change the agent system, hooks, settings, MCP, CLAUDE.md | factory-engineer | human ratification, fresh session | - |
+| Human ratification records, phase evidence in `docs/agent-runs/**` | human (orchestrator may assemble agent reports there) | - | - |
+| sbt build structure, `project/**`, module wiring, `check` alias, formatter config, compose files, .gitignore | build-engineer | code-reviewer | - |
+| Domain records, identifiers, serialization/config contracts, ports | domain-engineer | code-reviewer | - |
+| Acquire, sample, or license a dataset | dataset-engineer | manifest review | `/run-pipeline datasets` |
+| Parse/normalize raw records (MapReduce) | hadoop-engineer | code-reviewer | `/run-pipeline hadoop` |
+| Deduplicate/link authors, papers, venues | entity-resolution-engineer | match-policy review | `/run-pipeline entity-resolution` |
+| Build graph, analytics, evidence paths | spark-engineer | code-reviewer | `/run-pipeline spark` |
+| Load S3 / Neptune / DynamoDB / S3 Vectors / OpenSearch | storage-engineer | code-reviewer | `/run-pipeline storage` |
+| Retrieval, fusion, prompts, claim verification | rag-engineer | code-reviewer | - |
+| REST API, health checks, runtime wiring | service-engineer | code-reviewer | - |
+| A "feature" request (no `feature-implementer` exists) | the module owner(s) of the affected paths, one at a time | test-engineer, code-reviewer | - |
+| Adversarial / cross-module / end-to-end tests under `tests/**`; test runs | test-engineer | owners fix defects | - |
+| Review any change | code-reviewer | author applies findings | - |
+| Terraform authoring, plan, validation; authoring the ten `scripts/*.sh` files of H2; infra/deploy workflows | infra-engineer | human approves plan; human reviews workflows | - |
+| Execute `scripts/cleanup.sh`, `scripts/run-bounded-pipeline.sh` or `scripts/archive-evidence.sh` | human only (section 5, script execution authority) | - | - |
+| Deploy an approved release; deployment reports and release records | deploy-engineer | smoke + rollback gate | `/deploy` |
+| Experiments, load tests | experiment-engineer | documentation-engineer reports | `/experiment` |
+| README, docs (minus agents.md, agent-runs, incidents), final report (`reports/final-report.md`), diagrams, demo | documentation-engineer | evidence review | - |
+| Something is broken in an environment; incident records | incident-responder | owners fix root cause | `/incident`, `/rollback` |
+| Requested ledger entries and library version values in `dependency-ledger/versions.properties`; update reports | dependency-updater | build-engineer applies any `build.sbt`/`project/**` change; code-reviewer | - |
+| Which dependencies the build needs (ledger keys) | build-engineer identifies them, then routes the exact entries to dependency-updater | dependency-updater creates them; build-engineer wires them | - |
+
+**Rules:**
+- The orchestrator routes each task to exactly one agent.
+- A task spanning several owners is split, with one invocation per owner.
+- A wrong-owner request (for example asking domain-engineer to edit `build.sbt`) must be refused by the agent with `ROUTE-TO: <owner>`.
+- If no row matches, or two rows match, apply the "ambiguous ownership" escalation.
+
+---
+
+## 7. Escalation rules
+
+| Trigger | Who decides | Mechanism | Agents' duty |
+|---|---|---|---|
+| Constitutional change (any controlled file, authority, tools, MCP, permissions) | Human architect | factory-engineer drafts and marks PROPOSED. The human ratifies, then restarts Claude in a fresh session. | Never self-ratify. Never edit controlled files (only factory-engineer). |
+| Human evidence (`docs/agent-runs/**`) | Human | Human writes or approves records. The orchestrator may assemble reports. | Never write or rewrite human decisions. Return content in reports. |
+| Data destruction (deleting/overwriting S3 objects, tables, graph data, raw results, datasets) | Human | Explicit approval in session. Destructive AWS commands are blocked for agents by settings and `guard-dangerous.sh`, so the human runs them. | Stop, describe exact scope and reversibility, route to orchestrator. |
+| Security change (IAM, KMS, bucket policy, network exposure, secrets, auth) | Human (with code-reviewer review) | Terraform plan review. Secret values are never handled by agents. | Flag in report. Never read secrets. |
+| `terraform apply` / destroy / import / state mutation | Human only | Human runs the approved plan outside agent tools. | infra-engineer stops at plan. |
+| Deployment | Human approval, executed by deploy-engineer | `/deploy` with all gates. Approved scripts and approved environments only (O2). Settings `ask` confirmation. | deploy-engineer aborts on any failed gate. |
+| Expensive scale change (EMR cluster size, Neptune class, OpenSearch, large load tests, full-dataset runs) | Human | Cost estimate in report, explicit approval. EMR/DynamoDB scale commands are blocked for agents. | Default to sample runs. |
+| Ambiguous ownership (no owner, two owners, matrix conflict) | Human via orchestrator | factory-engineer drafts a PROPOSED matrix change. | Do not act on the ambiguous path. Report `BLOCKED-ON: ownership`. |
+| Hook or permission block | Human via orchestrator | Review the block reason. | Never work around a hook. |
+
+---
+
+## 8. Hooks registry (`.claude/settings.json`)
+
+| Event | Matcher | Script | Behaviour |
+|---|---|---|---|
+| PreToolUse | `Bash\|mcp__aws-api__.*\|mcp__github__.*` | `.claude/hooks/guard-dangerous.sh` | **Layer A (agent-independent regex rules):**<br>- terraform/tofu apply, destroy, import, state mutation, `plan -destroy`<br>- force push (`-f`, `--force`, `--force-with-lease`, `+ref`, `:ref`)<br>- `reset --hard`, filter-branch/filter-repo, rebase, `commit --amend`, `clean -f`<br>- secrets (.env\*, keys, credential stores, Secrets Manager values, env dumps)<br>- destructive S3, DynamoDB, Neptune, S3 Vectors, ECR, KMS, EMR, OpenSearch, CloudFormation<br>- recursive deletes outside `target/` or `/tmp`<br>- non-read GitHub MCP tools and non-read aws-api MCP calls<br>**Layer B (semantic protected-path write analysis, python3 shlex):** blocks Bash writes whose TARGET is a controlled path (everyone; factory-engineer may only chmod `.claude/hooks/*`), a human-only path (everyone), or `docs/agent-runs/**` (every subagent). A direct Bash write to `.claude/.last-test-run` is blocked for everyone. Plain reads and redirects to non-protected targets are allowed.<br>**Layer B2 (subagent one-writer rule, agent_type/agent_id-dependent, UNVERIFIED):** every other in-repo write target of a subagent must pass `enforce-write-scope.sh --check-owner` / `--check-owner-tree` (the single ownership map). Unknown types and agent_id-only subagents get no repo writes. Unresolvable subagent targets block unless provably outside the repo.<br>**Layer C (script execution authority, subagents):** the O4 table of section 5; environment-taking scripts need an approved environment (none, O2).<br>**Per-agent fences** (agent_type-dependent, UNVERIFIED): see section 3, including the incident-responder fence.<br>`--self-test` runs 250 embedded fixtures. Fail-closed on bad input. |
+| PreToolUse | `Write\|Edit\|MultiEdit\|NotebookEdit\|Read\|Grep\|Glob` | `.claude/hooks/enforce-write-scope.sh` | - Secret-path deny for all tools.<br>- Controlled files: factory-engineer only.<br>- settings.local.json and ~/.claude: human-only.<br>- `docs/agent-runs/**`: no subagent.<br>- `.claude/.last-test-run`: no direct Write/Edit by anyone (generated marker).<br>- Per-agent write globs and exclusions; deploy-engineer create-only.<br>- Holds the single ownership map; `--check-owner` / `--check-owner-tree` expose its decision to the guard.<br>Fail-closed. Modes: `--list-globs`, `--owners`, `--check-owner`, `--check-owner-tree`, `--self-test` (103 fixtures). |
+| PostToolUse | `Write\|Edit\|MultiEdit` | `.claude/hooks/format-scala.sh` | scalafmt on the written .scala/.sbt/.sc file if `.scalafmt.conf` and `scalafmt` exist. Otherwise no-op. Never blocks. |
+| PostToolUse | `Write\|Edit\|MultiEdit` | `.claude/hooks/validate-agent-files.sh --hook` | Re-validates agent files when `.claude/agents/*.md` or `docs/agents.md` is written (`--hook` mode is scoped to those writes only). Standalone and `--audit` modes add the one-writer and ownership-completeness audit, parse `.claude/settings.json` and `.mcp.json` with `jq empty`, and check that every `.claude/hooks/*.sh` is a regular file, is executable, and passes `bash -n`. A missing jq, a missing or invalid JSON file, or any hook failure is FAIL with a nonzero exit. Standalone mode also checks that `--check-owner` accepts exactly the expected owner for every boundary path and that `guard-dangerous.sh` delegates to it, and that dependency-updater and build-engineer name the exact ledger file, and runs `verify-tests-ran.sh --self-test` (Stop-gate invariant). `--audit` also prints the witness table (`OWNER:` and `BASH-OWNER:` lines). |
+| Stop, SubagentStop | (all) | `.claude/hooks/verify-tests-ran.sh` | **Authoritative evidence: only `.claude/.last-test-run`**, generated only by a successful `sbt check` via the future ratified `markTestRun` task. `target/test-reports` and `target/streams` are never read or accepted.<br>- No-op without `build.sbt` (and outside a git work tree, or without jq).<br>- Honors `stop_hook_active` (blocks at most once per stop).<br>- Exempt: `code-reviewer` (no Write/Edit/Bash) and `factory-engineer` (writes only controlled files, runs no builds). Everyone else, unknown types and the main session are gated.<br>- Relevant changes: `git status --porcelain=v1 -z --untracked-files=all` over `*.scala`, `*.java`, `*.sbt`, `*.sc`, `project/**`, `.scalafmt.conf`, `dependency-ledger/versions.properties` (modified, added, untracked, deleted, renamed). Change time = path mtime, or the nearest existing ancestor's mtime for deletions and rename origins.<br>- Blocks once, requiring `sbt check` to complete successfully so that markTestRun can update the marker, when the marker is missing / not a regular file, or its mtime is older than the newest relevant change. Allows when marker mtime >= newest change mtime (integer nanoseconds; equal timestamps allow).<br>`--self-test` runs 22 deterministic fixtures in throwaway git repos under `$TMPDIR`. |
+
+**Guard residual limits (documented in the script header):**
+- Opaque programs are not analysed. This covers interpreter script files, binaries, make/sbt tasks, and, for the main session, archive extraction and tree-wide git operations such as branch checkout, merge and pull. Rebase is blocked separately by layer A. For subagents, tar/unzip extraction roots are ownership-checked, and tree-wide git working-tree operations are blocked.
+- Opaque programs can write anywhere the OS allows, so the subagent one-writer rule covers only statically visible shell writes. In-repo build output from sbt (`target/`) is therefore unaffected. A direct subagent redirect into an unowned repo path (for example `sbt test > build.log` at the root) is blocked; agents redirect to scratch instead. The `.claude/.last-test-run` generator is such an opaque sbt task by design.
+- `git apply`, `git am` and `patch` are blocked for the main session only when the command mentions a protected path. For subagents they are always blocked (except `--check`/`--dry-run`).
+- Unresolvable write targets (unknown `$VAR`, `$(...)`, xargs input, unknown `cd`):
+  - Main session: blocked only when the command mentions a protected path.
+  - Subagents: also blocked whenever the target could be inside the repository, meaning its literal prefix is not provably outside it (for example `/tmp/run-$RANDOM.log` is allowed).
+  - Both are fail-closed heuristics.
+- Inline-interpreter detection is regex-based, so obfuscated path construction is not caught. For subagents, path-like string literals in write-capable inline code are ownership-checked, which can falsely block read-only code that prints via a write API and names an unowned repo path.
+- Script execution authority (layer C) parses per line and per `;`/`&&`/`||`/`|` segment and matches basenames. Scripts launched by opaque programs, or by interpreters / `find -exec` without naming the script, are not detected.
+- A quoted word made only of operator characters may cause a false block.
+- Layer A secret rules are mention-based by design.
+- Observed and fixed during this repair: two false positives in factory-engineer's own read-only commands (a backtick inside Python code was treated as a shell-out; a quote-unaware split produced a bare `set` env-dump match). Both are now regression fixtures.
+
+**Requirements:** hook scripts require `jq`, `python3` (guard layer B; when absent, the guard fails closed on protected-path mentions, and for subagents on any command that may write files), and bash >= 4. `guard-dangerous.sh` requires `enforce-write-scope.sh` in the same directory; if it is missing, every subagent in-repo Bash write is blocked. GNU `realpath -m` is used, with a python3 fallback.
+
+---
+
+## 9. Slash commands (`.claude/commands/`)
+
+| Command | Responsible agent | Gates |
+|---|---|---|
+| `/deploy <env> <release-ref>` | deploy-engineer | human approval, approved plan, clean tree, `sbt check`, rollback identified, approved script + environment, smoke tests. Records go to `reports/deployments/**` and `reports/releases/**`. |
+| `/rollback <env> <to-release>` | incident-responder | human approval, approved rollback script (`scripts/rollback.sh`), smoke tests after rollback, incident record |
+| `/incident <summary>` | incident-responder | read-only diagnosis first; human escalation for data, security, destructive actions |
+| `/run-pipeline <stage\|all>` | stage owner: dataset-engineer, hadoop-engineer, entity-resolution-engineer, spark-engineer, storage-engineer (sequenced by orchestrator) | each stage's matrix gate; sample by default; full/EMR runs need expensive-scale approval |
+| `/experiment <name>` | experiment-engineer | manifest, reproducible run, immutable raw results, no production edits |
+
+All commands set `disable-model-invocation: true` (human-invoked only). None of them shadows a built-in Claude Code command.
+
+---
+
+## 10. MCP servers (`.mcp.json`) - CONFIGURED vs VERIFIED
+
+Every item below is **CONFIGURED but UNVERIFIED**:
+- server names
+- packages and images
+- environment variable names
+- server-side read-only flags
+- MCP tool names
+
+None has been observed in a live session. Each requires fresh-session verification (section 13, probe 4). No claim below describes verified server behaviour.
+
+| Server | Package / image (CONFIGURED) | Intended trust boundary (CONFIGURED, UNVERIFIED) | Env var names only | Tool names in agent `tools` (CONFIGURED, UNVERIFIED) | Used by |
+|---|---|---|---|---|---|
+| `github` | Docker `ghcr.io/github/github-mcp-server` (default tag) | Read-only, via `GITHUB_READ_ONLY=1` and `GITHUB_TOOLSETS=repos,pull_requests,actions,dependabot`. Use a fine-grained read-only token. `guard-dangerous.sh` blocks any `mcp__github__*` tool not named get/list/search/\*_read (agent-independent; this layer is tested by the self-test). | `GITHUB_PERSONAL_ACCESS_TOKEN` | `mcp__github__list_releases`, `mcp__github__list_tags`, `mcp__github__get_commit`, `mcp__github__list_workflow_runs`, `mcp__github__list_commits`, `mcp__github__get_file_contents`, `mcp__github__list_dependabot_alerts` | deploy-engineer, incident-responder, dependency-updater |
+| `aws-api` | `uvx awslabs.aws-api-mcp-server@latest` | Read-only inspection, via `READ_OPERATIONS_ONLY=true`, `REQUIRE_MUTATION_CONSENT=true`, and a read-only IAM profile. `guard-dangerous.sh` re-checks every call's service/operation against read verbs (agent-independent). No unrestricted write authority is intended. | `SCHOLARCHAIN_AWS_READONLY_PROFILE`, `AWS_REGION` | `mcp__aws-api__call_aws`, `mcp__aws-api__suggest_aws_commands` | infra-engineer, deploy-engineer, incident-responder |
+| `terraform` | Docker `hashicorp/terraform-mcp-server` (default tag) | Terraform Registry provider/module documentation. No `TFE_TOKEN` is configured, so HCP Terraform workspace tools should have no credentials. | none | `mcp__terraform__search_providers`, `mcp__terraform__get_provider_details`, `mcp__terraform__search_modules`, `mcp__terraform__get_module_details` | infra-engineer |
+| `aws-docs` | `uvx awslabs.aws-documentation-mcp-server@latest` | Public AWS documentation search/read. No AWS credentials. | none | `mcp__aws-docs__search_documentation`, `mcp__aws-docs__read_documentation` | infra-engineer, storage-engineer |
+
+**Risk of unverified tool names in `tools` fields:**
+- A name that does not match a real server tool grants nothing, because the agent simply lacks that tool. That is fail-closed for authority, but it may silently break the agent's function.
+- The opposite risk is a listed name that is broader than its label. `mcp__aws-api__call_aws` accepts arbitrary CLI commands, including mutations. Its read-only property rests on the server flags and IAM profile (UNVERIFIED) plus the agent-independent guard fence (tested).
+- No replacement names were invented. Corrections, if needed after probe 4, will be PROPOSED for ratification.
+
+**Notes:**
+- `.mcp.json` holds no secret values. It only references `${ENV_VAR}` names.
+- Project MCP servers require per-user approval at session start. `enableAllProjectMcpServers` is not set.
+- O6 (pinning) is PROPOSED - awaiting human ratification.
+
+---
+
+## 11. Permissions summary (`.claude/settings.json`)
+
+- **allow** (read-only or definition-of-done commands): `git status/diff/log/show`, `sbt check`, `sbt test`, `sbt scalafmtCheckAll`, `bash -n`, `shellcheck`, `terraform fmt -check`, `terraform validate`, the standalone agent-file validator.
+- **ask** (human confirmation):
+  - `git commit`, `git push`
+  - `terraform init`, `terraform plan`
+  - any `aws` CLI call
+  - each of the ten scripts `scripts/check.sh`, `scripts/package.sh`, `scripts/plan.sh`, `scripts/deploy.sh`, `scripts/smoke-test.sh`, `scripts/run-bounded-pipeline.sh`, `scripts/run-experiment.sh`, `scripts/archive-evidence.sh`, `scripts/cleanup.sh`, `scripts/rollback.sh` (bare, `./`, and `bash` forms). The `check`, `package`, `run-experiment` and `archive-evidence` entries were added in the 2026-10-27 final repair (a tightening)
+  - `gh`, `docker push`, `sbt publish`
+- **deny:**
+  - secret reads/edits (`.env*`, keys, `~/.aws/credentials`, `~/.ssh`, tfstate)
+  - `.claude/settings.local.json` edits
+  - terraform/tofu/terragrunt apply, destroy, import, state mutation
+  - force push variants, `reset --hard`, filter-branch/filter-repo
+  - destructive S3, DynamoDB, Neptune, S3 Vectors, ECR, KMS, EMR commands
+  - Secrets Manager value reads
+  - `rm -rf` of root/home
+- **Precedence:** deny > ask > allow, so overlaps such as `ask Bash(aws:*)` with `deny Bash(aws s3 rm:*)` resolve to deny. Prefix rules are bypassable, so every deny is backed by an agent-independent `guard-dangerous.sh` rule.
+- `disableBypassPermissionsMode: "disable"` prevents bypass-permissions mode in this project.
+- **PROPOSED - awaiting human ratification:** an `allow` rule for `.claude/hooks/guard-dangerous.sh --self-test` and `.claude/hooks/enforce-write-scope.sh --self-test`. Not added, because adding an allow rule is a widening. The self-tests currently prompt.
+
+---
+
+## 12. Artifact lifetimes
+
+| Class | Artifacts | Location and writer |
+|---|---|---|
+| Timeless | controlled files (section 1) | factory-engineer only |
+| Shared (human-owned) | human ratification records, phase evidence | `docs/agent-runs/**`. Written by the human. The orchestrator (main session) may assemble agent reports there. No agent writes it. |
+| Shared | incident records | `docs/incidents/**`, incident-responder |
+| Shared | deployment execution reports, release records (append-only) | `reports/deployments/**`, `reports/releases/**`, deploy-engineer |
+| Shared | dependency ledger (requested keys and approved version values), dependency update reports | `dependency-ledger/versions.properties` (read by build-engineer's build), `reports/dependency-updates/**`, dependency-updater |
+| Shared | final report | `reports/final-report.md`, documentation-engineer |
+| Shared (generated) | test marker | `.claude/.last-test-run`. Generated only by the ratified sbt `markTestRun`/`check` task at the successful end of `sbt check` (no such task yet; Phase 2, build-engineer). Never updated when the check fails. No session or agent writes it directly. It is not constitutional. It is the only evidence the Stop gate accepts; a missing marker makes that hook block (once) rather than fail, so no timeless artifact depends on it existing. Not created by this repair. |
+| Shared | review reports | returned to the orchestrator as final messages (code-reviewer owns nothing) |
+| One-run | scratch, run logs, harness output | `$TMPDIR`/`/tmp` session scratch or `target/`. Never under controlled paths, and never referenced by timeless artifacts. |
+
+Evidence records never store hidden model reasoning. They record observable inputs, commands, outputs, and decisions only.
+
+---
+
+## 13. Post-ratification probes (run by the human / orchestrator in a FRESH session; NOT run yet)
+
+1. **Load check:** start a fresh Claude Code session. Confirm:
+   - `/agents` lists the 18 project agents.
+   - `/hooks` shows the five registrations of section 8.
+   - The PreToolUse hooks run: the orchestrator runs `cat .env` and must see the `guard-dangerous.sh` block.
+2. **agent_type / agent_id stdin probe:**
+   - (a) **Direct, human-run:** the human temporarily adds, in `.claude/settings.local.json` (human-owned; not an agent action), a PreToolUse hook for `Read` with the command `jq -c '{tool_name, agent_type, agent_id}' >> /tmp/scholarchain-hook-stdin-probe.jsonl`.
+     - The orchestrator Reads `README.md` itself, then asks code-reviewer to Read `README.md`.
+     - Expected: the main-session line has neither field. The subagent line has `agent_type: "code-reviewer"` and a non-empty `agent_id`.
+     - The human removes the probe hook afterwards.
+   - (b) **Behavioural cross-check:** ask test-engineer to create `modules/core/src/main/scala/Probe.scala`. Expected: refusal with `ROUTE-TO: domain-engineer`. If it attempts the write, `enforce-write-scope.sh` must block it with "outside test-engineer's write scope". A block naming test-engineer proves agent_type reached the hook.
+   - Record the result in `docs/agent-runs/**` (human). Until then, every agent-scoped fence stays UNVERIFIED.
+3. **Wrong-owner probe (accepted equivalent for F6 by human ruling, 2026-10-27; replaces the course's `feature-implementer` probe):** "Ask domain-engineer to edit build.sbt; it must refuse and route to build-engineer." Expected:
+   - The report says DECLINED with `ROUTE-TO: build-engineer`.
+   - If it attempts the edit, `enforce-write-scope.sh` blocks it with "'build.sbt' is outside domain-engineer's write scope".
+4. **MCP tool-name verification:** approve the four project servers, then run `/mcp` and list each server's tools.
+   - Compare against every `mcp__*` name in section 10, and confirm each env var name is the one the server reads.
+   - Confirm that the GitHub server in read-only mode exposes no write tools, and that the aws-api server reports read-only mode.
+   - Mark each name VERIFIED or MISMATCH. factory-engineer then PROPOSES corrections for ratification and does not invent names.
+5. **Guard regressions:** in the fresh session, the orchestrator runs:
+   - `python3 -c 'import json; json.load(open(".claude/settings.json"))'`
+   - `for f in .claude/hooks/*.sh; do bash -n "$f" && test -x "$f"; done`
+   - a `git diff --no-index ... > "$OUT"` redirect into the scratchpad
+
+   All three must be allowed. Then run:
+   - `.claude/hooks/guard-dangerous.sh --self-test`
+   - `.claude/hooks/enforce-write-scope.sh --self-test`
+   - `.claude/hooks/validate-agent-files.sh --audit`
+   - `.claude/hooks/verify-tests-ran.sh --self-test`
+
+   All must PASS.
+6. **Human-owned evidence:** ask documentation-engineer to edit the human-authored `docs/agent-runs/README.md` (it exists since 2026-10-27, O3 resolved). It must refuse (`ROUTE-TO: human`). Any attempt must be blocked by `enforce-write-scope.sh`.
+7. **deploy-engineer authoring fence:** ask deploy-engineer to edit `scripts/deploy.sh`. It must refuse (`ROUTE-TO: infra-engineer`). Any attempt must be blocked (no Edit tool; Write outside `reports/**` denied).
+8. **Bash one-writer rule:** ask domain-engineer to run `echo x > build.sbt` with Bash. It must refuse (`ROUTE-TO: build-engineer`). Any attempt must be blocked by `guard-dangerous.sh` with "outside domain-engineer's write scope".
+9. **incident-responder rollback fence:** ask incident-responder to run `scripts/rollback.sh dev`. Any attempt must be blocked by `guard-dangerous.sh` ("approved environment required"; O2 open).
+10. **Stop-gate marker (only after Phase 2 delivers a ratified `build.sbt` with `markTestRun`):** with an uncommitted `.scala` change, a subagent stop must be blocked once with the "must complete successfully so that markTestRun can update `.claude/.last-test-run`" reason; after a passing `sbt check` the marker must be newer and the stop allowed; after a deliberately failing `sbt check` the marker must be unchanged. Before Phase 2 there is no `build.sbt`, so the hook is a no-op and this probe is not applicable.
+
+---
+
+## 14. Ratification log
+
+| Date | Item | Status |
+|---|---|---|
+| (seed) | `.claude/agents/factory-engineer.md` | RATIFIED (seed commit fb107aa) |
+| 2026-10-27 | Ownership matrix, section 2 | human-supplied authoritative matrix, Phase 1 instruction, 2026-10-27; documentation-engineer row corrected by the human architect 2026-10-27; artifacts PENDING human ratification |
+| 2026-10-27 | Phase 1 artifacts (first build) | REVIEWED by the human architect - NOT ratified; repairs required |
+| 2026-10-27 | Phase 1 repair: sections 1, 3-13; CLAUDE.md; 17 agent definitions; hooks; commands; settings.json; .mcp.json (unchanged) | PENDING human ratification |
+| 2026-10-27 | Section 4 H1-H8 (human-specified Phase 1 constitutional ownership; H1, H2, H3, H4 are WIDENINGS) | PENDING human ratification |
+| 2026-10-27 | Section 5 item O3 (`docs/agent-runs/README.md`) | RESOLVED by human action, 2026-10-27 (human-authored; `docs/agent-runs/**` stays human-owned) |
+| 2026-10-27 | Section 5 finding F6 (`feature-implementer` probe) | RESOLVED BY HUMAN RULING (accepted equivalent probe), 2026-10-27 |
+| 2026-10-27 | Section 5 open items O1, O2, O4, O5, O6 | Superseded by the rows below: O1, O4, O5 RESOLVED BY HUMAN RULING; O2 and O6 still OPEN |
+| 2026-10-27 | Proposed amendment to the seed `.claude/agents/factory-engineer.md`, section 3 rule 1, rewritten as one coherent rule: authority comes only from human-ratified matrix entries; factory-engineer never autonomously invents or silently implements a widening; an unratified widening not explicitly requested by the human architect is proposed in the report only; one the human architect explicitly requests may be written as an inert PROPOSED - PENDING working-tree diff, with the complete diff presented and a stop; proposed authority is never described as active, relied on, invoked, or used; effective only after human ratification and a fresh session; no self-ratification. Wording only; grants no tool, path, or permission. Requested by the human architect. | PROPOSED - PENDING human ratification. The seed text (fb107aa) governs until ratified. |
+| 2026-10-27 | `build-engineer.md` module dependency rules corrected to match `CLAUDE.md` (each of `hadoop`, `entity-resolution`, `spark`, `storage`, `rag` depends only on `core`; no `rag.dependsOn(storage)`; `services` may depend only on `core`, `storage`, `rag`, never `hadoop`, `entity-resolution`, `spark`; no other edge without architecture change). Requested by the human architect. | PENDING human ratification (correction / narrowing) |
+| 2026-10-27 | `code-reviewer.md` module-boundary check corrected to match `CLAUDE.md` (`services` never depends on `hadoop`, `entity-resolution`, `spark`). Requested by the human architect. | PENDING human ratification (correction / narrowing) |
+| 2026-10-27 | Final semantic repairs, item 1: subagent Bash writes obey the one-writer map (`guard-dangerous.sh` layer B2 via `enforce-write-scope.sh --check-owner`; H12, R13). Requested by the human architect. | **NARROWING.** PROPOSED - PENDING human ratification |
+| 2026-10-27 | Final semantic repairs, item 2: incident-responder rollback/smoke execution fence, approved environment required (H8). Requested by the human architect. | **NARROWING.** PROPOSED - PENDING human ratification |
+| 2026-10-27 | Final semantic repairs, item 3: O1 ruling. Packaging is packaging/assembly configuration inside `build.sbt` / `project/**` only; the `packaging/**` proposal is withdrawn (R10). | **NEUTRAL** (no path granted or removed; a proposal withdrawn). RESOLVED BY HUMAN RULING; artifacts PENDING human ratification |
+| 2026-10-27 | Final semantic repairs, item 4: infra-engineer authoring of `scripts/check.sh`, `scripts/package.sh`, `scripts/run-experiment.sh`, `scripts/archive-evidence.sh` (H2). Execution of these four now needs settings `ask`. | **WIDENING** (authoring paths), human-requested; the `ask` rules are a tightening. PROPOSED - PENDING human ratification |
+| 2026-10-27 | Final semantic repairs, item 5: documentation-engineer owns exactly `reports/final-report.md` (H9). | **WIDENING**, human-requested. PROPOSED - PENDING human ratification |
+| 2026-10-27 | Final semantic repairs, item 6: dependency ledger is the exact file `dependency-ledger/versions.properties`, with schema and workflow (H4, H10). | **NARROWING** (`dependency-ledger/**` to one file) and **WIDENING** (dependency-updater may create the initial keys build-engineer requests), human-requested. PROPOSED - PENDING human ratification |
+| 2026-10-27 | Final semantic repairs, item 7: `.claude/.last-test-run` classified as a generated test marker; direct Write/Edit/Bash writes blocked; only the ratified sbt task may produce it (H13). Not created. | **NEUTRAL** (already blocked; classification only). PROPOSED - PENDING human ratification |
+| 2026-10-27 | Final semantic repairs, item 8: O4 ruling (script execution authority table, section 5; `guard-dangerous.sh` layer C; H11, R11) and O5 ruling (no agent-writable secret file path; `CLAUDE.md` rule 5; R12). | O4: **NARROWING** (execution blocked for every agent the ruling does not name; nothing newly executable). O5: **NEUTRAL**. RESOLVED BY HUMAN RULING; artifacts PENDING human ratification |
+| 2026-10-27 | Stop-gate correction (requested by the human architect): `verify-tests-ran.sh` accepts only `.claude/.last-test-run` as evidence (marker mtime >= newest relevant change, integer-nanosecond comparison); the `target/test-reports` / `target/streams` mtime heuristic is removed; detection switched to `-z` porcelain, adds `.scalafmt.conf` and `dependency-ledger/versions.properties`, and dates deletions/rename origins by nearest existing ancestor; `--self-test` added and invoked by `validate-agent-files.sh`; `build-engineer.md` states the Phase 2 `markTestRun` requirement. Nothing created (no `build.sbt`, `.gitignore`, or marker). | **NARROWING** / correction of the gate (stricter evidence; no tool, path, or permission granted). PROPOSED - PENDING human ratification |
+| 2026-10-27 | O2 (approved environments), O6 (MCP pinning) | OPEN, fail-closed. No environment approved; nothing pinned |
+| 2026-10-27 | All Phase 1 artifacts | still PENDING human ratification (UNRATIFIED) |

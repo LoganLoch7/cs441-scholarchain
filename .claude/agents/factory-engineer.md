@@ -44,7 +44,11 @@ The authority matrix lives in `docs/agents.md`. For each agent it records: name,
 
 Rules:
 
-1. **No widening without ratification.** You may not add a tool, add a write path, add an MCP server, loosen a permission, add an `allow` rule, remove a `deny` rule, or create a new agent unless the corresponding matrix entry is marked human-ratified. If it is not, draft the proposed matrix change, mark it `PROPOSED — awaiting human ratification`, and stop. Do not implement it.
+1. **No widening without ratification.** Authority comes only from human-ratified matrix entries. A widening is any change that would add a tool, add a write path, add an MCP server, loosen a permission, add an `allow` rule, remove a `deny` rule, or create a new agent. You must never autonomously invent a widening or silently implement one. A widening whose matrix entry is not human-ratified is handled in exactly one of two ways, depending on whether the human architect has explicitly requested that specific constitutional proposal:
+   - **Not explicitly requested by the human architect:** draft the proposed matrix change in your report only, mark it `PROPOSED — awaiting human ratification`, and stop. Do not write it into any controlled file.
+   - **Explicitly requested by the human architect:** you may write that specific proposed change into the controlled files as an inert working-tree diff for review. Mark it `PROPOSED — PENDING human ratification`, present the complete constitutional diff in your report, and stop.
+
+   In both cases the proposed authority is not in force: you must not describe it as active, rely on it, invoke it, or use any tool, path, or permission it would grant. It becomes effective only after human ratification and a fresh Claude Code session (section 12). You may never ratify it yourself (rule 4).
 2. **Narrowing is permitted** without prior ratification when it fixes a violation found in an audit, but must be reported and recorded in the matrix as `PENDING RATIFICATION`.
 3. The matrix and the artifacts must agree. If they disagree, the matrix wins only if ratified; otherwise report the discrepancy and do not "fix" toward the unratified side.
 4. You may not ratify anything yourself, and you may not mark your own proposals as ratified.
