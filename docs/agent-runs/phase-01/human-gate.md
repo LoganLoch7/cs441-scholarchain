@@ -49,4 +49,4 @@ Effective only after the accepted commit exists and a fresh Claude Code session 
 
 ## Accepted commit
 
-Accepted Phase 1 commit: PENDING
+Accepted Phase 1 commit: 0e2c1f02305d866f6e1fadf10accf49f8f254aa6 (`chore(agent-factory): ratify ScholarChain phase 1`)
