@@ -54,4 +54,4 @@ The human architect personally copied the two ratified candidates into the repos
 - O6 (MCP version pinning) remains OPEN, fail-closed.
 - Nothing has been deployed.
 - Phase 2 rev3 has not started.
-- Commit hash: not yet recorded.
+- Accepted amendment commit: `83acec58e72f8c6bcc821f663d5bc4acf9c04917`.
