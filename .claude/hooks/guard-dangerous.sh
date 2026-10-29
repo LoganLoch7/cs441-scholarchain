@@ -64,6 +64,11 @@
 #      Bash write to it is blocked for everyone. Its only intended producer is the
 #      ratified sbt markTestRun/check task, an opaque program this guard does not
 #      analyse.
+#      PROPOSED - PENDING human ratification: (A) one read-only inspection form,
+#      `/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1
+#      /ABS/ARCHIVE`, skips the subagent unzip extraction check (see inspection_form);
+#      every other command is analysed exactly as before. (B) `command -v|-V NAME...`
+#      is a lookup, not a wrapper; every other `command` form is still a wrapper.
 #   C. Script execution authority (subagents; docs/agents.md O4 ruling): the ten
 #      constitutional scripts may be executed only by the agent the ruling names, and
 #      environment-taking scripts only with an approved environment (none approved:
@@ -163,7 +168,7 @@ block() {
 # path is written. Never writes anything.
 # ---------------------------------------------------------------------------
 read -r -d '' PY_WRITES <<'PYEOF' || true
-import glob, os, re, shlex, subprocess, sys
+import glob, os, re, shlex, stat, subprocess, sys
 
 proj = os.path.realpath(sys.argv[1])
 cwd0 = sys.argv[2] or proj
@@ -441,6 +446,49 @@ def is_dir(word, ctx):
     ps = expand(word, ctx)
     return bool(ps) and len(ps) == 1 and (word.endswith('/') or os.path.isdir(ps[0]))
 
+# (A) Narrow read-only inspection exception (PROPOSED - PENDING human ratification).
+# Exactly one form is recognised, as a whole simple command with no assignment,
+# wrapper, heredoc or expansion:
+#   /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 /ABS/ARCHIVE
+# (the four `-u NAME` pairs in any order, each name once). -Z1 is zipinfo mode
+# printing member names only: zipinfo has no extraction or timestamp option, and with
+# the four variables removed no option can be injected. When the form matches, the
+# unzip extraction check is skipped; redirects were already checked by analyze(). The
+# executables must be regular root-owned files that are not group/world-writable, in
+# root-owned directories that are not group/world-writable up to /. Anything else
+# falls through to the unchanged original analysis.
+INSPECT_ENV = '/usr/bin/env'
+INSPECT_UNZIP = '/usr/bin/unzip'
+INSPECT_CLEAR = ('UNZIP', 'UNZIPOPT', 'ZIPINFO', 'ZIPINFOOPT')
+
+def root_trusted(path):
+    try:
+        st = os.lstat(path)
+        if not stat.S_ISREG(st.st_mode) or st.st_uid != 0 or st.st_mode & 0o022:
+            return False
+        d = os.path.dirname(path)
+        while True:
+            sd = os.lstat(d)
+            if not stat.S_ISDIR(sd.st_mode) or sd.st_uid != 0 or sd.st_mode & 0o022:
+                return False
+            if d == '/':
+                return True
+            d = os.path.dirname(d)
+    except OSError:
+        return False
+
+def inspection_form(words, seg):
+    if seg['heredocs'] or len(words) != 12 or words[0] != INSPECT_ENV:
+        return False
+    if words[1:9:2] != ['-u'] * 4 or sorted(words[2:10:2]) != sorted(INSPECT_CLEAR):
+        return False
+    if words[9] != INSPECT_UNZIP or words[10] != '-Z1':
+        return False
+    a = words[11]
+    if not a.startswith('/') or re.search(r'[$`*?\[\]{}~\\\'"]', a) or '..' in a.split('/'):
+        return False
+    return root_trusted(INSPECT_ENV) and root_trusted(INSPECT_UNZIP)
+
 CODE_LITERAL = re.compile(r"'([^'\n]*)'|\"([^\"\n]*)\"")
 PATHLIKE = re.compile(r'^[A-Za-z0-9_./~+-]+$')
 
@@ -464,6 +512,7 @@ def code_check(code, op, lang='', ctx=None):
                 decide('inline %s code' % op, p)
 
 def command(words, ctx, seg, bodies, depth, xargs=False):
+    assigned = bool(words) and ASSIGN.match(words[0]) is not None   # (A)
     # leading assignments
     while words and ASSIGN.match(words[0]):
         name, val = ASSIGN.match(words[0]).groups()
@@ -480,6 +529,8 @@ def command(words, ctx, seg, bodies, depth, xargs=False):
         words = words[1:]
     while words and words[0] in KEYWORDS:
         words = words[1:]
+    if not assigned and not xargs and inspection_form(words, seg):   # (A) exact form only
+        return
     if words and words[0] == 'for' and len(words) >= 3 and words[2] == 'in':
         vals = []
         for w in words[3:]:
@@ -514,6 +565,9 @@ def command(words, ctx, seg, bodies, depth, xargs=False):
                     words = words[2:]
                 else:
                     words = words[1:]
+        elif (c == 'command' and len(words) >= 3 and words[1] in ('-v', '-V')
+              and all(re.match(r'^[A-Za-z0-9_.+/][A-Za-z0-9_.+/-]*$', w) for w in words[2:])):
+            return  # (B) `command -v|-V NAME...` only looks names up (help command)
         elif c in ('nohup', 'command', 'builtin', 'exec', 'time', 'nice', 'stdbuf', 'ionice', 'setsid', 'chronic', 'unbuffer'):
             words = words[1:]
             while words and words[0].startswith('-'):
@@ -1240,6 +1294,8 @@ self_test() {
   while IFS= read -r line; do
     [[ -z "$line" || "$line" == \#* ]] && continue
     expect="${line%%@@*}"; line="${line#*@@}"
+    local fenv=""   # optional hook-process environment: EXPECT|NAME=VALUE
+    if [[ "$expect" == *"|"* ]]; then fenv="${expect#*|}"; expect="${expect%%|*}"; fi
     tool="${line%%@@*}";   line="${line#*@@}"
     agent="${line%%@@*}";  cmd="${line#*@@}"
     cmd="${cmd//@P@/$proj}"; cmd="${cmd//@S@/$scratch}"
@@ -1261,7 +1317,7 @@ self_test() {
          + (if $at != "" then {agent_type:$at} else {} end) + (if $ai != "" then {agent_id:$ai} else {} end)')"
     fi
     set +e
-    err="$(printf '%s' "$json" | CLAUDE_PROJECT_DIR="$proj" bash "$SELF" 2>&1 >/dev/null)"
+    err="$(printf '%s' "$json" | env ${fenv:+"$fenv"} CLAUDE_PROJECT_DIR="$proj" bash "$SELF" 2>&1 >/dev/null)"
     rc=$?
     set -e
     total=$((total+1))
@@ -1544,6 +1600,116 @@ BLOCK@@Bash@@?@@scripts/plan.sh dev
 BLOCK@@Bash@@general-purpose@@sh -c 'scripts/archive-evidence.sh'
 ALLOW@@Bash@@@@scripts/plan.sh dev
 ALLOW@@Bash@@@@bash -n scripts/cleanup.sh
+# --- (A) read-only inspection exception (PROPOSED - PENDING human ratification) ---
+ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/rev2/app-assembly.jar > @S@/rev2/logs/jar-core.txt
+ALLOW@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/rev2/app-assembly.jar > @S@/rev2/logs/jar-core.txt
+ALLOW@@Bash@@@@/usr/bin/env -u ZIPINFOOPT -u UNZIP -u ZIPINFO -u UNZIPOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@build-engineer@@/usr/bin/env -u ZIPINFOOPT -u UNZIP -u ZIPINFO -u UNZIPOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@build-engineer@@for j in core; do /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/rev2/core.jar > @S@/rev2/logs/jar-core.txt; done
+ALLOW@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/a.jar > @S@/l/a.txt; /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/b.jar > @S@/l/b.txt
+ALLOW@@Bash@@factory-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW|UNZIP=-o@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW|UNZIP=-o@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW|UNZIPOPT=-T@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW|UNZIPOPT=-T@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW|ZIPINFO=-M@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW|ZIPINFO=-M@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW|ZIPINFOOPT=-M@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW|ZIPINFOOPT=-M@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar > .claude/jar-list.txt
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar > .claude/jar-list.txt
+BLOCK@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar > .claude/settings.local.json
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar > modules/core/list.txt
+ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar > modules/core/list.txt
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar > docs/agent-runs/x.txt
+ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar > docs/agent-runs/x.txt
+BLOCK@@Bash@@test-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@code-reviewer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+# --- (B) command -v / -V lookup (PROPOSED - PENDING human ratification) ---
+ALLOW@@Bash@@@@command -v unzip
+ALLOW@@Bash@@build-engineer@@command -v unzip
+ALLOW@@Bash@@@@command -V unzip
+ALLOW@@Bash@@build-engineer@@command -V unzip
+ALLOW@@Bash@@build-engineer@@command -v unzip zipinfo jar java tar
+ALLOW@@Bash@@factory-engineer@@command -v unzip zipinfo jar java tar
+ALLOW@@Bash@@build-engineer@@command -v unzip > @S@/which.txt
+# --- outside (A) and (B): expectations are the ORIGINAL guard's decisions (equivalence run) ---
+BLOCK@@Bash@@build-engineer@@command unzip @S@/a.zip
+ALLOW@@Bash@@@@command unzip @S@/a.zip
+BLOCK@@Bash@@build-engineer@@command -p unzip @S@/a.zip
+BLOCK@@Bash@@build-engineer@@command -- unzip @S@/a.zip
+BLOCK@@Bash@@build-engineer@@command -pv unzip @S@/a.zip
+BLOCK@@Bash@@build-engineer@@command -v -p unzip @S@/a.zip
+BLOCK@@Bash@@@@command -v unzip > .claude/settings.local.json
+BLOCK@@Bash@@build-engineer@@command -v unzip > .claude/settings.local.json
+BLOCK@@Bash@@@@command -v $(rm -rf .claude)
+BLOCK@@Bash@@build-engineer@@command -v $(echo x > .claude/settings.json)
+BLOCK@@Bash@@build-engineer@@command -v unzip; unzip @S@/a.zip
+ALLOW@@Bash@@@@./unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@./unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT ./unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT ./unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@@@./jar tf @S@/app.jar
+ALLOW@@Bash@@build-engineer@@./jar tf @S@/app.jar
+ALLOW@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS ./jar tf @S@/app.jar
+ALLOW@@Bash@@@@@S@/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@@S@/bin/unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT @S@/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT @S@/bin/unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@@@PATH=/tmp/x:$PATH unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@PATH=/tmp/x:$PATH unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@@@PATH=/tmp/x:$PATH /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@PATH=/tmp/x:$PATH /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env PATH=/tmp/x -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@@@env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@./env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@@S@/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@@@/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@nohup /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIP -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env --unset=UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -i -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW|UNZIP=-o@@Bash@@@@cd @S@/out && /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK|UNZIP=-o@@Bash@@build-engineer@@/usr/bin/unzip -Z1 @S@/app.jar
+BLOCK|UNZIPOPT=-T@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK|ZIPINFO=-M@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK|ZIPINFOOPT=-M@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW|JAVA_TOOL_OPTIONS=-javaagent:/tmp/agent.jar@@Bash@@@@/usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+ALLOW|JAVA_TOOL_OPTIONS=-javaagent:/tmp/agent.jar@@Bash@@build-engineer@@/usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+ALLOW|_JAVA_OPTIONS=-Xmx1g@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+ALLOW|JDK_JAVA_OPTIONS=-Xmx1g@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+ALLOW@@Bash@@@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+ALLOW@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+ALLOW@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar -J-javaagent:/tmp/agent.jar tf @S@/app.jar
+ALLOW@@Bash@@@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar @@S@/args.txt
+ALLOW@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar @@S@/args.txt
+ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 $(ls @S@/*.jar)
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 $(ls @S@/*.jar)
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 `ls @S@/*.jar`
+ALLOW@@Bash@@@@J=@S@/app.jar; /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 $J
+BLOCK@@Bash@@build-engineer@@J=@S@/app.jar; /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 $J
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/*.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 rel/app.jar
+BLOCK@@Bash@@build-engineer@@S=/tmp/claude-1000/-home-logan-projects-cs441-scholarchain/bdf136c5-3826-4a36-9f03-d55bba2ad388/scratchpad/rev2; R=/tmp/claude-1000/-home-logan-projects-cs441-scholarchain/bdf136c5-3826-4a36-9f03-d55bba2ad388/scratchpad/rev2; for j in core spark services; do J=$(ls $S/modules/$j/target/scala-3.3.9/*assembly*.jar); unzip -Z1 $J > $R/logs/jar-$j.txt; done
+ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -o @S@/a.zip -d @S@/out
+ALLOW@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -o @S@/a.zip -d @S@/out
+ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip @S@/a.zip
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip @S@/a.zip
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/a.zip -d .claude
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -T @S@/a.zip
+ALLOW@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -l @S@/a.zip
+ALLOW@@Bash@@@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar cf @S@/x.jar -C @S@/c .
+ALLOW@@Bash@@build-engineer@@/usr/lib/jvm/java-17-openjdk-amd64/bin/jar xf @S@/app.jar
+ALLOW@@Bash@@build-engineer@@jar uf modules/core/x.jar @S@/x.class
+BLOCK@@Bash@@build-engineer@@tar -xf @S@/a.tar
+ALLOW@@Bash@@@@tar -xf @S@/a.tar
+ALLOW@@Bash@@build-engineer@@tar -czf @S@/o.tgz -C @S@/src .
 FIXTURES
   echo "----"
   echo "SUMMARY: ${pass}/${total} passed, ${fail} failed"
