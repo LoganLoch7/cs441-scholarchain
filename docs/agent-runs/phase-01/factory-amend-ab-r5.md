@@ -72,4 +72,4 @@ All seven reproduced revision-3 and revision-4 bypasses are blocked. Each was a 
 - O2 (approved deployment environments) and O6 (MCP version pinning) remain OPEN and fail-closed.
 - No deployment occurred.
 - Phase 2 rev3 has not started.
-- Accepted amendment commit: not yet recorded.
+- Accepted amendment commit: `2f96d49d30bc8ac26a7c4e5bc3f88f84aa1a8f83`.
