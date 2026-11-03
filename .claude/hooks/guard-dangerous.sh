@@ -58,8 +58,16 @@
 #      outside the agent's scope; tree-wide git working-tree operations (switch, merge,
 #      pull, cherry-pick, revert, stash pop/apply, reset --keep/--merge, read-tree,
 #      checkout-index), git apply/am, patch, and tar/unzip extraction into the
-#      repository are blocked or ownership-checked. The main session keeps the
+#      repository are blocked or ownership-checked (revision 5: every session; archive
+#      tools and rsync are default-denied). Otherwise the main session keeps the
 #      pre-existing behaviour (protected classes only).
+#      Revision 5 (PROPOSED - PENDING human ratification), every session including the
+#      main session and missing/null agent_type: every write target, deletion target,
+#      tree root and import landing (landing()) is decided by `enforce-write-scope.sh
+#      --check-fenced` (module-local build code, the ledger); DENIED_TOOLS (archive and
+#      compression tools, rsync, wget, split, csplit) are blocked outright except the
+#      revision-6 inspection form; curl may write only to stdout; mutating git
+#      (git_mutation()) and non-dry-run patch are blocked.
 #      .claude/.last-test-run is inside the controlled class (.claude/**), so a direct
 #      Bash write to it is blocked for everyone. Its only intended producer is the
 #      ratified sbt markTestRun/check task, an opaque program this guard does not
@@ -77,15 +85,17 @@
 #
 # Residual limits of layer B (documented, accepted, fail-closed where possible):
 #   * Opaque programs are not analysed: interpreter script FILES (python3 x.py),
-#     compiled binaries, make targets, sbt tasks, archive extraction (tar/unzip),
-#     tree-wide git operations (checkout/switch of a branch, merge, pull, rebase).
-#   * git apply, git am and patch are blocked only when the command text mentions a
-#     protected path (patch contents are not read).
+#     compiled binaries, make targets, sbt tasks, approved scripts, and the archive or
+#     rsync commands they run internally; also the commands in docs/agents.md section 8.
+#   * git apply, git am and patch are blocked for every session except git apply
+#     --check/--stat/--numstat/--summary and patch --dry-run (contents not read).
 #   * Write targets that cannot be resolved statically (unknown $VAR, $(...),
 #     backticks, xargs input, unknown cd target) block when the command text also
 #     mentions a protected path (fail-closed heuristic). For SUBAGENTS they also block
 #     whenever the target could be inside the repository (its literal prefix is not
-#     provably outside it). For the main session they are otherwise allowed.
+#     provably outside it). For the main session they are otherwise allowed unless
+#     the command names a fence (.sbt, project/modules segments, the ledger; rev. 5).
+#     xargs feeding a write-capable command is blocked for every session (rev. 5).
 #   * Inline interpreter code is matched by regex for write APIs; obfuscated path
 #     construction ('.cl' + 'aude', os.path.join of fragments) is not detected. For
 #     subagents, path-like string literals in write-capable inline code are
@@ -156,6 +166,10 @@ APPROVED_ENVIRONMENTS=()
 CONSTITUTIONAL_SCRIPTS=(check.sh package.sh plan.sh deploy.sh smoke-test.sh run-bounded-pipeline.sh
   run-experiment.sh archive-evidence.sh cleanup.sh rollback.sh)
 
+# Revision 5: when layer B cannot run, commands naming a fence, a denied tool, git or
+# patch fail closed for every session.
+FENCE_FALLBACK_RE='\.sbt([^[:alnum:]_]|$)|(^|[^[:alnum:]_-])(project|modules|dependency-ledger|tar|gtar|bsdtar|unzip|7z|7za|7zr|7zz|cpio|pax|jar|zip|gzip|gunzip|bzip2|bunzip2|xz|unxz|lzma|unlzma|zstd|unzstd|lz4|unlz4|lzip|brotli|compress|uncompress|pigz|unpigz|pbzip2|lzop|rsync|wget|split|csplit|git|patch)(/|$|[^[:alnum:]_-])|versions\.properties'
+
 block() {
   printf 'BLOCKED by .claude/hooks/guard-dangerous.sh: %s\n' "$1" >&2
   printf 'Do not retry or work around this. Report it to the orchestrator for human escalation (docs/agents.md, Escalation rules).\n' >&2
@@ -179,8 +193,19 @@ SUB = bool(agent or agent_id)   # any subagent (or a `claude --agent` main threa
 home = os.path.expanduser('~')
 raw = sys.stdin.read()
 owner_cache = {}
+fence_cache = {}
 
 MENTION = re.compile(r'(CLAUDE\.md|docs/agents\.md|\.mcp\.json|\.claude(/|\b)|docs/agent-runs|settings\.local\.json)')
+# names of the agent-independent fences; like MENTION, only used to fail closed on
+# unresolvable targets in the main session (revision 5)
+FENCE_MENTION = re.compile(r'\.sbt\b|(^|[\s/\'"=:])(project|modules|dependency-ledger)(/|$|[\s\'";&|)])|versions\.properties', re.I)
+# revision 5: archive/compression tools and rsync are default-denied for every session
+DENIED_TOOLS = {'tar', 'gtar', 'bsdtar', 'unzip', '7z', '7za', '7zr', '7zz', 'cpio', 'pax', 'jar', 'zip',
+                'gzip', 'gunzip', 'bzip2', 'bunzip2', 'xz', 'unxz', 'lzma', 'unlzma', 'zstd', 'unzstd',
+                'lz4', 'unlz4', 'lzip', 'brotli', 'compress', 'uncompress', 'pigz', 'unpigz', 'pbzip2', 'lzop',
+                'rsync', 'wget', 'split', 'csplit'}   # tools whose output paths use bases this guard does not model
+CURL_WRITES = ('--output', '--remote-', '--dump-header', '--cookie-jar', '--trace', '--stderr', '--etag-save',
+               '--libcurl', '--create-dirs', '--config', '--hsts', '--alt-svc')
 ASSIGN = re.compile(r'^([A-Za-z_][A-Za-z0-9_]*)=(.*)$', re.S)
 VARREF = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)')
 PUNCT = set(';&|<>()\n')
@@ -188,7 +213,7 @@ KEYWORDS = {'do', 'then', 'else', 'elif', 'if', 'while', 'until', '!', '{', '}',
 INTERP = re.compile(r'^(python[0-9.]*|pypy[0-9.]*|node|nodejs|deno|bun|ruby|perl|php|lua|Rscript|tclsh|osascript)$')
 SHELLS = {'sh', 'bash', 'zsh', 'dash', 'ksh'}
 WRITE_CMDS = {'rm', 'rmdir', 'unlink', 'shred', 'truncate', 'touch', 'mkdir', 'chmod', 'chown', 'chgrp',
-              'setfacl', 'chattr', 'tee', 'cp', 'install', 'ln', 'rsync', 'mv', 'dd', 'sed', 'perl', 'patch'}
+              'setfacl', 'chattr', 'tee', 'cp', 'install', 'ln', 'mv', 'dd', 'sed', 'perl', 'patch', 'mkfifo'}
 WRITE_API = re.compile(
     r"""open\s*\(\s*[^,()]+,\s*(mode\s*=\s*)?['"][rbt]*[wax+]"""
     r"""|mode\s*=\s*['"][rbt]*[wax+]|\.open\s*\(\s*['"][rbt]*[wax+]"""
@@ -254,10 +279,30 @@ def owner_check(op, p, tree=False):
     if rc != 0:
         raise Block("Bash write to '%s' (%s) is outside %s's write scope (%s). Subagent Bash writes obey the same one-writer ownership map as Write/Edit (enforce-write-scope.sh); route the change to the owning agent." % (rel, op, agent, msg))
 
-def decide(op, p, ancestor=False):
-    c = classify(p, ancestor)
+def fence_check(op, p, mode):
+    """Agent-independent fences (every session), decided by enforce-write-scope.sh
+    --check-fenced on the absolute path (lexical / resolved / partially resolved)."""
+    key = (mode, p)
+    if key not in fence_cache:
+        try:
+            r = subprocess.run(['bash', scope_hook, '--check-fenced', mode, p], stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=30,
+                               env=dict(os.environ, CLAUDE_PROJECT_DIR=sys.argv[1]))
+            fence_cache[key] = (r.returncode, r.stdout.strip().split('\t', 1)[-1] if r.stdout.strip() else (r.stderr.strip() or 'no decision'))
+        except Exception as e:
+            fence_cache[key] = (99, 'fence decision unavailable (%s)' % type(e).__name__)
+    rc, msg = fence_cache[key]
+    if rc != 0:
+        rp = os.path.realpath(p)
+        raise Block("Bash write to '%s' (%s) is denied for every session: %s" % (os.path.relpath(rp, proj) if under(rp, proj) else p, op, msg))
+
+def decide(op, p, ancestor=False, imp=False):
+    """imp: p receives an uninspected tree (recursive copy or move, symlink, clone); it is
+    checked as an ancestor of every protected path and with the import fence."""
+    c = classify(p, ancestor or imp)
     if not c:
-        owner_check(op, p, ancestor)
+        fence_check(op, p, 'import' if imp else ('tree' if ancestor else 'plain'))
+        owner_check(op, p, ancestor or imp)
         return
     cls, rel, via = c
     if cls == 'human':
@@ -304,6 +349,14 @@ def unknown(op, word, ctx=None):
         raise Block("write target '%s' (%s) cannot be resolved statically, and the command mentions a protected path (fail-closed heuristic). Split the command or use literal paths." % (word, op))
     if SUB and could_be_in_repo(word, ctx):
         raise Block("subagent write target '%s' (%s) cannot be resolved statically and could be inside the repository (fail-closed). Use a literal path inside your own write scope, or a literal scratch path outside the repository." % (word, op))
+    if FENCE_MENTION.search(raw) and could_be_in_repo(word, ctx):
+        raise Block("write target '%s' (%s) cannot be resolved statically, and the command names module-local build code or the dependency ledger (fail-closed heuristic, every session). Use literal paths." % (word, op))
+
+def unknown_tree(op, word, ctx=None):
+    """Unresolvable landing of an uninspected tree: blocked for every session unless
+    provably outside the repository."""
+    if could_be_in_repo(word, ctx):
+        raise Block("the destination '%s' of %s cannot be resolved statically and could be inside the repository; an uninspected tree may not land there in any session (fail-closed)." % (word, op))
 
 def strip_heredocs(s):
     pat = re.compile(r'<<(-?)\s*(["\']?)([A-Za-z_][A-Za-z0-9_]*)\2')
@@ -412,12 +465,25 @@ def expand(word, ctx):
             out.append(v)
     return out
 
-def target(op, word, ctx, ancestor=False):
+def target(op, word, ctx, ancestor=False, imp=False):
     ps = expand(word, ctx)
     if ps is None:
+        if imp:
+            unknown_tree(op, word, ctx)
         unknown(op, word, ctx); return
     for p in ps:
-        decide(op, p, ancestor)
+        decide(op, p, ancestor, imp)
+
+def inplace_backup(op, args, files, ctx, flag):
+    """sed -i[SUF] / --in-place=SUF, perl -i[SUF]: the backup name FILE+SUF is a write target;
+    a suffix with '*' or '/' names the backup through a pattern or another directory
+    (resolved against the file's directory, not the cwd), so it fails closed (rev. 5)."""
+    for a in args:
+        suf = a.split('=', 1)[1] if a.startswith('--in-place=') else (a[a.index(flag) + 1:] if re.match(r'^-[a-zA-Z]*' + flag, a) else '')
+        if suf and ('*' in suf or '/' in suf):
+            raise Block("%s backup suffix '%s' names files relative to each edited file's directory; blocked for every session (fail-closed)." % (op, suf))
+        for f in (files if suf else []):
+            target(op + ' backup', f + suf, ctx)
 
 def nonopt(args, takes_arg=()):
     out, i, endopt = [], 0, False
@@ -496,9 +562,9 @@ def code_check(code, op, lang='', ctx=None):
     writes = WRITE_API.search(code) or (lang in BACKTICK_LANGS and BACKTICK_SHELLOUT.search(code))
     if code and writes and MENTION.search(code):
         raise Block("inline %s code writes files and names a protected path (CLAUDE.md, docs/agents.md, .claude/**, .mcp.json, docs/agent-runs/**)." % op)
-    if code and writes and SUB:
-        # subagents: every path-like string literal must stay outside the repository
-        # or inside the agent's own scope (mention-based, fail-closed heuristic)
+    if code and writes:
+        # every path-like string literal is decided as a write target: fences for every
+        # session (rev. 5), ownership for subagents (mention-based, fail-closed heuristic)
         for m in CODE_LITERAL.finditer(code):
             s = m.group(1) if m.group(1) is not None else m.group(2)
             if not s or not PATHLIKE.match(s) or set(s) <= set('.') or ('/' not in s and '.' not in s):
@@ -510,6 +576,46 @@ def code_check(code, op, lang='', ctx=None):
                 continue
             for p in ps:
                 decide('inline %s code' % op, p)
+
+def tree_source(c, s, ctx, shorts, longs):
+    """Can source s bring an uninspected tree to its landing location? (cp, mv, ln -s)"""
+    if c == 'install' or c == 'ln' and not ('s' in shorts or '--symbolic' in longs):
+        return False
+    if c == 'cp' and not (set(shorts) & set('rRa') or {'--recursive', '--archive'} & set(longs)):
+        return False
+    if c == 'ln' and not s.startswith('/'):
+        return True   # a relative link target resolves against the link's directory
+    ps = expand(s, ctx)
+    return ps is None or not all(os.path.isfile(p) for p in ps)
+
+def landing(dest, s, dest_dir, longs):
+    """Where source s lands for cp/mv/ln (docs/agents.md section 8 landing rule)."""
+    b = os.path.basename(s.rstrip('/'))
+    return dest if '--parents' in longs or not dest_dir or not b or b == '.' else os.path.join(dest, b)
+
+def pathspec(op, a, ctx):
+    """git pathspec as a tree target: ':' magic spans the root, a wildcard its literal prefix dir."""
+    if a.startswith(':'):
+        return decide(op, proj, ancestor=True)
+    m = re.search(r'[*?\[]', a)
+    target(op, (a[:m.start()][:a[:m.start()].rfind('/') + 1] or '.') if m else a, ctx, ancestor=True)
+
+GIT_MUTATING = {'switch', 'merge', 'pull', 'cherry-pick', 'revert', 'am', 'read-tree', 'checkout-index', 'bisect', 'merge-file'}
+
+def git_mutation(sub, rest):
+    """True for a working-tree-mutating git operation (rev. 5, every session)."""
+    first = rest[0] if rest else ''
+    if (sub in GIT_MUTATING or sub == 'checkout' and rest
+            or sub == 'restore' and not ({'--staged', '-S'} & set(rest) and not {'--worktree', '-W'} & set(rest))
+            or sub == 'stash' and first not in ('list', 'show', 'create', 'store', 'drop', 'clear')
+            or sub == 'reset' and {'--keep', '--merge'} & set(rest)
+            or sub == 'sparse-checkout' and first in ('set', 'add', 'reapply', 'disable', 'init')
+            or sub == 'lfs' and first in ('pull', 'checkout')
+            or sub == 'submodule' and [a for a in rest if not a.startswith('-')][:1] not in ([], ['status'], ['summary'])):
+        return True
+    return sub == 'apply' and not ({'--check', '--stat', '--numstat', '--summary'} & set(rest)
+                                   and not any(a.split('=', 1)[0] in ('--index', '--cached', '-3', '--3way', '--apply',
+                                               '--build-fake-ancestor', '--intent-to-add', '-N') for a in rest))
 
 def command(words, ctx, seg, bodies, depth, xargs=False):
     assigned = bool(words) and ASSIGN.match(words[0]) is not None   # (A)
@@ -568,7 +674,7 @@ def command(words, ctx, seg, bodies, depth, xargs=False):
         elif (c == 'command' and len(words) >= 3 and words[1] in ('-v', '-V')
               and all(re.match(r'^[A-Za-z0-9_.+/][A-Za-z0-9_.+/-]*$', w) for w in words[2:])):
             return  # (B) `command -v|-V NAME...` only looks names up (help command)
-        elif c in ('nohup', 'command', 'builtin', 'exec', 'time', 'nice', 'stdbuf', 'ionice', 'setsid', 'chronic', 'unbuffer'):
+        elif c in ('nohup', 'command', 'builtin', 'exec', 'time', 'nice', 'stdbuf', 'ionice', 'setsid', 'chronic', 'unbuffer', 'busybox'):
             words = words[1:]
             while words and words[0].startswith('-'):
                 words = words[2:] if words[0] in ('-n', '-c') else words[1:]
@@ -588,8 +694,12 @@ def command(words, ctx, seg, bodies, depth, xargs=False):
         return
     c, args = os.path.basename(words[0]), words[1:]
 
-    if xargs and c in WRITE_CMDS:
+    cn = c.lower()[:-4] if c.lower().endswith('.exe') else c.lower()
+    if cn in DENIED_TOOLS:   # rev. 5 default-deny; the only exception is inspection_form (above)
+        raise Block("%s is blocked for every Claude session (archive/compression tools, rsync, wget, split and csplit can execute commands, overwrite targets or delete sources through options resolved against bases this guard does not model). The only archive exception is the exact revision-6 form /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 /ABSOLUTE/ARCHIVE; `command -v|-V` lookups stay allowed. A human may run it in their own terminal." % c)
+    if xargs and c in WRITE_CMDS:   # rev. 5: unresolvable targets of a write command, every session
         unknown('xargs ' + c, '<stdin>')
+        raise Block("xargs feeds unresolvable targets to %s; blocked for every session (fail-closed). Use literal paths." % c)
 
     if c in ('cd', 'pushd'):
         dest = nonopt(args)
@@ -625,6 +735,7 @@ def command(words, ctx, seg, bodies, depth, xargs=False):
             for i, a in enumerate(args):
                 if i not in skip and not a.startswith('-'):
                     target('perl -i', a, ctx)
+            inplace_backup('perl -i', args, [a for i, a in enumerate(args) if i not in skip and not a.startswith('-')], ctx, 'i')
         return
     if c == 'sed':
         if any(re.match(r'^-[a-zA-Z]*i', a) or a.startswith('--in-place') for a in args):
@@ -637,8 +748,9 @@ def command(words, ctx, seg, bodies, depth, xargs=False):
                 ops = ops[1:]  # the first operand is the sed script, not a file
             for a in ops:
                 target('sed -i', a, ctx)
+            inplace_backup('sed -i', args, ops if has_script_opt or SUB else ops[1:], ctx, 'i')
         return
-    if c in ('awk', 'gawk') and SUB:
+    if c in ('awk', 'gawk'):   # every session (rev. 5; previously subagents only)
         if any(a in ('-i', '--include') for a in args) and 'inplace' in args or any(a in ('-iinplace', '--include=inplace') for a in args):
             rest_args, skip = [], False
             for i, a in enumerate(args):
@@ -652,31 +764,24 @@ def command(words, ctx, seg, bodies, depth, xargs=False):
             ops = nonopt(rest_args, ('-f', '-v', '-F', '-i', '--include', '--file', '--assign', '--field-separator'))
             if not any(a in ('-f', '--file') or a.startswith('--file=') for a in args):
                 ops = ops[1:]  # program text
+            if any('suffix' in a.lower() for a in args):   # rev. 5: backup names not modelled
+                raise Block("awk -i inplace with a backup suffix variable is blocked for every session (fail-closed).")
             for a in ops:
                 target('awk -i inplace', a, ctx)
         return
-    if c in ('tar', 'bsdtar') and SUB:
-        first = args[0] if args else ''
-        extract = (re.match(r'^[A-Za-z]*x[A-Za-z]*$', first) is not None
-                   or any(a in ('-x', '--extract', '--get') or re.match(r'^-[A-Za-z]*x[A-Za-z]*$', a) for a in args))
-        if extract:
-            dest = optval(args, '-C', '--directory') or '.'
-            target('tar extract', dest, ctx, ancestor=True)
-        return
-    if c == 'unzip' and SUB:
-        dest = optval(args, '-d', None) or '.'
-        if not any(a in ('-l', '-t', '-v', '-Z', '-p', '-c') for a in args):
-            target('unzip', dest, ctx, ancestor=True)
-        return
+    if c == 'curl' and any(a.startswith(CURL_WRITES) or not a.startswith('--') and re.match(r'^-[A-Za-z0-9]+$', a)
+                           and set(a[1:]) & set('oODcJK') for a in args):
+        # rev. 5: curl may write only to stdout (redirects are checked); its file options
+        # resolve against --output-dir, which this guard does not model -> fail closed
+        raise Block("curl file-writing options (-o/-O/-J/-D/-c/-K, --output*, --remote-*, --create-dirs, --config ...) are blocked for every session; write to stdout and redirect to a literal path.")
     if c == 'tee':
         for a in nonopt(args):
             target('tee', a, ctx)
         return
-    if c in ('cp', 'install', 'ln', 'rsync', 'mv'):
+    if c in ('cp', 'install', 'ln', 'mv'):   # rev. 5: rsync is default-denied, not parsed
         takes = {'cp': ('-t', '-S', '--target-directory', '--suffix'),
                  'install': ('-m', '-o', '-g', '-t', '-S', '--mode', '--owner', '--group', '--target-directory'),
                  'ln': ('-t', '-S', '--target-directory', '--suffix'),
-                 'rsync': ('-e', '--rsh', '--exclude', '--include', '--filter', '-f', '--rsync-path', '--log-file'),
                  'mv': ('-t', '-S', '--target-directory', '--suffix')}[c]
         ops = nonopt(args, takes)
         tdir = optval(args, '-t', '--target-directory')
@@ -692,15 +797,33 @@ def command(words, ctx, seg, bodies, depth, xargs=False):
             dest, srcs = ops[-1], ops[:-1]
         else:
             return
-        target(c, dest, ctx, ancestor=(c == 'rsync' and any(a.startswith('--delete') for a in args)))
+        target(c, dest, ctx)
         if is_dir(dest, ctx) or c == 'ln' and dest == '.':
             for s in srcs:
                 target(c, os.path.join(dest, os.path.basename(s.rstrip('/')) or s), ctx)
         if c == 'mv':
             for s in srcs:
                 target('mv', s, ctx, ancestor=True)
+        # rev. 5 (every session): tree landings, backup names, hard-link sources. Every path
+        # here (DEST, -t DIR, sources, DEST+suffix) is resolved by the tool against the cwd.
+        shorts = ''.join(a[1:] for a in args if a.startswith('-') and not a.startswith('--'))
+        longs = [a.split('=', 1)[0] for a in args if a.startswith('--')]
+        ddir = tdir is not None or 'T' not in shorts and '--no-target-directory' not in longs and (
+            is_dir(dest, ctx) or c == 'ln' and dest == '.' or len(srcs) > 1)
+        backup = 'b' in shorts or any(l.startswith('--backup') for l in longs)
+        suffix = optval(args, '-S', '--suffix') or os.environ.get('SIMPLE_BACKUP_SUFFIX', '~')
+        if backup and '/' in suffix:
+            raise Block("%s backup suffix '%s' contains '/'; blocked for every session (fail-closed)." % (c, suffix))
+        for s in srcs:
+            tree = tree_source(c, s, ctx, shorts, longs)
+            land = landing(dest, s, ddir, longs)
+            target(c, land, ctx, ancestor=tree, imp=tree)
+            if backup:
+                target(c + ' --backup', land + suffix, ctx)
+            if c == 'ln' and 's' not in shorts and '--symbolic' not in longs or c == 'cp' and ('l' in shorts or '--link' in longs):
+                target(c + ' (hard-link source)', s, ctx)   # a second name for the same file
         return
-    if c in ('rm', 'rmdir', 'unlink', 'shred', 'truncate', 'touch', 'mkdir', 'chmod', 'chown', 'chgrp', 'setfacl', 'chattr'):
+    if c in ('rm', 'rmdir', 'unlink', 'shred', 'truncate', 'touch', 'mkdir', 'mkfifo', 'chmod', 'chown', 'chgrp', 'setfacl', 'chattr'):
         takes = {'truncate': ('-s', '-r', '--size', '--reference'), 'touch': ('-d', '-t', '-r', '--date', '--reference'),
                  'mkdir': ('-m', '--mode'), 'shred': ('-n', '-s', '--iterations', '--size'), 'setfacl': ('-m', '-x', '-M', '-X')}.get(c, ())
         ops = nonopt(args, takes)
@@ -728,6 +851,11 @@ def command(words, ctx, seg, bodies, depth, xargs=False):
         while i < len(args) and args[i].startswith('-'):
             if args[i] == '-C' and i + 1 < len(args):
                 e = expand(args[i + 1], gctx); gctx = Ctx(e[0] if e and len(e) == 1 else None, ctx.vars); i += 2
+            elif args[i].split('=', 1)[0] == '--work-tree':   # rev. 5: pathspecs resolve in the work tree
+                v = args[i].split('=', 1)[1] if '=' in args[i] else (args[i + 1] if i + 1 < len(args) else '')
+                e = expand(v, gctx); gctx = Ctx(e[0] if e and len(e) == 1 else None, ctx.vars); i += 1 if '=' in args[i] else 2
+            elif args[i] == '-c' and i + 1 < len(args) and args[i + 1].lower().startswith('alias.'):
+                raise Block("git -c alias.* defines an alias whose effect is not analysed (fail-closed, every session).")
             elif args[i] in ('-c', '--git-dir', '--work-tree', '--namespace'):
                 i += 2
             else:
@@ -735,27 +863,50 @@ def command(words, ctx, seg, bodies, depth, xargs=False):
         if i >= len(args):
             return
         sub, rest = args[i], args[i + 1:]
+        if '$' in sub or '`' in sub:
+            raise Block("the git subcommand '%s' cannot be resolved statically (fail-closed, every session)." % sub)
+        for j, a in enumerate(rest):   # visible output files, relative to the -C / work-tree base
+            if a.startswith(('--output=', '--output-directory=')):
+                target('git %s --output' % sub, a.split('=', 1)[1], gctx)
+            elif (a in ('--output', '--output-directory') or a == '-o' and sub in ('format-patch', 'archive')) and j + 1 < len(rest):
+                target('git %s %s' % (sub, a), rest[j + 1], gctx)
+        ops = []
         if sub in ('checkout', 'restore', 'rm', 'mv'):
-            for a in nonopt(rest, ('-b', '-B', '--source', '-s', '--orphan', '-c', '-C')):
-                target('git ' + sub, a, gctx, ancestor=True)
+            if any(a.startswith('--pathspec-from-file') for a in rest):
+                raise Block("git %s --pathspec-from-file hides its pathspecs (fail-closed, every session)." % sub)
+            ops = nonopt(rest, ('-b', '-B', '--source', '-s', '--orphan', '-c', '-C'))
+            for a in ops:
+                pathspec('git ' + sub, a, gctx)
         elif sub == 'stash' and (not rest or rest[0] in ('push', 'save', '-u', '-a', '--include-untracked', '--all', '-k', '--keep-index', '-p', '-m')):
             paths = nonopt(rest[1:] if rest and rest[0] in ('push', 'save') else rest, ('-m', '--message'))
             for a in (paths or ['.']):
                 target('git stash', a, gctx, ancestor=True)
-        elif sub in ('apply', 'am') and MENTION.search(raw):
+        if sub in ('apply', 'am') and MENTION.search(raw):
             raise Block("git %s may rewrite protected paths and the command mentions one (patch contents are not inspected)." % sub)
-        elif SUB and (sub in ('apply', 'am', 'switch', 'merge', 'pull', 'cherry-pick', 'revert', 'read-tree', 'checkout-index')
-                      or (sub == 'stash' and rest and rest[0] in ('pop', 'apply', 'branch'))
-                      or (sub == 'reset' and any(a in ('--keep', '--merge') for a in rest))):
-            if not (sub == 'apply' and any(a in ('--check', '--stat', '--numstat', '--summary') for a in rest)
-                    and not any(a in ('--index', '--cached', '-3', '--3way') for a in rest)):
+        if git_mutation(sub, rest):
+            if SUB:
                 raise Block("git %s rewrites working-tree files across owners, which the one-writer rule cannot attribute; subagents may not run it. Use Write/Edit inside your own scope, or route to the orchestrator." % sub)
+            raise Block("git %s mutates the working tree from content this guard does not inspect; it is blocked for every Claude session, including the main session and sessions without agent_type. A human may run it in their own terminal; read-only git and `git apply --check` stay allowed." % sub)
+        if sub == 'mv' and len(ops) >= 2:
+            for s in ops[:-1]:
+                tree = tree_source('mv', s, gctx, '', [])
+                target('git mv', landing(ops[-1], s, is_dir(ops[-1], gctx) or len(ops) > 2, []), gctx, imp=tree)
+        if sub == 'clone' or sub == 'worktree' and rest[:1] == ['add']:   # imports at their destination
+            cops = nonopt(rest[1:] if sub == 'worktree' else rest, ('-b', '-B', '--branch', '-o', '--origin', '-c', '--config', '--depth',
+                          '--reference', '--separate-git-dir', '-u', '--upload-pack', '--template', '-j', '--jobs', '--filter', '--reason'))
+            if sub == 'worktree':
+                cops = ['', cops[0]] if cops else []
+            if cops:
+                dest = cops[1] if len(cops) > 1 else (re.sub(r'\.git$', '', os.path.basename(cops[0].rstrip('/').split(':')[-1])) or '.')
+                target('git ' + sub, dest, gctx, ancestor=True, imp=True)
         return
     if c == 'patch':
         if MENTION.search(raw):
             raise Block("patch may rewrite protected paths and the command mentions one (patch contents are not inspected).")
-        if SUB and not any(a in ('--dry-run', '-C', '--check') for a in args):
-            raise Block("patch may rewrite any repository file (patch contents are not inspected); subagents may not run it. Use Write/Edit inside your own scope.")
+        if '--dry-run' not in args:   # rev. 5: every session; GNU patch -C is --context, not a dry run
+            if SUB:
+                raise Block("patch may rewrite any repository file (patch contents are not inspected); subagents may not run it. Use Write/Edit inside your own scope.")
+            raise Block("patch rewrites the files named inside the patch (contents are not inspected); non-dry-run patch is blocked for every Claude session, including the main session. Use Write/Edit, or patch --dry-run.")
         return
     if c == 'find':
         froots = []
@@ -793,6 +944,9 @@ def command(words, ctx, seg, bodies, depth, xargs=False):
                             if c2 and not (agent == 'factory-engineer' and sc == 'chmod' and c2[0] == 'controlled'
                                            and not c2[2] and (c2[1] == '.claude/hooks' or c2[1].startswith('.claude/hooks/'))):
                                 decide('find %s %s' % (opt, sc), ra, True)
+                            fence_check('find %s %s' % (opt, sc), ra, 'tree')   # rev. 5, every session
+                            if opt in ('-execdir', '-okdir') or any('{}' in w and w != '{}' for w in sub):
+                                raise Block("find %s %s resolves targets in each match's directory or builds names around {}; blocked for every session (fail-closed)." % (opt, sc))
                         command(sw, Ctx(ctx.cwd, dict(ctx.vars)), {'words': sw, 'redirs': [], 'heredocs': []}, bodies, depth + 1)
         return
 
@@ -816,6 +970,8 @@ except Block as b:
 except Exception as e:  # analyser failure: fail closed when protected paths are mentioned, and always for subagents
     if MENTION.search(raw):
         print("could not analyse the command (%s) and it mentions a protected path (fail-closed)." % type(e).__name__)
+    elif FENCE_MENTION.search(raw) or re.search(r'\b(%s|git|patch)\b' % '|'.join(sorted(DENIED_TOOLS)), raw):
+        print("could not analyse the command (%s) and it names a fence, a denied tool, git or patch (fail-closed, every session)." % type(e).__name__)
     elif SUB:
         print("could not analyse the subagent command (%s) for repository writes (fail-closed one-writer rule)." % type(e).__name__)
 PYEOF
@@ -1185,10 +1341,13 @@ guard_main() {
       printf '%s' "$raw" | grep -Eq '(CLAUDE\.md|docs/agents\.md|\.mcp\.json|\.claude(/|$|[^[:alnum:]_-])|docs/agent-runs)' || reason=""
       # subagents: an analyser failure blocks any command (repo writes cannot be ruled out)
       [[ -n "$agent" || -n "$agent_id" ]] && reason="protected-path / ownership analyser failed for a subagent command (fail-closed)."
+      printf '%s' "$raw" | grep -Eiq "$FENCE_FALLBACK_RE" && reason="protected-path / fence analyser failed and the command names a fence, a denied tool, git or patch (fail-closed, every session)."
     fi
   else
     if printf '%s' "$raw" | grep -Eq '(CLAUDE\.md|docs/agents\.md|\.mcp\.json|\.claude(/|$|[^[:alnum:]_-])|docs/agent-runs)'; then
       reason="python3 is unavailable for protected-path analysis and the command mentions a protected path (fail-closed)."
+    elif printf '%s' "$raw" | grep -Eiq "$FENCE_FALLBACK_RE"; then
+      reason="python3 is unavailable for the fence analysis and the command names a fence, a denied tool, git or patch (fail-closed, every session)."
     elif [[ -n "$agent" || -n "$agent_id" ]] && printf '%s' "$raw" | grep -Eq '>|\b(tee|sed|perl|cp|mv|install|ln|rsync|rm|rmdir|unlink|shred|truncate|touch|mkdir|chmod|chown|chgrp|dd|tar|unzip|patch|python[0-9.]*|node|ruby|php)\b'; then
       reason="python3 is unavailable for the subagent one-writer analysis and the command may write files (fail-closed)."
     fi
@@ -1282,15 +1441,23 @@ guard_main() {
 #   AGENT  : empty = main session (no agent_type, no agent_id)
 #            ?     = unknown subagent (agent_id only)
 #            name  = subagent with agent_type=name and an agent_id
+#            NULL  = agent_type null, no agent_id (revision 5)
 #   COMMAND: Bash command, or cli_command for mcp__aws-api__call_aws
-#   @P@ in COMMAND is replaced by the project directory, @S@ by a scratch path.
+#   @P@ in COMMAND is replaced by the project directory, @S@ by a scratch path that is
+#   neither inside nor an ancestor of the project, @L@ by a scratch symlink to
+#   <project>/modules.
 # ---------------------------------------------------------------------------
 self_test() {
   command -v jq >/dev/null 2>&1 || { echo "FAIL: jq missing"; exit 1; }
-  local proj scratch pass=0 fail=0 total=0 line expect tool agent cmd json rc err
+  local proj preal scratch cand pass=0 fail=0 total=0 line expect tool agent cmd json rc err
   proj="${CLAUDE_PROJECT_DIR:-}"
   [[ -z "$proj" ]] && proj="$(cd "$(dirname "$SELF")/../.." && pwd)"
-  scratch="/tmp/guard-self-test-scratch"
+  preal="$(realpath -m -- "$proj")"; scratch=""
+  for cand in /tmp/guard-self-test-scratch /var/tmp/guard-self-test-scratch /dev/shm/guard-self-test-scratch; do
+    [[ "$preal/" == "$cand"/* || "$cand/" == "$preal"/* ]] || { scratch="$cand"; break; }
+  done
+  [[ -n "$scratch" ]] || { echo "FAIL: no scratch location outside the project"; exit 1; }
+  mkdir -p -- "$scratch"; ln -sfn -- "$proj/modules" "$scratch/modules-link"; : > "$scratch/A.scala"
   while IFS= read -r line; do
     [[ -z "$line" || "$line" == \#* ]] && continue
     expect="${line%%@@*}"; line="${line#*@@}"
@@ -1298,15 +1465,17 @@ self_test() {
     if [[ "$expect" == *"|"* ]]; then fenv="${expect#*|}"; expect="${expect%%|*}"; fi
     tool="${line%%@@*}";   line="${line#*@@}"
     agent="${line%%@@*}";  cmd="${line#*@@}"
-    cmd="${cmd//@P@/$proj}"; cmd="${cmd//@S@/$scratch}"
+    cmd="${cmd//@P@/$proj}"; cmd="${cmd//@L@/$scratch/modules-link}"; cmd="${cmd//@S@/$scratch}"
     cmd="${cmd//\\n/$'\n'}"
     local aid="" atype=""
     if [[ "$agent" == "?" ]]; then aid="selftest-agent-id"
+    elif [[ "$agent" == NULL ]]; then atype="null"
     elif [[ -n "$agent" ]]; then aid="selftest-agent-id"; atype="$agent"; fi
     if [[ "$tool" == Bash ]]; then
       json="$(jq -cn --arg t "$tool" --arg c "$cmd" --arg cwd "$proj" --arg at "$atype" --arg ai "$aid" \
         '{hook_event_name:"PreToolUse", tool_name:$t, tool_input:{command:$c}, cwd:$cwd}
-         + (if $at != "" then {agent_type:$at} else {} end) + (if $ai != "" then {agent_id:$ai} else {} end)')"
+         + (if $at == "null" then {agent_type:null} elif $at != "" then {agent_type:$at} else {} end)
+         + (if $ai != "" then {agent_id:$ai} else {} end)')"
     elif [[ "$tool" == mcp__aws-api__* ]]; then
       json="$(jq -cn --arg t "$tool" --arg c "$cmd" --arg cwd "$proj" --arg at "$atype" --arg ai "$aid" \
         '{hook_event_name:"PreToolUse", tool_name:$t, tool_input:{cli_command:$c}, cwd:$cwd}
@@ -1537,7 +1706,7 @@ ALLOW@@Bash@@domain-engineer@@mkdir -p modules/core/src/main/scala
 ALLOW@@Bash@@domain-engineer@@cd modules/core && touch src/main/scala/Y.scala
 ALLOW@@Bash@@domain-engineer@@python3 -c 'open("modules/core/notes.txt","w").write("x")'
 ALLOW@@Bash@@dataset-engineer@@echo x > datasets/sample/manifest.json
-ALLOW@@Bash@@dataset-engineer@@tar -xzf /tmp/dblp-sample.tgz -C datasets/raw
+BLOCK@@Bash@@dataset-engineer@@tar -xzf /tmp/dblp-sample.tgz -C datasets/raw
 ALLOW@@Bash@@documentation-engineer@@echo x > README.md
 ALLOW@@Bash@@documentation-engineer@@echo x > docs/architecture/overview.md
 ALLOW@@Bash@@documentation-engineer@@echo x > reports/final-report.md
@@ -1545,7 +1714,7 @@ ALLOW@@Bash@@incident-responder@@echo x > docs/incidents/2026-10-27.md
 ALLOW@@Bash@@domain-engineer@@echo x > /tmp/scholarchain-scratch-x.txt
 ALLOW@@Bash@@general-purpose@@echo x > /tmp/gp-scratch.txt
 ALLOW@@Bash@@?@@echo x > /tmp/unknown-scratch.txt
-ALLOW@@Bash@@domain-engineer@@OUT=/tmp/run-$RANDOM.log; echo x > "$OUT"
+ALLOW@@Bash@@domain-engineer@@OUT=@S@/run-$RANDOM.log; echo x > "$OUT"
 BLOCK@@Bash@@domain-engineer@@D=$UNSET_DIR; echo x > "$D/build.sbt"
 ALLOW@@Bash@@factory-engineer@@cd @P@ && git diff HEAD -- .claude/agents/factory-engineer.md > @S@/r2.diff
 ALLOW@@Bash@@factory-engineer@@git diff --no-index /dev/null CLAUDE.md >> @S@/r2.diff
@@ -1633,9 +1802,10 @@ ALLOW@@Bash@@build-engineer@@command -V unzip
 ALLOW@@Bash@@build-engineer@@command -v unzip zipinfo jar java tar
 ALLOW@@Bash@@factory-engineer@@command -v unzip zipinfo jar java tar
 ALLOW@@Bash@@build-engineer@@command -v unzip > @S@/which.txt
-# --- outside (A) and (B): expectations are the ORIGINAL guard's decisions (equivalence run) ---
+# --- outside (A) and (B): the ORIGINAL guard's decisions, except that revision 5's
+# archive default-deny turns every archive ALLOW below into BLOCK ---
 BLOCK@@Bash@@build-engineer@@command unzip @S@/a.zip
-ALLOW@@Bash@@@@command unzip @S@/a.zip
+BLOCK@@Bash@@@@command unzip @S@/a.zip
 BLOCK@@Bash@@build-engineer@@command -p unzip @S@/a.zip
 BLOCK@@Bash@@build-engineer@@command -- unzip @S@/a.zip
 BLOCK@@Bash@@build-engineer@@command -pv unzip @S@/a.zip
@@ -1645,71 +1815,239 @@ BLOCK@@Bash@@build-engineer@@command -v unzip > .claude/settings.local.json
 BLOCK@@Bash@@@@command -v $(rm -rf .claude)
 BLOCK@@Bash@@build-engineer@@command -v $(echo x > .claude/settings.json)
 BLOCK@@Bash@@build-engineer@@command -v unzip; unzip @S@/a.zip
-ALLOW@@Bash@@@@./unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@@@./unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@./unzip -Z1 @S@/app.jar
-ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT ./unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT ./unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT ./unzip -Z1 @S@/app.jar
-ALLOW@@Bash@@@@./jar tf @S@/app.jar
-ALLOW@@Bash@@build-engineer@@./jar tf @S@/app.jar
-ALLOW@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS ./jar tf @S@/app.jar
-ALLOW@@Bash@@@@@S@/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@@@./jar tf @S@/app.jar
+BLOCK@@Bash@@build-engineer@@./jar tf @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS ./jar tf @S@/app.jar
+BLOCK@@Bash@@@@@S@/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@@S@/bin/unzip -Z1 @S@/app.jar
-ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT @S@/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT @S@/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT @S@/bin/unzip -Z1 @S@/app.jar
-ALLOW@@Bash@@@@PATH=/tmp/x:$PATH unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@@@PATH=/tmp/x:$PATH unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@PATH=/tmp/x:$PATH unzip -Z1 @S@/app.jar
-ALLOW@@Bash@@@@PATH=/tmp/x:$PATH /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@@@PATH=/tmp/x:$PATH /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@PATH=/tmp/x:$PATH /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@/usr/bin/env PATH=/tmp/x -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT unzip -Z1 @S@/app.jar
-ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT unzip -Z1 @S@/app.jar
-ALLOW@@Bash@@@@env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@@@env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@./env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@@S@/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
-ALLOW@@Bash@@@@/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@@@/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@nohup /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
-ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIP -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@/usr/bin/env --unset=UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -i -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
-ALLOW|UNZIP=-o@@Bash@@@@cd @S@/out && /usr/bin/unzip -Z1 @S@/app.jar
+BLOCK|UNZIP=-o@@Bash@@@@cd @S@/out && /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK|UNZIP=-o@@Bash@@build-engineer@@/usr/bin/unzip -Z1 @S@/app.jar
 BLOCK|UNZIPOPT=-T@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK|ZIPINFO=-M@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
 BLOCK|ZIPINFOOPT=-M@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO /usr/bin/unzip -Z1 @S@/app.jar
-ALLOW|JAVA_TOOL_OPTIONS=-javaagent:/tmp/agent.jar@@Bash@@@@/usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
-ALLOW|JAVA_TOOL_OPTIONS=-javaagent:/tmp/agent.jar@@Bash@@build-engineer@@/usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
-ALLOW|_JAVA_OPTIONS=-Xmx1g@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
-ALLOW|JDK_JAVA_OPTIONS=-Xmx1g@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
-ALLOW@@Bash@@@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
-ALLOW@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
-ALLOW@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar -J-javaagent:/tmp/agent.jar tf @S@/app.jar
-ALLOW@@Bash@@@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar @@S@/args.txt
-ALLOW@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar @@S@/args.txt
-ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 $(ls @S@/*.jar)
+BLOCK|JAVA_TOOL_OPTIONS=-javaagent:/tmp/agent.jar@@Bash@@@@/usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+BLOCK|JAVA_TOOL_OPTIONS=-javaagent:/tmp/agent.jar@@Bash@@build-engineer@@/usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+BLOCK|_JAVA_OPTIONS=-Xmx1g@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+BLOCK|JDK_JAVA_OPTIONS=-Xmx1g@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+BLOCK@@Bash@@@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar tf @S@/app.jar
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar -J-javaagent:/tmp/agent.jar tf @S@/app.jar
+BLOCK@@Bash@@@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar @@S@/args.txt
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar @@S@/args.txt
+BLOCK@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 $(ls @S@/*.jar)
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 $(ls @S@/*.jar)
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 `ls @S@/*.jar`
-ALLOW@@Bash@@@@J=@S@/app.jar; /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 $J
+BLOCK@@Bash@@@@J=@S@/app.jar; /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 $J
 BLOCK@@Bash@@build-engineer@@J=@S@/app.jar; /usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 $J
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/*.jar
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 rel/app.jar
 BLOCK@@Bash@@build-engineer@@S=/tmp/claude-1000/-home-logan-projects-cs441-scholarchain/bdf136c5-3826-4a36-9f03-d55bba2ad388/scratchpad/rev2; R=/tmp/claude-1000/-home-logan-projects-cs441-scholarchain/bdf136c5-3826-4a36-9f03-d55bba2ad388/scratchpad/rev2; for j in core spark services; do J=$(ls $S/modules/$j/target/scala-3.3.9/*assembly*.jar); unzip -Z1 $J > $R/logs/jar-$j.txt; done
-ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -o @S@/a.zip -d @S@/out
-ALLOW@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -o @S@/a.zip -d @S@/out
-ALLOW@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip @S@/a.zip
+BLOCK@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -o @S@/a.zip -d @S@/out
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -o @S@/a.zip -d @S@/out
+BLOCK@@Bash@@@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip @S@/a.zip
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip @S@/a.zip
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/a.zip -d .claude
 BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -T @S@/a.zip
-ALLOW@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -l @S@/a.zip
-ALLOW@@Bash@@@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar cf @S@/x.jar -C @S@/c .
-ALLOW@@Bash@@build-engineer@@/usr/lib/jvm/java-17-openjdk-amd64/bin/jar xf @S@/app.jar
-ALLOW@@Bash@@build-engineer@@jar uf modules/core/x.jar @S@/x.class
+BLOCK@@Bash@@build-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -l @S@/a.zip
+BLOCK@@Bash@@@@/usr/bin/env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS /usr/lib/jvm/java-17-openjdk-amd64/bin/jar cf @S@/x.jar -C @S@/c .
+BLOCK@@Bash@@build-engineer@@/usr/lib/jvm/java-17-openjdk-amd64/bin/jar xf @S@/app.jar
+BLOCK@@Bash@@build-engineer@@jar uf modules/core/x.jar @S@/x.class
 BLOCK@@Bash@@build-engineer@@tar -xf @S@/a.tar
-ALLOW@@Bash@@@@tar -xf @S@/a.tar
-ALLOW@@Bash@@build-engineer@@tar -czf @S@/o.tgz -C @S@/src .
+BLOCK@@Bash@@@@tar -xf @S@/a.tar
+BLOCK@@Bash@@build-engineer@@tar -czf @S@/o.tgz -C @S@/src .
+# --- revision 5: the seven reproduced bypasses (r3 six + r4 rsync --backup-dir), every session ---
+BLOCK@@Bash@@@@tar -cf /tmp/out.tar --checkpoint=1 --checkpoint-action=exec=touch\ modules/core/build.sbt /tmp/input
+BLOCK@@Bash@@@@tar -tf /tmp/in.tar --index-file=modules/core/build.sbt
+BLOCK@@Bash@@@@tar -cf /tmp/out.tar --remove-files modules/core/build.sbt
+BLOCK@@Bash@@@@zip -m /tmp/out.zip modules/core/build.sbt
+BLOCK@@Bash@@@@7z a -sdel /tmp/out.7z modules/core/build.sbt
+BLOCK@@Bash@@@@rsync --remove-source-files modules/core/build.sbt /tmp/out/
+BLOCK@@Bash@@@@rsync --backup --backup-dir=project /tmp/a modules/core/
+BLOCK@@Bash@@NULL@@tar -cf /tmp/out.tar --checkpoint=1 --checkpoint-action=exec=touch\ modules/core/build.sbt /tmp/input
+BLOCK@@Bash@@NULL@@tar -tf /tmp/in.tar --index-file=modules/core/build.sbt
+BLOCK@@Bash@@NULL@@tar -cf /tmp/out.tar --remove-files modules/core/build.sbt
+BLOCK@@Bash@@NULL@@zip -m /tmp/out.zip modules/core/build.sbt
+BLOCK@@Bash@@NULL@@7z a -sdel /tmp/out.7z modules/core/build.sbt
+BLOCK@@Bash@@NULL@@rsync --remove-source-files modules/core/build.sbt /tmp/out/
+BLOCK@@Bash@@NULL@@rsync --backup --backup-dir=project /tmp/a modules/core/
+BLOCK@@Bash@@domain-engineer@@rsync --backup --backup-dir=project /tmp/a modules/core/
+BLOCK@@Bash@@domain-engineer@@zip -m /tmp/out.zip modules/core/build.sbt
+BLOCK@@Bash@@?@@7z a -sdel /tmp/out.7z modules/core/build.sbt
+# --- revision 5: rsync default-deny (paths, wrappers, options) and lookups ---
+BLOCK@@Bash@@@@rsync @S@/a @S@/b
+BLOCK@@Bash@@NULL@@rsync @S@/a @S@/b
+BLOCK@@Bash@@domain-engineer@@rsync modules/core/src/A.scala modules/core/src/B.scala
+BLOCK@@Bash@@dataset-engineer@@rsync -a @S@/raw/ datasets/raw/
+BLOCK@@Bash@@@@/usr/bin/rsync @S@/a @S@/b
+BLOCK@@Bash@@@@/usr/local/bin/rsync @S@/a @S@/b
+BLOCK@@Bash@@@@./rsync @S@/a @S@/b
+BLOCK@@Bash@@@@rsync.exe @S@/a @S@/b
+BLOCK@@Bash@@@@RSYNC.EXE @S@/a @S@/b
+BLOCK@@Bash@@@@env rsync @S@/a @S@/b
+BLOCK@@Bash@@@@command rsync @S@/a @S@/b
+BLOCK@@Bash@@@@nohup rsync @S@/a @S@/b
+BLOCK@@Bash@@@@exec rsync @S@/a @S@/b
+BLOCK@@Bash@@@@time rsync @S@/a @S@/b
+BLOCK@@Bash@@@@nice rsync @S@/a @S@/b
+BLOCK@@Bash@@@@sudo rsync @S@/a @S@/b
+BLOCK@@Bash@@@@doas rsync @S@/a @S@/b
+BLOCK@@Bash@@@@busybox rsync @S@/a @S@/b
+BLOCK@@Bash@@@@xargs rsync @S@/a < @S@/l
+BLOCK@@Bash@@@@sh -c 'rsync @S@/a @S@/b'
+BLOCK@@Bash@@@@rsync --delete @S@/a/ @S@/b/
+BLOCK@@Bash@@NULL@@sudo rsync --delete @S@/a/ @S@/b/
+ALLOW@@Bash@@@@command -v rsync
+ALLOW@@Bash@@@@command -V rsync
+ALLOW@@Bash@@NULL@@command -v rsync
+ALLOW@@Bash@@domain-engineer@@command -V rsync
+# --- revision 5: archive/compression default-deny (modes, options, wrappers) ---
+BLOCK@@Bash@@@@tar -cf @S@/o.tar @S@/in
+BLOCK@@Bash@@@@tar -uf @S@/o.tar @S@/in
+BLOCK@@Bash@@@@tar -rf @S@/o.tar @S@/in
+BLOCK@@Bash@@@@tar --delete -f @S@/o.tar member
+BLOCK@@Bash@@@@tar -xf @S@/a.tar -C @S@/out
+BLOCK@@Bash@@@@tar -cf @S@/o.tar -I zstd -F @S@/s -T @S@/l --to-command=sh --listed-incremental=@S@/n --volno-file=@S@/v @S@/in
+BLOCK@@Bash@@@@zip -T -TT 'sh -c id' @S@/o.zip @S@/a
+BLOCK@@Bash@@@@jar cf @S@/o.jar -C @S@/c .
+BLOCK@@Bash@@@@jar uf @S@/o.jar @S@/x.class
+BLOCK@@Bash@@@@jar xf @S@/a.jar
+BLOCK@@Bash@@@@jar tf @S@/a.jar
+BLOCK@@Bash@@@@gzip @S@/a.txt
+BLOCK@@Bash@@@@gunzip @S@/a.gz
+BLOCK@@Bash@@@@zstd --rm @S@/a
+BLOCK@@Bash@@@@cpio -o < @S@/list
+BLOCK@@Bash@@@@unzip -l @S@/a.zip
+BLOCK@@Bash@@@@busybox tar -tf @S@/a.tar
+BLOCK@@Bash@@@@env -i tar -tf @S@/a.tar
+BLOCK@@Bash@@@@command tar -tf @S@/a.tar
+BLOCK@@Bash@@@@nohup tar -tf @S@/a.tar
+BLOCK@@Bash@@@@find @S@ -name '*.tar' -exec tar -tf {} \;
+BLOCK@@Bash@@NULL@@busybox unzip @S@/a.zip
+BLOCK@@Bash@@test-engineer@@env gzip @S@/a
+ALLOW@@Bash@@NULL@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@domain-engineer@@/usr/bin/env -u UNZIP -u UNZIPOPT -u ZIPINFO -u ZIPINFOOPT /usr/bin/unzip -Z1 @S@/app.jar
+ALLOW@@Bash@@@@command -v tar
+ALLOW@@Bash@@NULL@@command -V unzip
+# --- revision 5 (A): module-local build code, every session ---
+BLOCK@@Bash@@@@echo x > modules/core/build.sbt
+BLOCK@@Bash@@NULL@@mkdir -p modules/core/project
+BLOCK@@Bash@@domain-engineer@@touch modules/core/src/main/resources/x.sbt
+BLOCK@@Bash@@build-engineer@@echo x > modules/core/project/X.scala
+BLOCK@@Bash@@@@echo x > MODULES/Core/Project/X.scala
+BLOCK@@Bash@@@@echo x > modules//core/./project/X.scala
+BLOCK@@Bash@@@@echo x > @L@/core/build.sbt
+BLOCK@@Bash@@@@cd modules/core && echo x > build.sbt
+BLOCK@@Bash@@@@python3 -c 'open("modules/core/build.sbt","w").write("x")'
+BLOCK@@Bash@@@@awk -i inplace '{print}' modules/core/build.sbt
+BLOCK@@Bash@@@@mv modules/core/a.txt modules/core/b.sbt
+BLOCK@@Bash@@@@ln -s /tmp/evil modules/core/project
+BLOCK@@Bash@@@@ln modules/core/build.sbt @S@/alias
+BLOCK@@Bash@@@@dd if=/dev/zero of=modules/core/x.sbt
+BLOCK@@Bash@@@@mkfifo modules/core/x.sbt
+BLOCK@@Bash@@@@echo x > "$X" # modules/core/build.sbt
+BLOCK@@Bash@@@@git rm modules/core/build.sbt
+BLOCK@@Bash@@@@ls | xargs touch
+ALLOW@@Bash@@@@echo x > modules/core/src/main/scala/project/X.scala
+ALLOW@@Bash@@domain-engineer@@echo x > modules/core/src/main/scala/project/X.scala
+ALLOW@@Bash@@domain-engineer@@mkdir -p modules/core/src/test/scala
+ALLOW@@Bash@@domain-engineer@@cp /tmp/a.conf modules/core/src/main/resources/application.conf
+ALLOW@@Bash@@domain-engineer@@mv @S@/A.scala modules/core/src/main/scala/B.scala
+BLOCK@@Bash@@domain-engineer@@mv @S@/A.scala/missing modules/core/src/main/scala/B.scala
+ALLOW@@Bash@@spark-engineer@@sed -i s/a/b/ modules/spark/src/main/scala/G.scala
+ALLOW@@Bash@@build-engineer@@echo x > project/plugins.sbt
+# --- revision 5: relative-base audit (suffixes, output dirs, -execdir) ---
+BLOCK@@Bash@@@@cp -b -S .sbt /tmp/a modules/core/src/x
+BLOCK@@Bash@@@@cp --backup --suffix=/x /tmp/a @S@/b
+BLOCK@@Bash@@@@cp -t modules/core/project /tmp/a
+BLOCK@@Bash@@@@sed -i.sbt s/a/b/ modules/core/src/x
+BLOCK@@Bash@@@@sed --in-place='bak/*' s/a/b/ @S@/x
+BLOCK@@Bash@@@@perl -pi.sbt -e 's/a/b/' modules/core/src/x
+BLOCK@@Bash@@@@awk -i inplace -v inplace::suffix=.sbt '{print}' modules/core/src/x
+BLOCK@@Bash@@@@split -b 1k --additional-suffix=.sbt /tmp/a modules/core/src/part
+BLOCK@@Bash@@@@csplit -f modules/core/x /tmp/a 2
+BLOCK@@Bash@@@@curl -o build.sbt --output-dir modules/core https://example.invalid/x
+BLOCK@@Bash@@@@curl --output-dir modules/core -O https://example.invalid/x
+BLOCK@@Bash@@@@wget -O modules/core/build.sbt https://example.invalid/x
+BLOCK@@Bash@@@@find modules/core/src -name x -execdir touch build.sbt \;
+BLOCK@@Bash@@@@find modules/core/src -exec mv {} {}.sbt \;
+BLOCK@@Bash@@@@find modules -name '*.scala' -exec touch {} \;
+BLOCK@@Bash@@@@curl -o x --output-dir @S@ https://example.invalid/x
+ALLOW@@Bash@@@@curl -sSL https://example.invalid/x > @S@/x
+ALLOW@@Bash@@@@sed -i.bak s/a/b/ @S@/x
+BLOCK@@Bash@@NULL@@split -l 10 /tmp/a @S@/part
+ALLOW@@Bash@@@@find @S@ -name x -exec touch {} \;
+# --- revision 5: bulk imports (cp, mv, ln) ---
+BLOCK@@Bash@@@@cp -r /tmp/x/. .
+BLOCK@@Bash@@@@cp -rT /tmp/x .
+BLOCK@@Bash@@@@cp -r /tmp/modules .
+BLOCK@@Bash@@@@cp -r /tmp/Modules .
+BLOCK@@Bash@@NULL@@mv /tmp/modules .
+BLOCK@@Bash@@@@cp -r /tmp/x modules/core/src/
+BLOCK@@Bash@@@@cp -r /tmp/p modules/core/project
+BLOCK@@Bash@@@@cp -r /tmp/dependency-ledger .
+BLOCK@@Bash@@@@cp /tmp/v dependency-ledger/versions.properties
+BLOCK@@Bash@@@@cp -r "$SRC" .
+BLOCK@@Bash@@@@git clone /tmp/modules.git
+BLOCK@@Bash@@@@git worktree add modules/wt
+ALLOW@@Bash@@@@cp -r /tmp/x .
+ALLOW@@Bash@@@@cp -r /tmp/x @S@/y
+# --- revision 5: working-tree-mutating git and patch, every session ---
+BLOCK@@Bash@@@@git switch main
+BLOCK@@Bash@@NULL@@git merge x
+BLOCK@@Bash@@@@git pull
+BLOCK@@Bash@@@@git cherry-pick a
+BLOCK@@Bash@@@@git revert a
+BLOCK@@Bash@@@@git stash pop
+BLOCK@@Bash@@@@git am /tmp/m
+BLOCK@@Bash@@@@git apply /tmp/p
+BLOCK@@Bash@@@@git apply --stat --apply /tmp/p
+BLOCK@@Bash@@@@git checkout main
+BLOCK@@Bash@@@@git restore modules/core/src/X.scala
+BLOCK@@Bash@@@@git reset --keep HEAD~1
+BLOCK@@Bash@@@@git read-tree -u -m HEAD
+BLOCK@@Bash@@@@git submodule update --init
+BLOCK@@Bash@@@@git -c alias.co=checkout co main
+BLOCK@@Bash@@@@git $SUB x
+BLOCK@@Bash@@@@git rm '*.sbt'
+BLOCK@@Bash@@@@git -C modules/core diff --output=build.sbt
+BLOCK@@Bash@@@@patch -C 3 -p1 -i /tmp/p
+ALLOW@@Bash@@@@git status
+ALLOW@@Bash@@NULL@@git log --oneline -3
+ALLOW@@Bash@@@@git apply --check /tmp/p
+ALLOW@@Bash@@domain-engineer@@git apply --check /tmp/p
+ALLOW@@Bash@@@@patch --dry-run -p1 -i /tmp/p
+ALLOW@@Bash@@@@git restore --staged modules/core/src/X.scala
+# --- revision 5 (B): the ledger has no Bash writer ---
+BLOCK@@Bash@@@@echo x > dependency-ledger/versions.properties
+BLOCK@@Bash@@NULL@@echo x > dependency-ledger/versions.properties
+BLOCK@@Bash@@dependency-updater@@sed -i s/1/2/ dependency-ledger/versions.properties
+BLOCK@@Bash@@@@cp -r /tmp/l/. dependency-ledger
+ALLOW@@Bash@@@@cat dependency-ledger/versions.properties
 FIXTURES
   echo "----"
   echo "SUMMARY: ${pass}/${total} passed, ${fail} failed"

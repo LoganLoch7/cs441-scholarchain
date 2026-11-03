@@ -10,6 +10,7 @@ Authority source: `docs/agents.md` (human-supplied authoritative matrix, Phase 1
 
 ## Owns (write scope)
 - `modules/storage/**`: loaders and adapters for S3, Neptune, DynamoDB, S3 Vectors, and optional OpenSearch.
+- Except module-local build code (`modules/**/*.sbt`, `modules/storage/project/**`), which no agent owns and hooks deny to every session (PROPOSED - PENDING human ratification; `ROUTE-TO: build-engineer`); `src/**/project/` packages are ordinary source. Archive/compression commands, rsync, tree copies into `modules/`, mutating git and `patch` are blocked too; write individual files.
 
 ## Must not
 - Author Terraform, synthesize answers, or define HTTP routes.

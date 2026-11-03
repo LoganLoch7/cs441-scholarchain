@@ -29,7 +29,21 @@
 #                                          AND no other agent's glob and none of AGENT's
 #                                          exclusions may lie inside P. P = "." is never
 #                                          owned.
+#   enforce-write-scope.sh --check-fenced plain|tree|import P...
+#                                          agent-independent fence decision for every session
+#                                          (fenced_reason): plain = P itself, tree = its
+#                                          subtree, import = P receives an uninspected tree;
+#                                          P repo-relative or absolute (abs_rels forms);
+#                                          "<P><TAB>OK|FENCED: <reason>", exit 1 if fenced
+#   enforce-write-scope.sh --check-ledger FILE|-   read-only ledger validation (LEDGER_PY)
+#   enforce-write-scope.sh --ledger-grammar        print the key and value regexes
 #   enforce-write-scope.sh --self-test     run the embedded fixtures; exit 1 on any FAIL
+#
+# Agent-independent fences (revision 5, PROPOSED - PENDING human ratification;
+# docs/agents.md section 3): module-local build code (modules/**/*.sbt,
+# modules/<module>/project/**) has no owner; dependency-ledger/versions.properties is
+# replaced only by a full-file Write of dependency-updater whose content passes
+# LEDGER_PY; tree/import operations spanning either are fenced.
 #
 # Rules (hook mode):
 #   * All tools: block secret paths (.env*, keys, credential stores, tfstate).
@@ -135,6 +149,7 @@ matches_any() { # $1 = rel path, stdin = globs
 }
 
 owns() { # $1 = agent, $2 = rel path
+  is_build_code "$2" && return 1   # module-local build code has no owner
   globs_for "$1" | matches_any "$2" || return 1
   excludes_for "$1" | matches_any "$2" && return 1
   return 0
@@ -143,6 +158,147 @@ owns() { # $1 = agent, $2 = rel path
 canon() {
   realpath -m -- "$1" 2>/dev/null \
     || python3 -I -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"
+}
+
+canon_lex() {
+  realpath -m -s -- "$1" 2>/dev/null \
+    || python3 -I -c 'import os,sys; print(os.path.normpath(os.path.abspath(sys.argv[1])))' "$1"
+}
+
+# ---------------------------------------------------------------------------
+# Agent-independent fences (revision 5): one predicate for hook mode, owns(),
+# --check-owner and guard-dangerous.sh (--check-fenced)
+# ---------------------------------------------------------------------------
+LEDGER='dependency-ledger/versions.properties'
+LEDGER_KEY_RE='^(lib|plugin)\.[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'
+LEDGER_VAL_RE='^[0-9]+(\.[0-9]+)*(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$'
+
+norm_rel() { # collapse // and /./, strip ./ and trailing /; REPLY="" if not repo-relative
+  local r="$1"
+  while [[ "$r" == *//* ]]; do r="${r//\/\//\/}"; done
+  while [[ "$r" == */./* ]]; do r="${r//\/.\//\/}"; done
+  while [[ "$r" == ./* ]]; do r="${r#./}"; done
+  [[ "$r" == */. ]] && r="${r%/.}"
+  r="${r%/}"; [[ -z "$r" ]] && r="."
+  [[ "$r" == /* || "$r" == .. || "$r" == ../* || "$r" == */../* || "$r" == */.. ]] && r=""
+  REPLY="$r"
+}
+
+is_build_code() { # case-insensitive: any *.sbt segment beneath modules/, or modules/<m>/project[/**]
+  local r; norm_rel "$1"; r="${REPLY,,}"
+  [[ "$r" == modules/* ]] || return 1
+  [[ "$r" =~ ^modules/[^/]+/project(/|$) || "${r}/" == *.sbt/* ]]
+}
+
+is_ledger() { local r; norm_rel "$1"; r="${REPLY,,}"; [[ "$r" == "$LEDGER" ]]; }
+
+fenced_reason() { # $1 = plain|tree|import, $2 = rel; prints the reason, returns 0 when fenced
+  local mode="$1" r
+  norm_rel "$2"
+  [[ -z "$REPLY" ]] && { echo "'$2' is not a normalised repository-relative path (fail-closed)"; return 0; }
+  r="${REPLY,,}"
+  if is_build_code "$r"; then
+    echo "'$2' is module-local build code (modules/**/*.sbt, modules/<module>/project/**); it has no owner and no Claude session may create, modify or delete it. Module build settings live in the root build.sbt / project/** (build-engineer)"; return 0
+  fi
+  if [[ "$r" == "$LEDGER" ]]; then
+    echo "'$2' is the dependency ledger; only dependency-updater may replace it, with a full-file Write whose contents pass the ledger validator (no Edit, MultiEdit, Bash or directory operation)"; return 0
+  fi
+  if [[ "$mode" != plain ]] && [[ "$r" == . || "$r" == modules || "$r" =~ ^modules/[^/]+$ || "$r" == dependency-ledger ]]; then
+    echo "the ${mode} operation on '$2' spans module-local build code or the dependency ledger"; return 0
+  fi
+  if [[ "$mode" == import && "$r" == modules/* ]]; then
+    echo "an uninspected tree landing at '$2' (under modules/) can introduce module-local build code (*.sbt)"; return 0
+  fi
+  return 1
+}
+
+path_forms() { # $1 = absolute path: lexical, resolved and every partially resolved form
+  python3 -I -c '
+import os, sys
+p = os.path.normpath(sys.argv[1]); forms = [p, os.path.realpath(p)]; parts = p.split("/")[1:]
+for i in range(1, len(parts)):
+    forms.append(os.path.normpath(os.path.join(os.path.realpath("/" + "/".join(parts[:i])), *parts[i:])))
+print("\n".join(dict.fromkeys(forms)))' "$1" 2>/dev/null || { canon_lex "$1"; canon "$1"; }
+}
+
+abs_rels() { # $1 = absolute path: distinct repo-relative forms ("." = root or an ancestor)
+  local q base p seen=$'\n'
+  p="${CLAUDE_PROJECT_DIR:-}"; [[ -z "$p" ]] && p="$(cd "$(dirname "$SELF")/../.." && pwd)"
+  local -a bases=("$(canon "$p")" "$(canon_lex "$p")")
+  while IFS= read -r q; do
+    [[ -z "$q" ]] && continue
+    for base in "${bases[@]}"; do
+      REPLY=""
+      if [[ "$q" == "$base" || "$q" == / || "$base" == "$q"/* ]]; then REPLY="."
+      elif [[ "$q" == "$base"/* ]]; then REPLY="${q#"$base"/}"; fi
+      [[ -n "$REPLY" && "$seen" != *$'\n'"$REPLY"$'\n'* ]] && { seen+="$REPLY"$'\n'; printf '%s\n' "$REPLY"; }
+    done
+  done < <(path_forms "$1")
+}
+
+check_fenced() { # $1 = plain|tree|import, rest = repo-relative or absolute paths
+  local mode="${1:-}" p r hit rc=0
+  [[ "$mode" =~ ^(plain|tree|import)$ && $# -gt 1 ]] || { echo "usage: --check-fenced plain|tree|import PATH..." >&2; return 64; }
+  shift
+  for p in "$@"; do
+    hit=""
+    while IFS= read -r r; do
+      [[ -z "$hit" ]] && hit="$(fenced_reason "$mode" "$r")" || true
+    done < <(if [[ "$p" == /* ]]; then abs_rels "$p"; else printf '%s\n' "$p"; fi)
+    if [[ -n "$hit" ]]; then printf '%s\tFENCED: %s\n' "$p" "$hit"; rc=1; else printf '%s\tOK\n' "$p"; fi
+  done
+  return "$rc"
+}
+
+# Shared ledger parser: PreToolUse Write decision and --check-ledger. stdin = complete
+# proposed content (bytes); argv = key regex, value regex.
+read -r -d '' LEDGER_PY <<'PYEOF' || true
+import re, sys
+KEY, VAL = re.compile(sys.argv[1]), re.compile(sys.argv[2])
+data = sys.stdin.buffer.read()
+errs = []
+if b'\r' in data:
+    errs.append('carriage return (CR) found; use LF line endings only')
+if any(b > 0x7e or (b < 0x20 and b not in (0x0a, 0x0d)) for b in data):
+    errs.append('non-ASCII or control byte found')
+lines = data.decode('ascii', 'replace').split('\n')
+if lines and lines[-1] == '':
+    lines.pop()
+seen, n = {}, 0
+for no, line in enumerate(lines, 1):
+    if line == '' or line.startswith('#'):
+        continue
+    n += 1
+    if line != line.strip(' \t\r\f\v') or '=' not in line:
+        errs.append('line %d: not a key=value line without surrounding whitespace' % no); continue
+    key, val = line.split('=', 1)
+    if not KEY.fullmatch(key):
+        errs.append('line %d: key %r does not match %s' % (no, key, KEY.pattern))
+    if val == '' or 'snapshot' in val.lower() or '+' in val or not VAL.fullmatch(val):
+        errs.append('line %d: value %r is not a literal pinned version (%s; no SNAPSHOT, no "+", no latest.*, ranges, wildcards or malformed dotted versions)' % (no, val, VAL.pattern))
+    if key.lower() in seen:
+        errs.append('line %d: duplicate key %r (first on line %d)' % (no, key, seen[key.lower()]))
+    seen.setdefault(key.lower(), no)
+if n == 0:
+    errs.append('no entries: a blank or comment-only ledger is incomplete')
+for e in errs[:20]:
+    print('LEDGER-INVALID: ' + e)
+if errs:
+    sys.exit(1)
+print('LEDGER-VALID: %d entries (syntax, key shape, duplicates, literal versions; the build checks the required key set)' % n)
+PYEOF
+
+ledger_validate() { # stdin = proposed content
+  command -v python3 >/dev/null 2>&1 || { echo "LEDGER-INVALID: python3 is required (fail-closed)"; return 1; }
+  python3 -I -c "$LEDGER_PY" "$LEDGER_KEY_RE" "$LEDGER_VAL_RE"
+}
+
+check_ledger() { # $1 = FILE or -
+  case "${1:-}" in
+    "") echo "usage: --check-ledger FILE|-" >&2; return 64 ;;
+    -) ledger_validate ;;
+    *) [[ -f "$1" ]] || { echo "LEDGER-INVALID: '$1' is not a regular file"; return 1; }; ledger_validate < "$1" ;;
+  esac
 }
 
 hook_main() {
@@ -157,7 +313,7 @@ hook_main() {
 
   [[ -z "$path" ]] && exit 0
 
-  local proj abs rel base
+  local proj abs abs_lex rel base
   proj="${CLAUDE_PROJECT_DIR:-}"
   [[ -z "$proj" ]] && proj="$(cd "$(dirname "$SELF")/../.." && pwd)"
   proj="$(canon "$proj")"
@@ -167,6 +323,7 @@ hook_main() {
     "~"*) abs="${HOME}${path#\~}" ;;
     *) abs="${proj}/${path}" ;;
   esac
+  abs_lex="$(canon_lex "$abs")"
   abs="$(canon "$abs")"
 
   rel=""
@@ -197,6 +354,22 @@ hook_main() {
 
   # --- generated test marker: no direct Write/Edit by anyone -----------------
   [[ "$rel" == ".claude/.last-test-run" ]] && block ".claude/.last-test-run is a generated test marker; only the ratified sbt markTestRun/check task may produce it after successful tests. No session or agent writes it directly."
+
+  # --- agent-independent fences (revision 5): every session and agent, on every
+  # lexical / resolved / partially resolved form of the target
+  local r ledger_hit=0 reason
+  while IFS= read -r r; do
+    if is_ledger "$r"; then ledger_hit=1; continue; fi
+    if reason="$(fenced_reason plain "$r")"; then block "$reason"; fi
+  done < <(abs_rels "$abs_lex")
+  if (( ledger_hit )); then # decided for everyone here, never via globs (a symlinked ledger could resolve elsewhere)
+    [[ "$agent" == dependency-updater ]] || block "'${LEDGER}' may be replaced only by dependency-updater (full-file Write of validated contents); not by ${agent:-the main session or a subagent without agent_type}."
+    [[ "$tool" == Write ]] || block "dependency-updater may replace '${LEDGER}' only with a complete full-file Write whose contents pass the ledger validator; ${tool} is denied."
+    printf '%s' "$input" | jq -e '.tool_input.content | type == "string"' >/dev/null 2>&1 \
+      || block "the Write to '${LEDGER}' carries no string content to validate (fail-closed)."
+    reason="$(printf '%s' "$input" | jq -j '.tool_input.content' | ledger_validate 2>&1)" \
+      || block "proposed '${LEDGER}' contents fail the ledger validator: $(printf '%s' "$reason" | tr '\n' ' ')"
+  fi
 
   # --- controlled files: factory-engineer only --------------------------------
   local controlled=0
@@ -277,6 +450,7 @@ decide_owner() {
     .claude/settings.local.json) echo "human-only"; return 1 ;;
     docs/agent-runs|docs/agent-runs/*) echo "human-owned evidence"; return 1 ;;
   esac
+  [[ "$mode" == plain ]] && fenced_reason plain "$rel" && return 1   # tree mode: decided last
   probe="${rel}/__tree_probe__"
   if [[ "$mode" == plain ]]; then
     owns "$agent" "$rel" && return 0
@@ -304,6 +478,7 @@ decide_owner() {
     [[ "$a" == "$agent" ]] && continue
     if owns "$a" "$rel" || owns "$a" "$probe"; then echo "'${rel}' is also matched by ${a}'s globs"; return 1; fi
   done
+  fenced_reason tree "$rel" && return 1
   return 0
 }
 
@@ -323,19 +498,36 @@ check_owner() { # $1 = plain|tree, $2 = agent, rest = rel paths
 
 self_test() {
   command -v jq >/dev/null 2>&1 || { echo "FAIL: jq missing"; exit 1; }
-  local proj pass=0 fail=0 total=0 line expect tool agent p json rc err aid atype got
+  # EXPECT@@TOOL@@AGENT@@PATH[@@CONTENT]. TOOL: hook tool, OWNER/OWNERTREE (--check-owner),
+  # FENCE:mode (--check-fenced), LEDGER (--check-ledger -; PATH is the content). AGENT: ""
+  # main, ? agent_id only, NULL agent_type null. \n \r in PATH/CONTENT; @L@ = scratch
+  # symlink to <project>/modules.
+  local proj pass=0 fail=0 total=0 line expect tool agent p json rc err aid atype got content hc tmpd
   proj="${CLAUDE_PROJECT_DIR:-}"
   [[ -z "$proj" ]] && proj="$(cd "$(dirname "$SELF")/../.." && pwd)"
+  tmpd="$(mktemp -d "${TMPDIR:-/tmp}/scope-self-test.XXXXXX")"
+  ln -s "$proj/modules" "$tmpd/modules-link"
+  # shellcheck disable=SC2064
+  trap "rm -f -- '$tmpd/modules-link'; rmdir -- '$tmpd'" EXIT
   while IFS= read -r line; do
     [[ -z "$line" || "$line" == \#* ]] && continue
     expect="${line%%@@*}"; line="${line#*@@}"
     tool="${line%%@@*}";   line="${line#*@@}"
     agent="${line%%@@*}";  p="${line#*@@}"
+    hc=0; content=""
+    [[ "$p" == *@@* ]] && { hc=1; content="${p#*@@}"; p="${p%%@@*}"; }
+    content="${content//\\n/$'\n'}"; content="${content//\\r/$'\r'}"
+    p="${p//@L@/$tmpd/modules-link}"
     total=$((total+1))
-    if [[ "$tool" == OWNER || "$tool" == OWNERTREE ]]; then
-      # ownership-decision fixtures (the function guard-dangerous.sh uses for Bash)
+    if [[ "$tool" == OWNER || "$tool" == OWNERTREE || "$tool" == FENCE:* || "$tool" == LEDGER ]]; then
+      # decision fixtures (the functions guard-dangerous.sh uses for Bash) and the ledger parser
       set +e
-      if [[ "$tool" == OWNER ]]; then err="$(bash "$SELF" --check-owner "$agent" "$p" 2>&1)"; else err="$(bash "$SELF" --check-owner-tree "$agent" "$p" 2>&1)"; fi
+      case "$tool" in
+        OWNER) err="$(bash "$SELF" --check-owner "$agent" "$p" 2>&1)" ;;
+        OWNERTREE) err="$(bash "$SELF" --check-owner-tree "$agent" "$p" 2>&1)" ;;
+        FENCE:*) err="$(bash "$SELF" --check-fenced "${tool#FENCE:}" "$p" 2>&1)" ;;
+        LEDGER) p="${p//\\n/$'\n'}"; p="${p//\\r/$'\r'}"; err="$(printf '%s' "$p" | bash "$SELF" --check-ledger - 2>&1)" ;;
+      esac
       rc=$?
       set -e
       got="OTHER($rc)"
@@ -343,11 +535,11 @@ self_test() {
       (( rc == 1 )) && got=BLOCK
     else
       aid=""; atype=""
-      if [[ "$agent" == "?" ]]; then aid="selftest-agent-id"
-      elif [[ -n "$agent" ]]; then aid="selftest-agent-id"; atype="$agent"; fi
-      json="$(jq -cn --arg t "$tool" --arg p "$p" --arg at "$atype" --arg ai "$aid" \
-        '{hook_event_name:"PreToolUse", tool_name:$t, tool_input:{file_path:$p}}
-         + (if $at != "" then {agent_type:$at} else {} end) + (if $ai != "" then {agent_id:$ai} else {} end)')"
+      case "$agent" in "?") aid="selftest-agent-id" ;; NULL) atype="null" ;; "") : ;; *) aid="selftest-agent-id"; atype="$agent" ;; esac
+      json="$(jq -cn --arg t "$tool" --arg p "$p" --arg at "$atype" --arg ai "$aid" --arg c "$content" --argjson hc "$hc" \
+        '{hook_event_name:"PreToolUse", tool_name:$t, tool_input:({file_path:$p} + (if $hc == 1 then {content:$c} else {} end))}
+         + (if $at == "null" then {agent_type:null} elif $at != "" then {agent_type:$at} else {} end)
+         + (if $ai != "" then {agent_id:$ai} else {} end)')"
       set +e
       err="$(printf '%s' "$json" | CLAUDE_PROJECT_DIR="$proj" bash "$SELF" 2>&1 >/dev/null)"
       rc=$?
@@ -356,6 +548,7 @@ self_test() {
       (( rc == 0 )) && got=ALLOW
       (( rc == 2 )) && got=BLOCK
     fi
+    p="${p//$'\n'/\\n}"; p="${p//$'\r'/\\r}"
     if [[ "$got" == "$expect" ]]; then
       pass=$((pass+1)); printf 'PASS  %-5s %-9s %-28s %s\n' "$expect" "$tool" "[${agent:-main}]" "$p"
     else
@@ -410,8 +603,9 @@ ALLOW@@Write@@build-engineer@@docker-compose.local.yml
 BLOCK@@Write@@build-engineer@@packaging/Dockerfile
 BLOCK@@Write@@build-engineer@@modules/core/src/main/scala/X.scala
 BLOCK@@Write@@build-engineer@@dependency-ledger/versions.properties
-ALLOW@@Write@@dependency-updater@@dependency-ledger/versions.properties
-ALLOW@@Edit@@dependency-updater@@dependency-ledger/versions.properties
+# revision 5: a ledger Write without content cannot be validated; Edit is denied
+BLOCK@@Write@@dependency-updater@@dependency-ledger/versions.properties
+BLOCK@@Edit@@dependency-updater@@dependency-ledger/versions.properties
 BLOCK@@Write@@dependency-updater@@dependency-ledger/versions.conf
 BLOCK@@Write@@dependency-updater@@dependency-ledger/other/versions.properties
 ALLOW@@Write@@dependency-updater@@reports/dependency-updates/2026-10-27.md
@@ -469,7 +663,8 @@ BLOCK@@OWNER@@code-reviewer@@review.md
 ALLOW@@OWNER@@documentation-engineer@@reports/final-report.md
 BLOCK@@OWNER@@documentation-engineer@@docs/incidents/x.md
 BLOCK@@OWNER@@documentation-engineer@@docs/agent-runs/README.md
-ALLOW@@OWNERTREE@@domain-engineer@@modules/core
+# revision 5: a module root spans module-local build code
+BLOCK@@OWNERTREE@@domain-engineer@@modules/core
 ALLOW@@OWNERTREE@@domain-engineer@@modules/core/src
 BLOCK@@OWNERTREE@@domain-engineer@@modules
 BLOCK@@OWNERTREE@@domain-engineer@@.
@@ -479,6 +674,70 @@ ALLOW@@OWNERTREE@@documentation-engineer@@docs/architecture
 ALLOW@@OWNERTREE@@infra-engineer@@scripts/plan.sh
 BLOCK@@OWNERTREE@@infra-engineer@@scripts
 BLOCK@@OWNERTREE@@deploy-engineer@@reports
+# --- revision 5 (A): module-local build code has no owner (every session) ---
+BLOCK@@Write@@@@modules/core/build.sbt
+BLOCK@@Write@@NULL@@modules/core/project/X.scala
+BLOCK@@Write@@?@@modules/core/build.sbt
+BLOCK@@Edit@@domain-engineer@@modules/core/build.sbt
+BLOCK@@MultiEdit@@domain-engineer@@modules/core/project/plugins.sbt
+BLOCK@@NotebookEdit@@spark-engineer@@modules/spark/x.sbt
+BLOCK@@Write@@build-engineer@@modules/core/project/X.scala
+BLOCK@@Write@@spark-engineer@@modules/spark/src/main/resources/nested/extra.sbt
+BLOCK@@Write@@@@modules//core/./project/X.scala
+BLOCK@@Write@@@@modules/core/src/../project/X.scala
+BLOCK@@Write@@@@MODULES/Core/Project/X.scala
+BLOCK@@Write@@@@@L@/core/project/X.scala
+ALLOW@@Write@@domain-engineer@@modules/core/src/main/scala/project/X.scala
+ALLOW@@Edit@@domain-engineer@@modules/core/src/test/scala/XSpec.scala
+ALLOW@@Write@@domain-engineer@@modules/core/src/main/resources/application.conf
+ALLOW@@Write@@domain-engineer@@@L@/core/src/main/scala/Y.scala
+BLOCK@@OWNER@@domain-engineer@@modules/core/build.sbt
+ALLOW@@OWNER@@domain-engineer@@modules/core/src/main/scala/project/X.scala
+BLOCK@@FENCE:plain@@@@../outside
+ALLOW@@FENCE:plain@@@@modules/core
+BLOCK@@FENCE:tree@@@@.
+BLOCK@@FENCE:tree@@@@dependency-ledger
+ALLOW@@FENCE:tree@@@@modules/core/src
+BLOCK@@FENCE:import@@@@modules/core/src/main/resources/vendor
+ALLOW@@FENCE:import@@@@datasets/raw
+BLOCK@@FENCE:plain@@@@@L@/core/build.sbt
+# --- revision 5 (B): ledger: dependency-updater full-file Write of validated content only ---
+ALLOW@@Write@@dependency-updater@@dependency-ledger/versions.properties@@# ledger\nlib.org.scala-lang/scala3-library=3.3.7\nlib.org.scala-lang/scala-library=2.13.17\nlib.a/b=1.3.3\nlib.a/c=2.0.17\nlib.a/d=1.6.6\nlib.a/e=4.1.1\nplugin.a/f=3.4.2\nlib.a/g=3.11.5\nlib.a/h=2.6.2\nplugin.a/i=2.5.0\nlib.a/j=1.13.0\n
+BLOCK@@Write@@dependency-updater@@dependency-ledger/versions.properties@@
+BLOCK@@Write@@dependency-updater@@dependency-ledger/versions.properties@@# comments only\n\n
+BLOCK@@Write@@dependency-updater@@dependency-ledger/versions.properties@@lib.org.x/y=latest.release\n
+BLOCK@@MultiEdit@@dependency-updater@@dependency-ledger/versions.properties
+BLOCK@@NotebookEdit@@dependency-updater@@dependency-ledger/versions.properties
+BLOCK@@Write@@@@dependency-ledger/versions.properties@@lib.org.x/y=1.0.0\n
+BLOCK@@Write@@NULL@@dependency-ledger/versions.properties@@lib.org.x/y=1.0.0\n
+BLOCK@@Write@@?@@dependency-ledger/versions.properties@@lib.org.x/y=1.0.0\n
+BLOCK@@Write@@@@DEPENDENCY-LEDGER//./versions.properties@@lib.org.x/y=1.0.0\n
+BLOCK@@Write@@test-engineer@@dependency-ledger/versions.properties@@lib.org.x/y=1.0.0\n
+BLOCK@@OWNER@@dependency-updater@@dependency-ledger/versions.properties
+# ledger parser (--check-ledger, shared with the Write decision)
+ALLOW@@LEDGER@@@@lib.a/b=3.3.7\nlib.a/c=2.13.17\nlib.a/d=1.3.3\nlib.a/e=2.0.17\nlib.a/f=1.6.6\nlib.a/g=4.1.1\nlib.a/h=3.4.2\nlib.a/i=3.11.5\nlib.a/j=2.6.2\nlib.a/k=2.5.0\nlib.a/l=1.13.0\n
+ALLOW@@LEDGER@@@@# header\nplugin.org.scoverage/sbt-scoverage=2.0.9-RC1.a-2
+BLOCK@@LEDGER@@@@
+BLOCK@@LEDGER@@@@# only a comment\n\n
+BLOCK@@LEDGER@@@@lib.a/b=latest\n
+BLOCK@@LEDGER@@@@lib.a/b=latest.release\n
+BLOCK@@LEDGER@@@@lib.a/b=latest.integration\n
+BLOCK@@LEDGER@@@@lib.a/b=1.3.+\n
+BLOCK@@LEDGER@@@@lib.a/b=1.+\n
+BLOCK@@LEDGER@@@@lib.a/b=1.x\n
+BLOCK@@LEDGER@@@@lib.a/b=1.*\n
+BLOCK@@LEDGER@@@@lib.a/b=(,1.0]\n
+BLOCK@@LEDGER@@@@lib.a/b= 1.0.0\n
+BLOCK@@LEDGER@@@@lib.a/b=1.0.0 \n
+BLOCK@@LEDGER@@@@lib.a/b=1.0.0\r\n
+BLOCK@@LEDGER@@@@lib.a/b=\n
+BLOCK@@LEDGER@@@@lib.a/b=1..2\n
+BLOCK@@LEDGER@@@@lib.a/b=1.2.\n
+BLOCK@@LEDGER@@@@lib.a/b=1.0.0-SNAPSHOT\n
+BLOCK@@LEDGER@@@@lib.a/b=1.0.0-snapshot\n
+BLOCK@@LEDGER@@@@lib.a/b=1.0.0\nLIB.A/B=1.0.1\n
+BLOCK@@LEDGER@@@@lib.a:b=1.0.0\n
+BLOCK@@LEDGER@@@@! comment\n
 FIXTURES
   echo "----"
   echo "SUMMARY: ${pass}/${total} passed, ${fail} failed"
@@ -491,6 +750,9 @@ case "${1:-}" in
   --owners) shift; list_owners "$@" ;;
   --check-owner) shift; check_owner plain "$@" ;;
   --check-owner-tree) shift; check_owner tree "$@" ;;
+  --check-fenced) shift; check_fenced "$@" ;;
+  --check-ledger) shift; check_ledger "${1:-}" ;;
+  --ledger-grammar) printf 'key\t%s\nvalue\t%s\n' "$LEDGER_KEY_RE" "$LEDGER_VAL_RE" ;;
   --self-test) self_test ;;
   *) hook_main ;;
 esac

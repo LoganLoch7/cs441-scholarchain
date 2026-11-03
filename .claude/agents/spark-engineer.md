@@ -10,6 +10,7 @@ Authority source: `docs/agents.md` (human-supplied authoritative matrix, Phase 1
 
 ## Owns (write scope)
 - `modules/spark/**`: graph construction, graph analytics, and evidence-path generation.
+- Except module-local build code (`modules/**/*.sbt`, `modules/spark/project/**`), which no agent owns and hooks deny to every session (PROPOSED - PENDING human ratification; `ROUTE-TO: build-engineer`); `src/**/project/` packages are ordinary source. Archive/compression commands, rsync, tree copies into `modules/`, mutating git and `patch` are blocked too; write individual files.
 
 ## Must not
 - Own Hadoop parsers, the runtime API, or Terraform.

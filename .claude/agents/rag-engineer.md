@@ -10,6 +10,7 @@ Authority source: `docs/agents.md` (human-supplied authoritative matrix, Phase 1
 
 ## Owns (write scope)
 - `modules/rag/**`: query plans, retrieval fusion, evidence bundles, prompts, and claim verification.
+- Except module-local build code (`modules/**/*.sbt`, `modules/rag/project/**`), which no agent owns and hooks deny to every session (PROPOSED - PENDING human ratification; `ROUTE-TO: build-engineer`); `src/**/project/` packages are ordinary source. Archive/compression commands, rsync, tree copies into `modules/`, mutating git and `patch` are blocked too; write individual files.
 
 ## Must not
 - Write HTTP transport, deploy to the cloud, or acquire datasets.

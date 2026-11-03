@@ -10,6 +10,7 @@ Authority source: `docs/agents.md` (human-supplied authoritative matrix, Phase 1
 
 ## Owns (write scope)
 - `modules/services/**`: REST models, routes, health checks, and runtime composition.
+- Except module-local build code (`modules/**/*.sbt`, `modules/services/project/**`), which no agent owns and hooks deny to every session (PROPOSED - PENDING human ratification; `ROUTE-TO: build-engineer`); `src/**/project/` packages are ordinary source. Archive/compression commands, rsync, tree copies into `modules/`, mutating git and `patch` are blocked too; write individual files.
 
 ## Must not
 - Implement Hadoop or Spark algorithms, author Terraform, or touch the agent constitution (`CLAUDE.md`, `docs/agents.md`, `.claude/**`, `.mcp.json`).

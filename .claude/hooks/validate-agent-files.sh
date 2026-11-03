@@ -26,6 +26,11 @@
 #   * dependency-updater: if it has Write/Edit, its body must state the exact ledger
 #     file dependency-ledger/versions.properties and the build.sbt / project/**
 #     prohibition; build-engineer's body must name the same ledger file
+#   * (revision 5) dependency-updater states the full-file Write rule; docs/agents.md,
+#     dependency-updater.md and build-engineer.md quote the regexes printed by
+#     `enforce-write-scope.sh --ledger-grammar`; build-engineer, the seven module owners
+#     and docs/agents.md state the module-local build-code fence; (standalone)
+#     --check-fenced / --check-ledger witnesses and delegation of the guard to them
 #   * every agent that lists mcp__* tools states that they are CONFIGURED and UNVERIFIED
 #   * every body has a "## Report contract" section and routes out-of-scope work
 #     to the orchestrator
@@ -89,6 +94,15 @@ if [[ -f "$matrix" ]]; then
   if (( ${#role[@]} == 0 )); then err "docs/agents.md has no roster rows between roster markers"; else pass "docs/agents.md roster lists ${#role[@]} agents"; fi
 else
   err "docs/agents.md (authority matrix) is missing"
+fi
+
+# revision 5: the ledger regexes enforced by the hook (single source) must appear in the docs
+ledger_res=()
+[[ -f "$scope_hook" ]] && while IFS=$'\t' read -r _ g; do [[ -n "$g" ]] && ledger_res+=("$g"); done < <(bash "$scope_hook" --ledger-grammar 2>/dev/null || true)
+(( ${#ledger_res[@]} == 2 )) || err "ledger grammar: enforce-write-scope.sh --ledger-grammar did not print two regexes"
+if [[ -f "$matrix" ]]; then
+  for g in ${ledger_res[@]+"${ledger_res[@]}"}; do grep -qF -- "$g" "$matrix" || err "docs/agents.md does not quote the enforced ledger regex '${g}'"; done
+  grep -qF 'module-local build code' "$matrix" || err "docs/agents.md does not describe module-local build code"
 fi
 
 shopt -s nullglob
@@ -166,6 +180,17 @@ for f in "${files[@]}"; do
   if [[ "$name" == "build-engineer" ]]; then
     printf '%s\n' "$body" | grep -qF 'dependency-ledger/versions.properties' || { err "${stem}: body does not name the dependency ledger file dependency-ledger/versions.properties"; ok=0; }
   fi
+  if [[ "$name" == dependency-updater ]]; then
+    printf '%s\n' "$body" | grep -qF 'full-file Write' || { err "${stem}: body does not state the full-file Write rule"; ok=0; }
+  fi
+  if [[ "$name" == dependency-updater || "$name" == build-engineer ]]; then
+    for g in ${ledger_res[@]+"${ledger_res[@]}"}; do
+      printf '%s\n' "$body" | grep -qF -- "$g" || { err "${stem}: body does not quote the enforced ledger regex '${g}'"; ok=0; }
+    done
+  fi
+  if [[ "$name" =~ ^(build|domain|hadoop|entity-resolution|spark|storage|rag|service)-engineer$ ]]; then
+    printf '%s\n' "$body" | grep -qF 'module-local build code' || { err "${stem}: body does not state that module-local build code has no owner"; ok=0; }
+  fi
   if (( has_mcp )); then
     printf '%s\n' "$body" | grep -q 'CONFIGURED' && printf '%s\n' "$body" | grep -q 'UNVERIFIED' \
       || { err "${stem}: lists mcp__ tools but does not mark them CONFIGURED / UNVERIFIED"; ok=0; }
@@ -240,7 +265,10 @@ else
     "modules/rag/src/main/scala/R.scala=rag-engineer" "modules/services/src/main/scala/A.scala=service-engineer"
     "tests/e2e/PipelineSpec.scala=test-engineer" "datasets/manifest.json=dataset-engineer"
     "experiments/e1/manifest.json=experiment-engineer" "load-tests/k6/api.js=experiment-engineer"
+    "modules/core/build.sbt=-" "modules/core/project/plugins.sbt=-" "modules/spark/src/main/resources/x.sbt=-"
+    "modules/core/src/main/scala/project/X.scala=domain-engineer"
   )
+  declare -A bash_expected=( ["dependency-ledger/versions.properties"]="-" )   # rev. 5: no Bash writer
   paths=()
   for e in "${expected[@]}"; do paths+=("${e%%=*}"); done
   paths+=("${witnesses[@]}")
@@ -286,6 +314,7 @@ else
   bmism=0
   for e in "${expected[@]}"; do
     p="${e%%=*}"; want="${e#*=}"
+    want="${bash_expected[$p]:-$want}"
     got="${bash_owned[$p]:--}"
     table+="BASH-OWNER: ${p} -> ${got}"$'\n'
     [[ "$got" == "$want" ]] || { err "bash-ownership: '${p}' expected Bash writer ${want}, --check-owner accepts ${got}"; bmism=$((bmism+1)); }
@@ -297,6 +326,22 @@ else
   else
     err "bash-ownership: guard-dangerous.sh does not delegate to enforce-write-scope.sh --check-owner"
   fi
+  # revision 5: fence and ledger witnesses
+  fmism=0
+  for e in "plain:modules/core/build.sbt=FENCED" "plain:MODULES/Core/Project/X.scala=FENCED" "plain:dependency-ledger/versions.properties=FENCED" \
+           "plain:modules/core/src/main/scala/project/X.scala=OK" "tree:.=FENCED" "tree:modules/core=FENCED" "tree:modules/core/src=OK" \
+           "import:modules/core/src/x=FENCED" "import:datasets/raw=OK"; do
+    m="${e%%:*}"; p="${e#*:}"; want="${p#*=}"; p="${p%=*}"
+    got="$(bash "$scope_hook" --check-fenced "$m" "$p" 2>/dev/null | cut -f2 | cut -d: -f1 || true)"
+    table+="FENCE: ${m} ${p} -> ${got:-<none>}"$'\n'
+    [[ "$got" == "$want" ]] || { err "fence: --check-fenced ${m} '${p}' expected ${want}, got ${got:-<none>}"; fmism=1; }
+  done
+  printf 'lib.a/b=3.3.7\nplugin.a/c=1.13.0\n' | bash "$scope_hook" --check-ledger - >/dev/null 2>&1 || { err "ledger: valid witness rejected"; fmism=1; }
+  for bad in 'lib.a/b=latest' 'lib.a/b=1.3.+' 'lib.a/b=1.0-SNAPSHOT' '# comment only'; do
+    printf '%s\n' "$bad" | bash "$scope_hook" --check-ledger - >/dev/null 2>&1 && { err "ledger: invalid witness '${bad}' accepted"; fmism=1; }
+  done
+  grep -q -- '--check-fenced' "$guard" 2>/dev/null || { err "fence: guard-dangerous.sh does not delegate to --check-fenced"; fmism=1; }
+  (( fmism == 0 )) && pass "fence/ledger: --check-fenced and --check-ledger witnesses hold; guard delegates to --check-fenced"
 fi
 
 # ---------------------------------------------------------------------------

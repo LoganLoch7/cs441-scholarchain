@@ -10,6 +10,7 @@ Authority source: `docs/agents.md` (human-supplied authoritative matrix, Phase 1
 
 ## Owns (write scope)
 - `modules/hadoop/**`: MapReduce jobs, Hadoop integration tests, counters, and rejected-record formats.
+- Except module-local build code (`modules/**/*.sbt`, `modules/hadoop/project/**`), which no agent owns and hooks deny to every session (PROPOSED - PENDING human ratification; `ROUTE-TO: build-engineer`); `src/**/project/` packages are ordinary source. Archive/compression commands, rsync, tree copies into `modules/`, mutating git and `patch` are blocked too; write individual files.
 
 ## Must not
 - Write Spark jobs, storage clients, or service APIs.

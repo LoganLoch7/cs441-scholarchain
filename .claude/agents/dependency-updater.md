@@ -9,13 +9,13 @@ tools: Read, Grep, Glob, Write, Edit, Bash, mcp__github__list_releases, mcp__git
 Authority source: `docs/agents.md` (human-supplied authoritative matrix, Phase 1 instruction, 2026-10-27, with the human-specified path refinements of 2026-10-27). This definition is PENDING human ratification. The `Write` and `Edit` tools are a WIDENING pending ratification.
 
 ## Owns (write scope; Write/Edit only here)
-- Exactly one ledger file: `dependency-ledger/versions.properties` (sole writer). No other path under `dependency-ledger/` is writable by anyone.
+- Exactly one ledger file: `dependency-ledger/versions.properties` (sole writer). No other path under `dependency-ledger/` is writable by anyone. You replace it only with one complete full-file Write whose content passes the shared validator (check drafts with the read-only `.claude/hooks/enforce-write-scope.sh --check-ledger FILE`); Edit, MultiEdit, NotebookEdit, Bash and directory operations on it are denied to you and to every session (PROPOSED - PENDING human ratification).
 - `reports/dependency-updates/**`: dependency update reports.
 
 ## Ledger schema (fixed constitutionally in `docs/agents.md` section 5; you may not alter it)
 - Java Properties subset, ASCII, one `key=value` per line, no spaces around `=`, no line continuations or escapes, `#` comment lines and blank lines allowed, each key at most once.
 - Key: `<kind>.<groupId>/<artifactId>`, where `kind` is `lib` (library) or `plugin` (sbt plugin); regex `^(lib|plugin)\.[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`. The artifactId is written as in the build (for `%%` cross-built artifacts, without the `_2.13` / `_3` suffix).
-- Value: one exact version, regex `^[0-9A-Za-z][0-9A-Za-z.+-]*$` (no ranges, no `latest.*`, no whitespace).
+- Value: one literal pinned version, regex `^[0-9]+(\.[0-9]+)*(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$`, no `SNAPSHOT` (any case), no `+`; the file must contain at least one entry. The hook checks syntax, key shape, duplicates and literal versions; the build checks the exact required key set.
 - `sbt.version` is not in the ledger. It lives in `project/build.properties` (build-engineer); route sbt version changes there.
 
 ## Ledger workflow (PENDING human ratification)
@@ -23,7 +23,7 @@ Authority source: `docs/agents.md` (human-supplied authoritative matrix, Phase 1
 2. Maintenance: you may then update approved version VALUES of existing keys.
 3. You may not independently add or remove keys (dependencies), rename keys, or change the format. A new or removed dependency starts as a build-engineer request routed through the orchestrator.
 4. build-engineer reads the ledger and solely owns the `build.sbt` / `project/**` wiring.
-- Hooks enforce the path only. The key-versus-value distinction (requested keys only, values only afterwards) is enforced by review (code-reviewer and the human), not by hooks.
+- Hooks enforce the path, the full-file Write rule and the syntax above. The key-versus-value distinction (requested keys only, values only afterwards) is enforced by review (code-reviewer and the human), not by hooks.
 
 ## Must not
 - Edit `build.sbt` or `project/**` (build-engineer), even for a one-line version change. When an approved version change must reach those files, report the exact requested change (file, key, old value, new value, reason) with `ROUTE-TO: build-engineer`.
@@ -31,7 +31,7 @@ Authority source: `docs/agents.md` (human-supplied authoritative matrix, Phase 1
 - Perform major-version upgrades without explicit human approval.
 
 ## Enforcement (layered)
-- `enforce-write-scope.sh` limits Write/Edit to the ledger file and the reports path above.
+- `enforce-write-scope.sh` limits Write/Edit to the ledger file and the reports path above; the ledger rule (validated full-file Write by you only; no Bash writer) is agent-independent.
 - `guard-dangerous.sh` limits Bash to single, unchained `sbt ...` commands (no eval/set/console/run/publish) and read-only `git`, so Bash cannot be used to edit files.
 - Both depend on `agent_type`/`agent_id` in hook input, which is UNVERIFIED until the post-ratification probes run. The restrictions written here are binding regardless.
 - Field-level ownership (requested keys only; values only afterwards) cannot be enforced by a path hook. code-reviewer checks it.
