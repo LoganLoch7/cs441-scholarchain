@@ -29,21 +29,28 @@
 #                                          AND no other agent's glob and none of AGENT's
 #                                          exclusions may lie inside P. P = "." is never
 #                                          owned.
-#   enforce-write-scope.sh --check-fenced plain|tree|import P...
+#   enforce-write-scope.sh --check-owner-shallow AGENT P...
+#                                          (revision 7) as --check-owner-tree, but with the
+#                                          shallow fence: the operation affects only P itself
+#   enforce-write-scope.sh --check-fenced plain|shallow|tree|import P...
 #                                          agent-independent fence decision for every session
-#                                          (fenced_reason): plain = P itself, tree = its
-#                                          subtree, import = P receives an uninspected tree;
+#                                          (fenced_reason): plain = P itself, shallow = P plus
+#                                          the revision-5 spans, tree = its subtree (revision 7:
+#                                          every path beneath modules/ is fenced), import = P
+#                                          receives an uninspected tree;
 #                                          P repo-relative or absolute (abs_rels forms);
 #                                          "<P><TAB>OK|FENCED: <reason>", exit 1 if fenced
 #   enforce-write-scope.sh --check-ledger FILE|-   read-only ledger validation (LEDGER_PY)
 #   enforce-write-scope.sh --ledger-grammar        print the key and value regexes
 #   enforce-write-scope.sh --self-test     run the embedded fixtures; exit 1 on any FAIL
 #
-# Agent-independent fences (revision 5, PROPOSED - PENDING human ratification;
+# Agent-independent fences (revision 5, RATIFIED, commit 2f96d49, 2026-11-03;
 # docs/agents.md section 3): module-local build code (modules/**/*.sbt,
 # modules/<module>/project/**) has no owner; dependency-ledger/versions.properties is
 # replaced only by a full-file Write of dependency-updater whose content passes
-# LEDGER_PY; tree/import operations spanning either are fenced.
+# LEDGER_PY; tree/import operations spanning either are fenced. Revision 7 (PROPOSED -
+# PENDING human ratification, NARROWING): tree/import operations anywhere beneath modules/
+# are fenced, and the shallow mode keeps the revision-5 spans for single-path operations.
 #
 # Rules (hook mode):
 #   * All tools: block secret paths (.env*, keys, credential stores, tfstate).
@@ -192,7 +199,14 @@ is_build_code() { # case-insensitive: any *.sbt segment beneath modules/, or mod
 
 is_ledger() { local r; norm_rel "$1"; r="${REPLY,,}"; [[ "$r" == "$LEDGER" ]]; }
 
-fenced_reason() { # $1 = plain|tree|import, $2 = rel; prints the reason, returns 0 when fenced
+fenced_reason() { # $1 = plain|shallow|tree|import, $2 = rel; prints the reason, returns 0 when fenced
+  # plain   = the path itself
+  # shallow = the path itself plus the revision-5 spans (root or an ancestor, modules, modules/<module>,
+  #           dependency-ledger): operations that affect only the named path (non-recursive rm, rmdir,
+  #           moving a regular file, index-only git, an existing directory used as a write destination)
+  # tree    = shallow plus, since revision 7, every path beneath modules/: a recursive or tree operation
+  #           there may span human-created nested *.sbt or modules/<module>/project/** content
+  # import  = tree; the path receives an uninspected tree
   local mode="$1" r
   norm_rel "$2"
   [[ -z "$REPLY" ]] && { echo "'$2' is not a normalised repository-relative path (fail-closed)"; return 0; }
@@ -208,6 +222,9 @@ fenced_reason() { # $1 = plain|tree|import, $2 = rel; prints the reason, returns
   fi
   if [[ "$mode" == import && "$r" == modules/* ]]; then
     echo "an uninspected tree landing at '$2' (under modules/) can introduce module-local build code (*.sbt)"; return 0
+  fi
+  if [[ "$mode" == tree && "$r" == modules/* ]]; then
+    echo "the tree operation on '$2' (beneath modules/) may span human-created module-local build code (nested *.sbt or modules/<module>/project/**); recursive deletes, moves, copies and extractions beneath modules/ are blocked for every session (revision 7). Delete or move individual files"; return 0
   fi
   return 1
 }
@@ -238,7 +255,7 @@ abs_rels() { # $1 = absolute path: distinct repo-relative forms ("." = root or a
 
 check_fenced() { # $1 = plain|tree|import, rest = repo-relative or absolute paths
   local mode="${1:-}" p r hit rc=0
-  [[ "$mode" =~ ^(plain|tree|import)$ && $# -gt 1 ]] || { echo "usage: --check-fenced plain|tree|import PATH..." >&2; return 64; }
+  [[ "$mode" =~ ^(plain|shallow|tree|import)$ && $# -gt 1 ]] || { echo "usage: --check-fenced plain|shallow|tree|import PATH..." >&2; return 64; }
   shift
   for p in "$@"; do
     hit=""
@@ -432,7 +449,9 @@ list_owners() {
   done
 }
 
-# Ownership decision for one repo-relative path. $1 = plain|tree, $2 = agent, $3 = rel.
+# Ownership decision for one repo-relative path. $1 = plain|tree|shallow, $2 = agent, $3 = rel.
+# tree and shallow share the subtree ownership checks; they differ only in the final fence mode
+# (revision 7: tree also fences every path beneath modules/).
 # Prints the denial reason on stdout and returns 1 when not owned.
 decide_owner() {
   local mode="$1" agent="$2" rel="$3" a g neg lp probe
@@ -478,7 +497,7 @@ decide_owner() {
     [[ "$a" == "$agent" ]] && continue
     if owns "$a" "$rel" || owns "$a" "$probe"; then echo "'${rel}' is also matched by ${a}'s globs"; return 1; fi
   done
-  fenced_reason tree "$rel" && return 1
+  fenced_reason "$mode" "$rel" && return 1
   return 0
 }
 
@@ -519,12 +538,13 @@ self_test() {
     content="${content//\\n/$'\n'}"; content="${content//\\r/$'\r'}"
     p="${p//@L@/$tmpd/modules-link}"
     total=$((total+1))
-    if [[ "$tool" == OWNER || "$tool" == OWNERTREE || "$tool" == FENCE:* || "$tool" == LEDGER ]]; then
+    if [[ "$tool" == OWNER || "$tool" == OWNERTREE || "$tool" == OWNERSHALLOW || "$tool" == FENCE:* || "$tool" == LEDGER ]]; then
       # decision fixtures (the functions guard-dangerous.sh uses for Bash) and the ledger parser
       set +e
       case "$tool" in
         OWNER) err="$(bash "$SELF" --check-owner "$agent" "$p" 2>&1)" ;;
         OWNERTREE) err="$(bash "$SELF" --check-owner-tree "$agent" "$p" 2>&1)" ;;
+        OWNERSHALLOW) err="$(bash "$SELF" --check-owner-shallow "$agent" "$p" 2>&1)" ;;
         FENCE:*) err="$(bash "$SELF" --check-fenced "${tool#FENCE:}" "$p" 2>&1)" ;;
         LEDGER) p="${p//\\n/$'\n'}"; p="${p//\\r/$'\r'}"; err="$(printf '%s' "$p" | bash "$SELF" --check-ledger - 2>&1)" ;;
       esac
@@ -665,7 +685,8 @@ BLOCK@@OWNER@@documentation-engineer@@docs/incidents/x.md
 BLOCK@@OWNER@@documentation-engineer@@docs/agent-runs/README.md
 # revision 5: a module root spans module-local build code
 BLOCK@@OWNERTREE@@domain-engineer@@modules/core
-ALLOW@@OWNERTREE@@domain-engineer@@modules/core/src
+# revision 7 flip (ALLOW -> BLOCK, accepted finding-9 narrowing): a tree operation beneath modules/ is fenced
+BLOCK@@OWNERTREE@@domain-engineer@@modules/core/src
 BLOCK@@OWNERTREE@@domain-engineer@@modules
 BLOCK@@OWNERTREE@@domain-engineer@@.
 BLOCK@@OWNERTREE@@documentation-engineer@@docs
@@ -697,7 +718,8 @@ BLOCK@@FENCE:plain@@@@../outside
 ALLOW@@FENCE:plain@@@@modules/core
 BLOCK@@FENCE:tree@@@@.
 BLOCK@@FENCE:tree@@@@dependency-ledger
-ALLOW@@FENCE:tree@@@@modules/core/src
+# revision 7 flip (ALLOW -> BLOCK, accepted finding-9 narrowing)
+BLOCK@@FENCE:tree@@@@modules/core/src
 BLOCK@@FENCE:import@@@@modules/core/src/main/resources/vendor
 ALLOW@@FENCE:import@@@@datasets/raw
 BLOCK@@FENCE:plain@@@@@L@/core/build.sbt
@@ -738,6 +760,33 @@ BLOCK@@LEDGER@@@@lib.a/b=1.0.0-snapshot\n
 BLOCK@@LEDGER@@@@lib.a/b=1.0.0\nLIB.A/B=1.0.1\n
 BLOCK@@LEDGER@@@@lib.a:b=1.0.0\n
 BLOCK@@LEDGER@@@@! comment\n
+# --- revision 7 (PROPOSED - PENDING human ratification): tree operations beneath modules/** (finding 9) ---
+BLOCK@@FENCE:tree@@@@modules/core/src/main
+BLOCK@@FENCE:tree@@@@modules/core/src/main/scala/deep/er
+BLOCK@@FENCE:tree@@@@modules/core/target
+BLOCK@@FENCE:tree@@@@MODULES/Core/Src
+BLOCK@@FENCE:tree@@@@@L@/core/src
+BLOCK@@FENCE:import@@@@modules/core/src/main/scala
+ALLOW@@FENCE:tree@@@@datasets/raw
+ALLOW@@FENCE:tree@@@@docs/architecture
+BLOCK@@OWNERTREE@@domain-engineer@@modules/core/src/main
+BLOCK@@OWNERTREE@@domain-engineer@@modules/core/target
+BLOCK@@OWNERTREE@@spark-engineer@@modules/spark/src/main/resources
+# shallow: the operation affects only the named path (non-recursive rm, rmdir, index-only git, an existing
+# directory used as a write destination); same spans as the revision-5 tree rule
+ALLOW@@FENCE:shallow@@@@modules/core/src
+ALLOW@@FENCE:shallow@@@@modules/core/src/main/scala/A.scala
+BLOCK@@FENCE:shallow@@@@modules/core
+BLOCK@@FENCE:shallow@@@@modules
+BLOCK@@FENCE:shallow@@@@.
+BLOCK@@FENCE:shallow@@@@dependency-ledger
+BLOCK@@FENCE:shallow@@@@modules/core/build.sbt
+BLOCK@@FENCE:shallow@@@@modules/core/project
+ALLOW@@OWNERSHALLOW@@domain-engineer@@modules/core/src
+ALLOW@@OWNERSHALLOW@@domain-engineer@@modules/core/src/main/scala/A.scala
+BLOCK@@OWNERSHALLOW@@domain-engineer@@modules/core
+BLOCK@@OWNERSHALLOW@@domain-engineer@@modules/spark/src
+BLOCK@@OWNERSHALLOW@@documentation-engineer@@docs
 FIXTURES
   echo "----"
   echo "SUMMARY: ${pass}/${total} passed, ${fail} failed"
@@ -750,6 +799,7 @@ case "${1:-}" in
   --owners) shift; list_owners "$@" ;;
   --check-owner) shift; check_owner plain "$@" ;;
   --check-owner-tree) shift; check_owner tree "$@" ;;
+  --check-owner-shallow) shift; check_owner shallow "$@" ;;
   --check-fenced) shift; check_fenced "$@" ;;
   --check-ledger) shift; check_ledger "${1:-}" ;;
   --ledger-grammar) printf 'key\t%s\nvalue\t%s\n' "$LEDGER_KEY_RE" "$LEDGER_VAL_RE" ;;

@@ -10,7 +10,7 @@ Authority source: `docs/agents.md` (human-supplied authoritative matrix, Phase 1
 
 ## Owns (write scope)
 - `modules/rag/**`: query plans, retrieval fusion, evidence bundles, prompts, and claim verification.
-- Except module-local build code (`modules/**/*.sbt`, `modules/rag/project/**`), which no agent owns and hooks deny to every session (PROPOSED - PENDING human ratification; `ROUTE-TO: build-engineer`); `src/**/project/` packages are ordinary source. Archive/compression commands, rsync, tree copies into `modules/`, mutating git and `patch` are blocked too; write individual files.
+- Except module-local build code (`modules/**/*.sbt`, `modules/rag/project/**`), which no agent owns and hooks deny to every session (revision 5, ratified in commit `2f96d49`; `ROUTE-TO: build-engineer`); `src/**/project/` packages are ordinary source. Archive/compression commands, rsync, tree copies into `modules/`, mutating git and `patch` are blocked too; write individual files. Revision 7 (PROPOSED - PENDING human ratification): every recursive or tree operation beneath `modules/` (recursive `rm`, `mv` of a directory, `find -delete`, `git rm -r`, `chmod -R`, tree copies, inline-interpreter copytree/rmtree/extraction), including `modules/<module>/target`, is blocked for every session; delete or move individual files, and leave build-output cleanup to the build tool.
 
 ## Must not
 - Write HTTP transport, deploy to the cloud, or acquire datasets.

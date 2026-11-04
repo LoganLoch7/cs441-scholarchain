@@ -31,6 +31,8 @@
 #     `enforce-write-scope.sh --ledger-grammar`; build-engineer, the seven module owners
 #     and docs/agents.md state the module-local build-code fence; (standalone)
 #     --check-fenced / --check-ledger witnesses and delegation of the guard to them
+#     (revision 7, PROPOSED - PENDING human ratification: tree witnesses beneath modules/ are
+#     FENCED; shallow witnesses keep the revision-5 spans)
 #   * every agent that lists mcp__* tools states that they are CONFIGURED and UNVERIFIED
 #   * every body has a "## Report contract" section and routes out-of-scope work
 #     to the orchestrator
@@ -329,8 +331,10 @@ else
   # revision 5: fence and ledger witnesses
   fmism=0
   for e in "plain:modules/core/build.sbt=FENCED" "plain:MODULES/Core/Project/X.scala=FENCED" "plain:dependency-ledger/versions.properties=FENCED" \
-           "plain:modules/core/src/main/scala/project/X.scala=OK" "tree:.=FENCED" "tree:modules/core=FENCED" "tree:modules/core/src=OK" \
-           "import:modules/core/src/x=FENCED" "import:datasets/raw=OK"; do
+           "plain:modules/core/src/main/scala/project/X.scala=OK" "tree:.=FENCED" "tree:modules/core=FENCED" \
+           "tree:modules/core/src=FENCED" "tree:modules/core/target=FENCED" "tree:datasets/raw=OK" \
+           "shallow:modules/core/src=OK" "shallow:modules/core=FENCED" "shallow:.=FENCED" \
+           "import:modules/core/src/x=FENCED" "import:datasets/raw=OK"; do   # revision 7: tree beneath modules/ is fenced
     m="${e%%:*}"; p="${e#*:}"; want="${p#*=}"; p="${p%=*}"
     got="$(bash "$scope_hook" --check-fenced "$m" "$p" 2>/dev/null | cut -f2 | cut -d: -f1 || true)"
     table+="FENCE: ${m} ${p} -> ${got:-<none>}"$'\n'

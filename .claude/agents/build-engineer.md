@@ -13,7 +13,7 @@ Authority source: `docs/agents.md` (human-supplied authoritative matrix, Phase 1
 - Local compose files at the repository root: `compose*.yml`, `compose*.yaml`, `docker-compose*.yml`, `docker-compose*.yaml`.
 - Packaging (human ruling O1, 2026-10-27): "packaging" means packaging/assembly configuration inside `build.sbt` and `project/**` only. There is no `packaging/**` artifact class, and you own no packaging path outside those files. A future `scripts/package.sh` is an infra-engineer reproducibility script, not yours.
 - These globs are enforced by `enforce-write-scope.sh` when `agent_type` is present in hook input, and Bash writes are held to the same map by `guard-dangerous.sh`. Both depend on that field, which is UNVERIFIED until the post-ratification probes run. The scope written here is binding regardless.
-- Not module-local build code: no agent, you included, owns `modules/**/*.sbt` or `modules/<module>/project/**` (hooks deny every session; PROPOSED - PENDING human ratification). Keep all module settings in the root `build.sbt` / `project/**`.
+- Not module-local build code: no agent, you included, owns `modules/**/*.sbt` or `modules/<module>/project/**` (hooks deny every session; revision 5, ratified in commit `2f96d49`). Keep all module settings in the root `build.sbt` / `project/**`.
 
 ## Dependency ledger (read-only for you; PENDING human ratification)
 - The single ledger file is `dependency-ledger/versions.properties`. Its sole writer is dependency-updater. You read it; you never write it.
@@ -21,7 +21,7 @@ Authority source: `docs/agents.md` (human-supplied authoritative matrix, Phase 1
 - Schema (fixed constitutionally in `docs/agents.md` section 5; you may not change it):
   - Java Properties subset, ASCII, one `key=value` per line, no spaces around `=`, no line continuations or escapes, `#` comment lines and blank lines allowed, each key at most once.
   - Key: `<kind>.<groupId>/<artifactId>`, `kind` is `lib` (library) or `plugin` (sbt plugin); regex `^(lib|plugin)\.[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`. The artifactId is written as in the build (for `%%` cross-built artifacts, without the `_2.13` / `_3` suffix).
-  - Value: one literal pinned version, regex `^[0-9]+(\.[0-9]+)*(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$`, no `SNAPSHOT`, no `+`; at least one entry. The hook checks syntax only; the build must reject missing or extra keys (Phase 2 requirement, PROPOSED - PENDING human ratification).
+  - Value: one literal pinned version, regex `^[0-9]+(\.[0-9]+)*(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$`, no `SNAPSHOT`, no `+`; at least one entry. The hook checks syntax only; the build must reject missing or extra keys (Phase 2 requirement; revision 5, ratified in commit `2f96d49`).
 - Workflow: identify the dependency and plugin identifiers the build needs, and route the exact requested entries (keys and the requested initial versions) to dependency-updater through the orchestrator (`ROUTE-TO: dependency-updater`). Do not create or edit the ledger yourself. When the entries exist, wire the build to read them.
 
 ## Generated test marker
