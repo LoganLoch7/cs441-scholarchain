@@ -140,4 +140,4 @@ HEAD, the empty staging area, the 13-file list, +2707/-196, the empty `git diff 
 - O2 (approved deployment environments) and O6 (MCP version pinning) remain OPEN and fail-closed.
 - No deployment occurred.
 - Phase 2 rev3 has not started.
-- Accepted amendment commit: not yet recorded.
+- Accepted amendment commit: `fc3fb13a7db8f2436016b87bf989c564719550ee`.
