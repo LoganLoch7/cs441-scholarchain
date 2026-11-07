@@ -42,4 +42,10 @@ The human architect ratified the Phase 2 rev3 rev2 nine-file candidate for the *
 - **Probe 10 authorization was narrow.** The human authorized the ratified sbt toolchain only for probe 10 and the final restoration check: local build validation, no module application sources or tests, no untrusted input, the existing isolated caches. It acknowledged the unresolved tooling advisories. It does **not** grant blanket approval for future use of the affected toolchain, or for Spark/Hadoop execution, tests, deployment, scanner installation or dependency overrides.
 
 ## Commit
-- Accepted bootstrap commit: not yet recorded.
+- Accepted bootstrap commit: `46e91f789cbd7cf257090cc48057cbccb8444138`.
+
+## Durable evidence
+- Directory: `/home/logan/scholarchain-evidence/p2-bootstrap-closeout-qhr9xCOi`
+- Archive: `phase2-bootstrap-evidence.tar.gz`
+- SHA-256 (from `SHA256SUMS`, verified against the archive with `sha256sum -c`): `371135097082c832c9efa410414aa0cc5ddb8f937ef9f26e2afacbf77a609209`
+- The archive captures the pre-commit closeout evidence. It does not contain this later commit-pointer update.
