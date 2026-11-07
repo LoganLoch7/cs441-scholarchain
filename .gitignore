@@ -1,0 +1,16 @@
+# Generated build output only, anchored to the build root. Nothing here hides build-definition
+# sources: project/*.scala, project/*.sbt, project/project/*.scala (e.g. Ledger.scala) and any
+# deeper project/** or *.sbt file stay visible to git and to the Stop-gate filter.
+/target/
+/project/target/
+/project/project/target/
+/project/project/project/target/
+/modules/*/target/
+# sbt / IDE generated state
+/.bsp/
+/.bloop/
+/.metals/
+/.idea/
+/.vscode/
+# Generated test marker: written only by the sbt markTestRun task at the successful end of `sbt check`
+/.claude/.last-test-run
