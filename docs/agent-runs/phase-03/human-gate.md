@@ -55,4 +55,4 @@ The human architect accepted the exact frozen Phase 3 candidate and the associat
 - Native DBLP XML remains optional and not acquired; the infrastructure raw bucket remains unresolved.
 
 ## Commit
-- Accepted Phase 3 commit: **not yet recorded.**
+- Accepted Phase 3 commit: `2611052bf83eea2e9a34414b100fb26e433fd656`.
