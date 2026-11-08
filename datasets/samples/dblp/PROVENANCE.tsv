@@ -1,0 +1,4 @@
+dblp-kdd2023-works.sparql.json	https://sparql.dblp.org/sparql	2026-11-07T23:43:35Z	200	application/sparql-results+json	9853	32f976c9494c79a0098f173ab5980a3d978c4dc70a0838e37b9e7c60bfb1011c
+dblp-kdd2023-authorships.sparql.json	https://sparql.dblp.org/sparql	2026-11-07T23:43:37Z	200	application/sparql-results+json	30566	d9a825e6973c8894979f2290847a94c0c89e07605945ac4ac76e6cca7272d47d
+#query	scripts/queries/dblp-works.rq	dbda0ea3c723e76a41817aa03436537559939787d477e64725722bc2104cdb37
+#query	scripts/queries/dblp-authorships.rq	4f6ba76ff36b837307ec1ad096cd1f76908aa0c19851f361c056fc17905da905

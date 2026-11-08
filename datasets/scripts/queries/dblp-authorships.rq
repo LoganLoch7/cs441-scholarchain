@@ -1,0 +1,23 @@
+# ScholarChain DBLP sample seed, query 2 of 2: author signatures of the works
+# selected by dblp-works.rq (same subquery), ordered by work then author ordinal.
+PREFIX dblp: <https://dblp.org/rdf/schema#>
+SELECT ?publ ?ordinal ?signatureName ?creator ?orcid WHERE {
+  {
+    SELECT ?publ WHERE {
+      ?publ dblp:publishedInStream <https://dblp.org/streams/conf/kdd> ;
+            dblp:yearOfPublication ?year ;
+            dblp:doi ?doi .
+      FILTER(STR(?year) = "2023")
+    }
+    GROUP BY ?publ
+    ORDER BY ?publ
+    LIMIT 15
+  }
+  ?publ dblp:hasSignature ?sig .
+  ?sig dblp:signatureOrdinal ?ordinal ;
+       dblp:signatureDblpName ?signatureName ;
+       dblp:signatureCreator ?creator .
+  OPTIONAL { ?sig dblp:signatureOrcid ?orcid . }
+}
+ORDER BY ?publ ?ordinal
+LIMIT 100

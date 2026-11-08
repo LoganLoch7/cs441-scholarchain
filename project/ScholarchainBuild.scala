@@ -82,9 +82,22 @@ object ScholarchainBuild {
     def logbackClassic(l: Ledger.Loaded): ModuleID =
       ("ch.qos.logback" % "logback-classic" % l(Ledger.LogbackClassic) % Runtime)
         .exclude("org.slf4j", "slf4j-api")
+    // Phase 3 (human ruling): core owns the wire types and the serialization and configuration
+    // contracts, so both libraries are core Compile dependencies only; every other module gets
+    // them transitively through its dependsOn(core).
+    def upickle(l: Ledger.Loaded): ModuleID =
+      "com.lihaoyi" %% "upickle" % l(Ledger.Upickle)
+    def typesafeConfig(l: Ledger.Loaded): ModuleID =
+      "com.typesafe" % "config" % l(Ledger.TypesafeConfig)
   }
 
-  /** (ledger key, organization, artifact base name) for the resolved-version check. */
+  /** (ledger key, organization, artifact base name) for the resolved-version check. Several
+    * artifacts may follow one key: ujson, upack, upickle-core and upickle-implicits are published
+    * in the same uPickle release as upickle and must resolve at the Upickle ledger value.
+    * com.lihaoyi:geny_3 is a separate release reached only transitively through uPickle; it is
+    * pinned by its own ledger key (Geny, human ruling 2026-11-08) and checked here, without a
+    * direct dependency or an override.
+    */
   private val PinnedLibs: Seq[(String, String, String)] = Seq(
     (Ledger.Scala3Library, "org.scala-lang", "scala3-library"),
     (Ledger.ScalaLibrary, "org.scala-lang", "scala-library"),
@@ -93,7 +106,14 @@ object ScholarchainBuild {
     (Ledger.HadoopClientRuntime, "org.apache.hadoop", "hadoop-client-runtime"),
     (Ledger.Munit, "org.scalameta", "munit"),
     (Ledger.Slf4jApi, "org.slf4j", "slf4j-api"),
-    (Ledger.LogbackClassic, "ch.qos.logback", "logback-classic")
+    (Ledger.LogbackClassic, "ch.qos.logback", "logback-classic"),
+    (Ledger.Upickle, "com.lihaoyi", "upickle"),
+    (Ledger.Upickle, "com.lihaoyi", "ujson"),
+    (Ledger.Upickle, "com.lihaoyi", "upack"),
+    (Ledger.Upickle, "com.lihaoyi", "upickle-core"),
+    (Ledger.Upickle, "com.lihaoyi", "upickle-implicits"),
+    (Ledger.TypesafeConfig, "com.typesafe", "config"),
+    (Ledger.Geny, "com.lihaoyi", "geny")
   )
   private val CheckedConfigs = Set("compile", "runtime", "test", "provided", "optional")
 
@@ -363,6 +383,40 @@ object ScholarchainBuild {
   }
 
   // ---------------------------------------------------------------- packaging (O1: build files only)
+  /** Non-root runtime identity of the services image. These are the values the Phase 2 evaluation
+    * observed in the staged Dockerfile (`useradd --system --uid 1001 --gid 0 demiourgos728`,
+    * `USER 1001:0`), now set explicitly so a plugin default change cannot silently alter them. GID
+    * 0 (root group, not root user) with group-readable files follows the OpenShift-style
+    * arbitrary-UID convention the plugin uses; UID 1001 has no root privileges.
+    */
+  object ContainerUser {
+    val Name = "demiourgos728"
+    val Uid = "1001"
+    val Group = "root"
+    val Gid = "0"
+  }
+
+  /** JVM heap sizing for the services container, as a percentage of the container memory limit (JDK
+    * 17 is container-aware by default, UseContainerSupport).
+    *   - MaxRAMPercentage=75.0: heap may use at most 75% of the limit, leaving about 25% for
+    *     non-heap memory: metaspace, code cache, thread stacks, GC data structures, direct (NIO)
+    *     buffers and native libraries. The JDK default (25%) wastes most of a dedicated container;
+    *     values near 100% invite the kernel OOM killer instead of a Java OutOfMemoryError.
+    *   - InitialRAMPercentage=25.0: start with a moderate heap and grow on demand, so start-up does
+    *     not commit three quarters of the limit at once.
+    * Mechanism: `bashScriptExtraDefines` in the native-packager start script (addJava), not a
+    * container environment variable. The options then belong to the services launcher only, are
+    * visible in bin/scholarchain-services, do not leak into other JVMs in the image (as
+    * JAVA_TOOL_OPTIONS would, with its "Picked up" stderr line), and can still be overridden per
+    * deployment with `-J-XX:MaxRAMPercentage=..` container arguments, which the script adds after
+    * these defines (the JVM keeps the last occurrence of a flag). JAVA_OPTS cannot override them:
+    * the script places JAVA_OPTS before its own java_args. Limitation: with very small limits
+    * (below ~512 MiB) 25% headroom may be too little for non-heap memory; not runtime-verified (no
+    * image is built or run).
+    */
+  val ContainerJvmMemoryOptions: Seq[String] =
+    Seq("-XX:InitialRAMPercentage=25.0", "-XX:MaxRAMPercentage=75.0")
+
   /** Runtime base image for services Docker staging, kept outside the dependency ledger.
     * eclipse-temurin:17.0.21_9-jre-noble; the generated Dockerfile pins the verified linux/amd64
     * platform-manifest digest. Limitations: the digest was verified from registry metadata only;

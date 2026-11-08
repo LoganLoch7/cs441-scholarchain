@@ -1,0 +1,17 @@
+# ScholarChain DBLP sample seed, query 1 of 2: works.
+# Deterministic selection: stream conf/kdd, year 2023, works with a DOI,
+# ordered by publication IRI (dblp key), first 15.
+PREFIX dblp: <https://dblp.org/rdf/schema#>
+SELECT ?publ ?title ?doi ?year ?type ?stream ?publishedIn ?numberOfCreators WHERE {
+  ?publ dblp:publishedInStream <https://dblp.org/streams/conf/kdd> ;
+        dblp:yearOfPublication ?year ;
+        dblp:title ?title ;
+        dblp:doi ?doi .
+  FILTER(STR(?year) = "2023")
+  BIND(<https://dblp.org/streams/conf/kdd> AS ?stream)
+  OPTIONAL { ?publ dblp:bibtexType ?type . }
+  OPTIONAL { ?publ dblp:publishedIn ?publishedIn . }
+  OPTIONAL { ?publ dblp:numberOfCreators ?numberOfCreators . }
+}
+ORDER BY ?publ
+LIMIT 15

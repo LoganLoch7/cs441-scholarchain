@@ -23,7 +23,17 @@ def module(id: String, dir: String): Project =
 // are excluded and the Scala libraries (scala3-library, scala-library) are bundled. Whether a
 // Spark/EMR runtime should receive the bundled scala-library is deferred, as are GraphX and any
 // deployment-specific assembly policy; no deployment target is selected.
+//
+// core carries the project-wide JSON library (uPickle) and the configuration library (Typesafe
+// Config) in Compile scope (human ruling, Phase 3); the other modules receive them only through
+// dependsOn(core), so the job assemblies bundle them.
 lazy val core = module("core", "core")
+  .settings(
+    libraryDependencies ++= {
+      val l = (ThisBuild / scholarchainLedger).value
+      Seq(Deps.upickle(l), Deps.typesafeConfig(l))
+    }
+  )
 
 lazy val hadoop = module("hadoop", "hadoop")
   .dependsOn(core)
@@ -80,10 +90,30 @@ lazy val services = module("services", "services")
     // executes the docker CLI.
     dockerVersion := None,
     dockerApiVersion := None,
-    // Docker publishing is disabled by decision: no image build or push from sbt. Docker/stage
-    // only writes the Dockerfile and staging files. See RuntimeImage for the image limitations.
-    Docker / publish := fail("Docker/publish is disabled in this build"),
-    Docker / publishLocal := fail("Docker/publishLocal is disabled in this build")
+    // Non-root runtime user, explicit (see ContainerUser): Dockerfile `USER 1001:0`.
+    Docker / daemonUser := ContainerUser.Name,
+    Docker / daemonUserUid := Some(ContainerUser.Uid),
+    Docker / daemonGroup := ContainerUser.Group,
+    Docker / daemonGroupGid := Some(ContainerUser.Gid),
+    // Percentage-based heap sizing with non-heap headroom, in the start script (see
+    // ContainerJvmMemoryOptions for the values and the reasoning).
+    bashScriptExtraDefines ++= ContainerJvmMemoryOptions.map(o => s"""addJava "$o""""),
+    // PROPOSED - PENDING human ratification: Docker/publishLocal is no longer overridden, so it
+    // is the native-packager LOCAL IMAGE BUILD: Docker/stage, then `docker build` in the staging
+    // directory (into the local daemon; no push). It runs the docker CLI and has NOT been
+    // executed in this candidate. Docker/stage alone still only writes the Dockerfile and staging
+    // files. See RuntimeImage for the image limitations.
+    // No automatic pruning (human ruling 2026-11-08): the plugin's post-build
+    // `docker image prune -f --filter label=snp-multi-stage-id=<id>` (read from the 1.13.0
+    // bytecode; it is gated on this setting) is switched off, so a local image build never
+    // silently prunes images. The labelled intermediate stage image is left in the local daemon;
+    // removing it is a separate, explicit human action.
+    Docker / dockerAutoremoveMultiStageIntermediateImages := false,
+    // Agent restriction, stated accurately: nothing structurally fences `dockerLocal` or
+    // Docker/publishLocal for agents (no hook or permission rule, and no factory amendment is
+    // open). "Human-invoked only" is a convention enforced by review.
+    // Remote publishing stays disabled: no image push from sbt.
+    Docker / publish := fail("Docker/publish (remote image push) is disabled in this build")
   )
 
 lazy val modules: Seq[ProjectReference] =
@@ -115,3 +145,12 @@ addCommandAlias("fmt", "root/Compile/scalafmtSbt")
 // <root>/.claude/.last-test-run. With zero module sources and tests (bootstrap) the marker
 // still says PASS, with no compiled code or tests behind it.
 addCommandAlias("check", ";ledgerCheck ;graphCheck ;scalafmtVersionCheck ;markTestRun")
+
+// `sbt packageJobs` (PROPOSED - PENDING human ratification): the two batch-job assemblies (jars
+// only; nothing is run or deployed).
+addCommandAlias("packageJobs", ";hadoop/assembly ;sparkAnalytics/assembly")
+
+// `sbt dockerLocal` (PROPOSED - PENDING human ratification): build the services image into the
+// LOCAL docker daemon through native-packager (runs the docker CLI; no push; no automatic image
+// pruning). Human-invoked only by convention and review; nothing structurally fences it.
+addCommandAlias("dockerLocal", "services/Docker/publishLocal")

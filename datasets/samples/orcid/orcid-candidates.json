@@ -1,0 +1,1783 @@
+{
+  "_note": "DERIVED by scripts/derive_orcid_candidates.py from the committed DBLP, Crossref and OpenAlex samples. No ORCID service was contacted. Minimised: iD plus the asserting sample records only.",
+  "candidates": [
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Claudio Pomo",
+          "record_id": "dblp:conf/kdd/0001CTGMEHP23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Claudio Pomo",
+          "record_id": "crossref:10.1145/3580305.3599222",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Claudio Pomo",
+          "record_id": "openalex:W4385568166",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-5206-3909"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Yu Zheng 0004",
+          "record_id": "dblp:conf/kdd/0001LFCZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Yu Zheng",
+          "record_id": "crossref:10.1145/3580305.3599372",
+          "source": "CROSSREF"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-5262-9677"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Charalampos E. Tsourakakis",
+          "record_id": "dblp:conf/kdd/0001CST23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Charalampos E. Tsourakakis",
+          "record_id": "crossref:10.1145/3580305.3599306",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Charalampos E. Tsourakakis",
+          "record_id": "openalex:W4379539435",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-5591-3585"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Wanrong Huang",
+          "record_id": "dblp:conf/kdd/0001KCYGH023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Wanrong Huang",
+          "record_id": "crossref:10.1145/3580305.3599531",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Wanrong Huang",
+          "record_id": "openalex:W4385567532",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-5778-9055"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Daniel Russo 0001",
+          "record_id": "dblp:conf/kdd/0001ML0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Daniel Russo",
+          "record_id": "crossref:10.1145/3580305.3599386",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Daniel Russo",
+          "record_id": "openalex:W4385014527",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-5926-8624"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Steve Uhlig",
+          "record_id": "dblp:conf/kdd/0001JDZCH0U023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Steve Uhlig",
+          "record_id": "crossref:10.1145/3580305.3599432",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Steve Uhlig",
+          "record_id": "openalex:W4385562642",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-6251-6836"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Xiubo Geng",
+          "record_id": "dblp:conf/kdd/0001GTXLZJ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Xiubo Geng",
+          "record_id": "crossref:10.1145/3580305.3599927",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Xiubo Geng",
+          "record_id": "openalex:W4385567664",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-6477-7933"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Kun Kuang 0001",
+          "record_id": "dblp:conf/kdd/0001KCYGH023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Kun Kuang",
+          "record_id": "crossref:10.1145/3580305.3599531",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Kun Kuang",
+          "record_id": "openalex:W4385567532",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-7024-9790"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Yuhan Wu 0001",
+          "record_id": "dblp:conf/kdd/0001JDZCH0U023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Yuhan Wu",
+          "record_id": "crossref:10.1145/3580305.3599432",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Yuhan Wu",
+          "record_id": "openalex:W4385562642",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-7115-5390"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Thomas M. McDonald 0001",
+          "record_id": "dblp:conf/kdd/0001ML0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Thomas M. McDonald",
+          "record_id": "crossref:10.1145/3580305.3599386",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Thomas Baldwin-McDonald",
+          "record_id": "openalex:W4385014527",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-7301-4399"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Hongbo Jiang 0001",
+          "record_id": "dblp:conf/kdd/0001JTJZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Hongbo Jiang",
+          "record_id": "crossref:10.1145/3580305.3599419",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Hongbo Jiang",
+          "record_id": "openalex:W4385568219",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-7372-2539"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Siyuan Dong",
+          "record_id": "dblp:conf/kdd/0001JDZCH0U023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Siyuan Dong",
+          "record_id": "crossref:10.1145/3580305.3599432",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Siyuan Dong",
+          "record_id": "openalex:W4385562642",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-7554-4350"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Bruno Veloso",
+          "record_id": "dblp:conf/kdd/0001NPRNV23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Bruno Veloso",
+          "record_id": "crossref:10.1145/3580305.3599578",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Bruno Veloso",
+          "record_id": "openalex:W4385568330",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-7980-0972"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Irwin King",
+          "record_id": "dblp:conf/kdd/00010PK23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Irwin King",
+          "record_id": "crossref:10.1145/3580305.3599532",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Irwin King",
+          "record_id": "openalex:W4385568419",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-8106-6447"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Jacopo Tagliabue",
+          "record_id": "dblp:conf/kdd/0001CTGMEHP23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Jacopo Tagliabue",
+          "record_id": "crossref:10.1145/3580305.3599222",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Jacopo Tagliabue",
+          "record_id": "openalex:W4385568166",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-8634-6122"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Jake Y. Chen",
+          "record_id": "dblp:conf/kdd/0001AHCZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Jake Y. Chen",
+          "record_id": "crossref:10.1145/3580305.3599205",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Jake Y. Chen",
+          "record_id": "openalex:W4385567950",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-8829-7504"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Fangzhao Wu",
+          "record_id": "dblp:conf/kdd/00010WKZ0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Fangzhao Wu",
+          "record_id": "crossref:10.1145/3580305.3599346",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Fangzhao Wu",
+          "record_id": "openalex:W4385567819",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-9138-1272"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Sundong Kim",
+          "record_id": "dblp:conf/kdd/00010WKZ0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Sundong Kim",
+          "record_id": "crossref:10.1145/3580305.3599346",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Sundong Kim",
+          "record_id": "openalex:W4385567819",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0001-9687-2409"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Kamil Ciosek",
+          "record_id": "dblp:conf/kdd/0001ML0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Kamil Ciosek",
+          "record_id": "crossref:10.1145/3580305.3599386",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Kamil Ciosek",
+          "record_id": "openalex:W4385014527",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-0238-9393"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Haotian Wang 0001",
+          "record_id": "dblp:conf/kdd/0001KCYGH023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Haotian Wang",
+          "record_id": "crossref:10.1145/3580305.3599531",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Haotian Wang",
+          "record_id": "openalex:W4385567532",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-0362-181X"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Ira Assent",
+          "record_id": "dblp:conf/kdd/0001DHJFA23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Ira Assent",
+          "record_id": "crossref:10.1145/3580305.3599283",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Ira Assent",
+          "record_id": "openalex:W4385568201",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-1091-9948"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Sungwon Han 0001",
+          "record_id": "dblp:conf/kdd/00010WKZ0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Sungwon Han",
+          "record_id": "crossref:10.1145/3580305.3599346",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Sungwon Han",
+          "record_id": "openalex:W4385567819",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-1129-760X"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Andrew Draganov",
+          "record_id": "dblp:conf/kdd/0001DHJFA23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Andrew Draganov",
+          "record_id": "crossref:10.1145/3580305.3599283",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Andrew Draganov",
+          "record_id": "openalex:W4385568201",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-1617-4166"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Can Xu 0002",
+          "record_id": "dblp:conf/kdd/0001GTXLZJ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Can Xu",
+          "record_id": "crossref:10.1145/3580305.3599927",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Can Xu",
+          "record_id": "openalex:W4385567664",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-1949-5715"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Longqi Yang 0002",
+          "record_id": "dblp:conf/kdd/0001KCYGH023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Longqi Yang",
+          "record_id": "crossref:10.1145/3580305.3599531",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Longqi Yang",
+          "record_id": "openalex:W4385567532",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-2565-9181"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Haoang Chi",
+          "record_id": "dblp:conf/kdd/0001KCYGH023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Haoang Chi",
+          "record_id": "crossref:10.1145/3580305.3599531",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Haoang Chi",
+          "record_id": "openalex:W4385567532",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-2644-3323"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Mounia Lalmas",
+          "record_id": "dblp:conf/kdd/0001ML0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Mounia Lalmas",
+          "record_id": "crossref:10.1145/3580305.3599386",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Mounia Lalmas",
+          "record_id": "openalex:W4385014527",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-3531-3096"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Bin Zhu 0008",
+          "record_id": "dblp:conf/kdd/00010WKZ0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Bin Zhu",
+          "record_id": "crossref:10.1145/3580305.3599346",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Bin Zhu",
+          "record_id": "openalex:W4385567819",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-3571-7808"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Min Zhou 0006",
+          "record_id": "dblp:conf/kdd/00010PK23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Min Zhou",
+          "record_id": "crossref:10.1145/3580305.3599532",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Min Zhou",
+          "record_id": "openalex:W4385568419",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-4088-1266"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Chongyang Tao",
+          "record_id": "dblp:conf/kdd/0001GTXLZJ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Chongyang Tao",
+          "record_id": "crossref:10.1145/3580305.3599927",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Chongyang Tao",
+          "record_id": "openalex:W4385567664",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-4162-2119"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Yutong Hu 0002",
+          "record_id": "dblp:conf/kdd/0001JDZCH0U023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Yutong Hu",
+          "record_id": "crossref:10.1145/3580305.3599432",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Yutong Hu",
+          "record_id": "openalex:W4385562642",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-4249-0568"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Ho-Yin Mak",
+          "record_id": "dblp:conf/kdd/0001M23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Ho-Yin Mak",
+          "record_id": "crossref:10.1145/3580305.3599474",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Ho‐Yin Mak",
+          "record_id": "openalex:W4385565490",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-4289-8029"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Da Yan 0001",
+          "record_id": "dblp:conf/kdd/0001AHCZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Da Yan",
+          "record_id": "crossref:10.1145/3580305.3599205",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Da Yan",
+          "record_id": "openalex:W4385567950",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-4653-0408"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Yu Zheng",
+          "record_id": "openalex:W4378942702",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-5224-4344"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Ellen Hohma",
+          "record_id": "dblp:conf/kdd/0001DHJFA23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Ellen Hohma",
+          "record_id": "crossref:10.1145/3580305.3599283",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Ellen Hohma",
+          "record_id": "openalex:W4385568201",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-5235-6856"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Zheng Zhong",
+          "record_id": "dblp:conf/kdd/0001JDZCH0U023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Zheng Zhong",
+          "record_id": "crossref:10.1145/3580305.3599432",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Zhong Zheng",
+          "record_id": "openalex:W4385562642",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-5901-0858"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Atsushi Miyauchi 0001",
+          "record_id": "dblp:conf/kdd/0001CST23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Atsushi Miyauchi",
+          "record_id": "crossref:10.1145/3580305.3599306",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Atsushi Miyauchi",
+          "record_id": "openalex:W4379539435",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-6033-6433"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Sungwon Park 0001",
+          "record_id": "dblp:conf/kdd/00010WKZ0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Sungwon Park",
+          "record_id": "crossref:10.1145/3580305.3599346",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Sungwon Park",
+          "record_id": "openalex:W4385567819",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-6369-8130"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Daxin Jiang",
+          "record_id": "dblp:conf/kdd/0001GTXLZJ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Daxin Jiang",
+          "record_id": "crossref:10.1145/3580305.3599927",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Daxin Jiang",
+          "record_id": "openalex:W4385567664",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-6657-5806"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Rita P. Ribeiro",
+          "record_id": "dblp:conf/kdd/0001NPRNV23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Rita P. Ribeiro",
+          "record_id": "crossref:10.1145/3580305.3599578",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Rita P. Ribeiro",
+          "record_id": "openalex:W4385568330",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-6852-8077"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Anna Beer 0001",
+          "record_id": "dblp:conf/kdd/0001DHJFA23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Anna Beer",
+          "record_id": "crossref:10.1145/3580305.3599283",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Anna Beer",
+          "record_id": "openalex:W4385568201",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-6890-997X"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Wenjing Yang 0002",
+          "record_id": "dblp:conf/kdd/0001KCYGH023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Wenjing Yang",
+          "record_id": "crossref:10.1145/3580305.3599531",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Wenjing Yang",
+          "record_id": "openalex:W4385567532",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-6997-0406"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Mingyang Geng",
+          "record_id": "dblp:conf/kdd/0001KCYGH023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Mingyang Geng",
+          "record_id": "crossref:10.1145/3580305.3599531",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Mingyang Geng",
+          "record_id": "openalex:W4385567532",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-7239-1819"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Roger Zimmermann",
+          "record_id": "dblp:conf/kdd/0001LFCZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Roger Zimmermann",
+          "record_id": "crossref:10.1145/3580305.3599372",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Roger Zimmermann",
+          "record_id": "openalex:W4378942702",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-7410-2590"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Hongyang Chen 0001",
+          "record_id": "dblp:conf/kdd/0001LFCZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Hongyang Chen",
+          "record_id": "crossref:10.1145/3580305.3599372",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Hongyang Chen",
+          "record_id": "openalex:W4378942702",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-7626-0162"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Slawomir Nowaczyk",
+          "record_id": "dblp:conf/kdd/0001NPRNV23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Slawomir Nowaczyk",
+          "record_id": "crossref:10.1145/3580305.3599578",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Sławomir Nowaczyk",
+          "record_id": "openalex:W4385568330",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-7796-5201"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Ping Li 0001",
+          "record_id": "dblp:conf/kdd/0001L23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Ping Li",
+          "record_id": "crossref:10.1145/3580305.3599457",
+          "source": "CROSSREF"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-7985-8477"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Zhencheng Fan",
+          "record_id": "dblp:conf/kdd/0001LFCZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Zhencheng Fan",
+          "record_id": "crossref:10.1145/3580305.3599372",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Zhencheng Fan",
+          "record_id": "openalex:W4378942702",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-8046-2541"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Peng Peng 0001",
+          "record_id": "dblp:conf/kdd/0001JTJZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Peng Peng",
+          "record_id": "crossref:10.1145/3580305.3599419",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Peng Peng",
+          "record_id": "openalex:W4385568219",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-8095-8061"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Grzegorz J. Nalepa",
+          "record_id": "dblp:conf/kdd/0001NPRNV23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Grzegorz J. Nalepa",
+          "record_id": "crossref:10.1145/3580305.3599578",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Grzegorz Jacek Nalepa",
+          "record_id": "openalex:W4385568330",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-8182-4225"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Lucas Maystre",
+          "record_id": "dblp:conf/kdd/0001ML0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Lucas Maystre",
+          "record_id": "crossref:10.1145/3580305.3599386",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Lucas Maystre",
+          "record_id": "openalex:W4385014527",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-8307-7673"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Ping Li",
+          "record_id": "openalex:W4385567812",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-8515-7773"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Jie Hou 0001",
+          "record_id": "dblp:conf/kdd/0001AHCZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Jie Hou",
+          "record_id": "crossref:10.1145/3580305.3599205",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Jie Hou",
+          "record_id": "openalex:W4385567950",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-8584-5154"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Xing Xie 0001",
+          "record_id": "dblp:conf/kdd/00010WKZ0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Xing Xie",
+          "record_id": "crossref:10.1145/3580305.3599346",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Xing Xie",
+          "record_id": "openalex:W4385567819",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-8608-8482"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Lujia Pan",
+          "record_id": "dblp:conf/kdd/00010PK23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Lujia Pan",
+          "record_id": "crossref:10.1145/3580305.3599532",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Lujia Pan",
+          "record_id": "openalex:W4385568419",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-8988-4740"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Gabriel S P Moreira",
+          "record_id": "crossref:10.1145/3580305.3599222",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Gabriel de Souza Pereira Moreira",
+          "record_id": "openalex:W4385568166",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-9745-5014"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Long He 0001",
+          "record_id": "dblp:conf/kdd/0001M23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Long He",
+          "record_id": "crossref:10.1145/3580305.3599474",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Long He",
+          "record_id": "openalex:W4385565490",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0002-9951-7450"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Federico Bianchi 0001",
+          "record_id": "dblp:conf/kdd/0001CTGMEHP23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Federico Bianchi",
+          "record_id": "crossref:10.1145/3580305.3599222",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Federico Bianchi",
+          "record_id": "openalex:W4385568166",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-0776-361X"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Weiguo Zheng",
+          "record_id": "dblp:conf/kdd/0001JTJZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Weiguo Zheng",
+          "record_id": "crossref:10.1145/3580305.3599419",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Weiguo Zheng",
+          "record_id": "openalex:W4385568219",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-1200-7368"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Ariful Azad",
+          "record_id": "dblp:conf/kdd/0001AHCZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Ariful Azad",
+          "record_id": "crossref:10.1145/3580305.3599205",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Ariful Azad",
+          "record_id": "openalex:W4385567950",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-1332-8630"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Junfeng Hu 0001",
+          "record_id": "dblp:conf/kdd/0001LFCZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Junfeng Hu",
+          "record_id": "crossref:10.1145/3580305.3599372",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Junfeng Hu",
+          "record_id": "openalex:W4378942702",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-1409-1495"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Bin Cui 0001",
+          "record_id": "dblp:conf/kdd/0001JDZCH0U023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Bin Cui",
+          "record_id": "crossref:10.1145/3580305.3599432",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Bin Cui",
+          "record_id": "openalex:W4385562642",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-1681-4677"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Tong Yang 0003",
+          "record_id": "dblp:conf/kdd/0001JDZCH0U023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Tong Yang",
+          "record_id": "crossref:10.1145/3580305.3599432",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Tong Yang",
+          "record_id": "openalex:W4385562642",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-2402-5854"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Christian M. M. Frey",
+          "record_id": "dblp:conf/kdd/0001DHJFA23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Christian M.M. Frey",
+          "record_id": "crossref:10.1145/3580305.3599283",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Christian M. M. Frey",
+          "record_id": "openalex:W4385568201",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-2458-6651"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Menglin Yang 0001",
+          "record_id": "dblp:conf/kdd/00010PK23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Menglin Yang",
+          "record_id": "crossref:10.1145/3580305.3599532",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Menglin Yang",
+          "record_id": "openalex:W4385568419",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-2510-5282"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Xiaoyun Li",
+          "record_id": "dblp:conf/kdd/0001L23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Xiaoyun Li",
+          "record_id": "crossref:10.1145/3580305.3599457",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Xiaoyun Li",
+          "record_id": "openalex:W4385567812",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-2812-3689"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Yuxuan Liang 0002",
+          "record_id": "dblp:conf/kdd/0001LFCZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Yuxuan Liang",
+          "record_id": "crossref:10.1145/3580305.3599372",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Yuxuan Liang",
+          "record_id": "openalex:W4378942702",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-2817-7337"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Sepideh Pashami",
+          "record_id": "dblp:conf/kdd/0001NPRNV23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Sepideh Pashami",
+          "record_id": "crossref:10.1145/3580305.3599578",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Sepideh Pashami",
+          "record_id": "openalex:W4385568330",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-3272-4145"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Tao Shen 0001",
+          "record_id": "dblp:conf/kdd/0001GTXLZJ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Tao Shen",
+          "record_id": "crossref:10.1145/3580305.3599927",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Tao Shen",
+          "record_id": "openalex:W4385567664",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-3315-2468"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Joao Gama",
+          "record_id": "crossref:10.1145/3580305.3599578",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "João Manuel Portela da Gama",
+          "record_id": "openalex:W4385568330",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-3357-1195"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Guodong Long",
+          "record_id": "dblp:conf/kdd/0001GTXLZJ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Guodong Long",
+          "record_id": "crossref:10.1145/3580305.3599927",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Guodong Long",
+          "record_id": "openalex:W4385567664",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-3740-9515"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Kai Zhang 0033",
+          "record_id": "dblp:conf/kdd/0001GTXLZJ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Kai Zhang",
+          "record_id": "crossref:10.1145/3580305.3599927",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Kai Zhang",
+          "record_id": "openalex:W4385567664",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-3850-5429"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Meeyoung Cha",
+          "record_id": "dblp:conf/kdd/00010WKZ0C23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Meeyoung Cha",
+          "record_id": "crossref:10.1145/3580305.3599346",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Meeyoung Cha",
+          "record_id": "openalex:W4385567819",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-4085-9648"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Shiqi Jiang 0004",
+          "record_id": "dblp:conf/kdd/0001JDZCH0U023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Shiqi Jiang",
+          "record_id": "crossref:10.1145/3580305.3599432",
+          "source": "CROSSREF"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-4394-408X"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Mohammed J. Zaki",
+          "record_id": "dblp:conf/kdd/0001AHCZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Mohammed J. J. Zaki",
+          "record_id": "crossref:10.1145/3580305.3599205",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Mohammed Javeed Zaki",
+          "record_id": "openalex:W4385567950",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-4711-0234"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Tianyi Chen 0005",
+          "record_id": "dblp:conf/kdd/0001CST23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Tianyi Chen",
+          "record_id": "crossref:10.1145/3580305.3599306",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Tianyi Chen",
+          "record_id": "openalex:W4379539435",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0000-0003-4781-9761"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Shengyi Ji",
+          "record_id": "dblp:conf/kdd/0001JTJZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Shengyi Ji",
+          "record_id": "crossref:10.1145/3580305.3599419",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Shengyi Ji",
+          "record_id": "openalex:W4385568219",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0000-3254-2152"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Shiqi Jiang",
+          "record_id": "openalex:W4385562642",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0001-6120-3843"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Philipp Jahn 0001",
+          "record_id": "dblp:conf/kdd/0001DHJFA23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Philipp Jahn",
+          "record_id": "crossref:10.1145/3580305.3599283",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Philipp Jahn",
+          "record_id": "openalex:W4385568201",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0002-0059-9183"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Fahd Husain",
+          "record_id": "dblp:conf/kdd/0001CTGMEHP23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Fahd Husain",
+          "record_id": "crossref:10.1145/3580305.3599222",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Fahd Husain",
+          "record_id": "openalex:W4385568166",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0002-6816-9278"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Xuecang Zhang",
+          "record_id": "dblp:conf/kdd/0001JTJZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Xuecang Zhang",
+          "record_id": "crossref:10.1145/3580305.3599419",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Xuecang Zhang",
+          "record_id": "openalex:W4385568219",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0003-8638-2985"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Zhen Tian 0013",
+          "record_id": "dblp:conf/kdd/0001JTJZZ23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Zhen Tian",
+          "record_id": "crossref:10.1145/3580305.3599419",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Zhen Tian",
+          "record_id": "openalex:W4385568219",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0005-1915-3423"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Jiale Chen",
+          "record_id": "openalex:W4385562642",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0006-0387-8697"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Konstantinos Sotiropoulos",
+          "record_id": "dblp:conf/kdd/0001CST23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Konstantinos Sotiropoulos",
+          "record_id": "crossref:10.1145/3580305.3599306",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Konstantinos Sotiropoulos",
+          "record_id": "openalex:W4379539435",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0006-7481-9061"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Ciro Greco",
+          "record_id": "dblp:conf/kdd/0001CTGMEHP23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Ciro Greco",
+          "record_id": "crossref:10.1145/3580305.3599222",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Ciro Greco",
+          "record_id": "openalex:W4385568166",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0007-0359-4130"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Davide Eynard",
+          "record_id": "dblp:conf/kdd/0001CTGMEHP23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Davide Eynard",
+          "record_id": "crossref:10.1145/3580305.3599222",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Davide Eynard",
+          "record_id": "openalex:W4385568166",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0007-2122-300X"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Jiale Chen 0003",
+          "record_id": "dblp:conf/kdd/0001JDZCH0U023",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Jiale Chen",
+          "record_id": "crossref:10.1145/3580305.3599432",
+          "source": "CROSSREF"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0007-4658-5365"
+    },
+    {
+      "asserted_by": [
+        {
+          "asserted_name": "Patrick John Chia",
+          "record_id": "dblp:conf/kdd/0001CTGMEHP23",
+          "source": "DBLP"
+        },
+        {
+          "asserted_name": "Patrick John Chia",
+          "record_id": "crossref:10.1145/3580305.3599222",
+          "source": "CROSSREF"
+        },
+        {
+          "asserted_name": "Patrick John Chia",
+          "record_id": "openalex:W4385568166",
+          "source": "OPENALEX"
+        }
+      ],
+      "checksum_valid": true,
+      "orcid": "0009-0009-1859-3944"
+    }
+  ]
+}

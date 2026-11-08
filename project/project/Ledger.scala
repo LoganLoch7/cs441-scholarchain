@@ -27,9 +27,10 @@ object Ledger {
   val KeyPattern: String = "^(lib|plugin)\\.[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
   val ValuePattern: String = "^[0-9]+(\\.[0-9]+)*(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$"
 
-  // The 12 keys were requested by build-engineer (Phase 2 rev3 evaluation) and routed through the
-  // orchestrator to dependency-updater, the ledger's sole writer. Changing this set is a
-  // build-engineer change; the values are dependency-updater's.
+  // The first 12 keys were requested by build-engineer (Phase 2 rev3 evaluation); Upickle and
+  // TypesafeConfig were added in Phase 3, Geny by human ruling (2026-11-08). All were routed through the orchestrator to
+  // dependency-updater, the ledger's sole writer. Changing this set is a build-engineer change;
+  // the values are dependency-updater's.
   val Scala3Library = "lib.org.scala-lang/scala3-library" // -> scalaVersion
   val ScalaLibrary = "lib.org.scala-lang/scala-library"
   val SparkSql = "lib.org.apache.spark/spark-sql" // %% with CrossVersion.for3Use2_13
@@ -42,6 +43,13 @@ object Ledger {
   val SbtScalafmt = "plugin.org.scalameta/sbt-scalafmt"
   val SbtAssembly = "plugin.com.eed3si9n/sbt-assembly"
   val SbtNativePackager = "plugin.com.github.sbt/sbt-native-packager"
+  // Phase 3 (human ruling): uPickle is the single project-wide JSON library; Typesafe Config backs
+  // core's configuration loader. Both are core (Compile) dependencies only.
+  val Upickle = "lib.com.lihaoyi/upickle" // %% (upickle_3)
+  val TypesafeConfig = "lib.com.typesafe/config"
+  // Pins the resolved version of uPickle's transitive geny_3 (a separate release). It is checked by
+  // pinsCheck only; the build declares no direct geny dependency.
+  val Geny = "lib.com.lihaoyi/geny" // %% (geny_3)
 
   val ExpectedKeys: Set[String] = Set(
     Scala3Library,
@@ -55,7 +63,10 @@ object Ledger {
     ScalafmtCore,
     SbtScalafmt,
     SbtAssembly,
-    SbtNativePackager
+    SbtNativePackager,
+    Upickle,
+    TypesafeConfig,
+    Geny
   )
 
   /** Keys whose values must be equal (one upstream release published as several artifacts). */
