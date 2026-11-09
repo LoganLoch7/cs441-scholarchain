@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- SYNTHETIC defect fixture for scholarchain hadoop tests; not dblp data. -->
+<dblp>
+<article mdate="2020-01-01"><author>No Key</author><title>Missing key.</title><year>2020</year></article>
+<article key="bad key/with space"><author>A Author</author><title>Bad key.</title><year>2020</year></article>
+<article key="journals/synth/NoTitle"><author>A Author</author><year>2020</year></article>
+<article key="journals/synth/BlankAuthor"><author>A Author</author><author>   </author><title>Blank author.</title><year>2020</year></article>
+<article key="journals/synth/Undeclared"><author>A Author</author><title>Uses &nosuch; entity.</title><year>2020</year></article>
+<article key="journals/synth/Dup"><author>A Author</author><title>Duplicate.</title><year>2020</year></article>
+<article key="journals/synth/Dup"><author>A Author</author><title>Duplicate.</title><year>2020</year></article>
+<article key="journals/synth/Conflict"><author>A Author</author><title>Version one.</title><year>2020</year></article>
+<article key="journals/synth/Conflict"><author>A Author</author><title>Version two.</title><year>2020</year></article>
+stray text between records
+<article key="journals/synth/Ok"><author>A Author</author><author>B Author</author><title>Fine.</title><year>2020</year></article>
+<article key="journals/synth/Inner"><author>A Author</author><title>Has <!DOCTYPE x> inside.</title><year>2020</year></article>
+<article key="journals/synth/Truncated"><author>A Author</author><title>No end tag.</title>
+</dblp>

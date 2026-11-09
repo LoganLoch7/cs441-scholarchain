@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- SYNTHETIC hostile fixture: an internal DTD subset with an external entity. Never resolved. -->
+<!DOCTYPE dblp [
+<!ENTITY xxe SYSTEM "http://127.0.0.1:9/never-fetched">
+]>
+<dblp>
+<article key="journals/synth/Hostile"><author>A Author</author><title>&xxe;</title><year>2020</year></article>
+</dblp>

@@ -52,3 +52,13 @@ object SchemaVersion:
   val QueryPlan: SchemaVersion = v1("query-plan")
   val AnswerClaim: SchemaVersion = v1("answer-claim")
   val AnswerResponse: SchemaVersion = v1("answer-response")
+  // Phase 4
+  val SourceWork: SchemaVersion = v1("source-work")
+  val SourcePerson: SchemaVersion = v1("source-person")
+  val DblpWorkMetadata: SchemaVersion = v1("dblp-work-metadata")
+  val ExactIdentifierGroup: SchemaVersion = v1("exact-identifier-group")
+  val MatchCandidate: SchemaVersion = v1("match-candidate")
+  val CandidateSignature: SchemaVersion = v1("candidate-signature")
+  val CandidateBlock: SchemaVersion = v1("candidate-block")
+  val CandidateBlockMember: SchemaVersion = v1("candidate-block-member")
+  val BlockingExclusion: SchemaVersion = v1("blocking-exclusion")

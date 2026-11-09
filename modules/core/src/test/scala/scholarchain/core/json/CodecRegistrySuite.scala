@@ -1,6 +1,6 @@
 package scholarchain.core.json
 
-import scholarchain.core.{Fixtures, S2Fixtures}
+import scholarchain.core.{Fixtures, P4Fixtures, S2Fixtures}
 import scholarchain.core.id.CodePointOrder
 import scholarchain.core.model.*
 import scholarchain.core.validation.FindingCode
@@ -74,7 +74,16 @@ object CodecRegistrySuite:
     Entry("evidence-bundle-v1", S2Fixtures.bundle),
     Entry("query-plan-v1", S2Fixtures.plan),
     Entry("answer-claim-v1", S2Fixtures.claim),
-    Entry("answer-response-v1", S2Fixtures.answer)
+    Entry("answer-response-v1", S2Fixtures.answer),
+    // Phase 4 (match-candidate-v1 has dotted feature keys; P4WireContractSuite sweeps it)
+    Entry("source-work-v1", P4Fixtures.sourceWork),
+    Entry("source-person-v1", P4Fixtures.person),
+    Entry("dblp-work-metadata-v1", P4Fixtures.dblpMetadata),
+    Entry("exact-identifier-group-v1", P4Fixtures.doiGroup),
+    Entry("candidate-signature-v1", P4Fixtures.signature),
+    Entry("candidate-block-v1", P4Fixtures.block),
+    Entry("candidate-block-member-v1", P4Fixtures.blockMembers(0)),
+    Entry("blocking-exclusion-v1", P4Fixtures.exclusion)
   )
 
   /** Paths of Option-typed fields in a decoded value (same path syntax as the Wire scan). */

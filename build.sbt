@@ -41,6 +41,15 @@ lazy val hadoop = module("hadoop", "hadoop")
     libraryDependencies ++= Deps.hadoopClient((ThisBuild / scholarchainLedger).value),
     // Forked so LocalJobRunner runs in its own JDK 17 JVM, with the module as working directory.
     Test / fork := true,
+    // test-engineer's independent tests (tests/hadoop/src/test/**) are extra Test directories of
+    // this project, so hadoop/Test/test, `check` and scalafmtCheckAll all cover them.
+    Test / unmanagedSourceDirectories += independentHadoopTestDir("scala").value,
+    Test / unmanagedResourceDirectories += independentHadoopTestDir("resources").value,
+    Test / javaOptions ++= hadoopTestJavaOptionsTask.value,
+    // Suites run one at a time in one forked JVM (the jobs cap local tasks at 2 map, 2 reduce).
+    Test / parallelExecution := false,
+    Test / testForkedParallel := false,
+    Test / testGrouping := requireSingleTestGroup((Test / testGrouping).value),
     assembly / assemblyMergeStrategy := {
       case PathList("module-info.class") => MergeStrategy.discard
       case PathList("META-INF", "versions", xs @ _*)

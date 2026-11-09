@@ -65,7 +65,8 @@ class ReviewFixesSuite extends munit.FunSuite:
         "crossref-member",
         "arxiv",
         "issn",
-        "isbn"
+        "isbn",
+        "ringgold"
       )
     )
     assert(scholarchain.core.id.SourceRecordId.parse("doi:10.1234/example").isLeft)

@@ -3,7 +3,7 @@ package scholarchain.core.validation
 import java.text.Normalizer
 import java.util.Locale
 
-import scholarchain.core.id.Orcid
+import scholarchain.core.id.{OpenAlexId, OpenAlexKind, Orcid}
 import scholarchain.core.json.ScholarJson
 
 /** A parsed source year: the raw source text as given, and the normalized value when it is valid.
@@ -129,6 +129,80 @@ object Normalize:
     val candidate = if stripped.endsWith("x") then stripped.dropRight(1) + "X" else stripped
     if Orcid.isValid(candidate) then (SourceText(raw, Some(candidate)), Vector.empty)
     else (SourceText(raw), Vector(annotate(FindingCode.ORCID_MALFORMED, field, s"'$raw'")))
+
+  /** OpenAlex ID ([[OpenAlexId]] rule). When `kind` is given, the ID must be of that kind (W, A or
+    * I); otherwise any v1 kind is accepted. Invalid: raw kept, `OPENALEX_ID_MALFORMED`.
+    */
+  def openAlex(
+      raw: String,
+      kind: Option[OpenAlexKind],
+      field: String
+  ): (SourceText, Vector[ValidationFinding]) =
+    val accepted = OpenAlexId
+      .normalize(raw)
+      .filter(n => kind.forall(k => OpenAlexId.kindOf(n).contains(k)))
+    accepted match
+      case Some(n) => (SourceText(raw, Some(n)), Vector.empty)
+      case None    =>
+        val expected = kind.fold("")(k => s" (expected ${k.letter})")
+        val detail = s"'$raw'$expected"
+        (SourceText(raw), Vector(annotate(FindingCode.OPENALEX_ID_MALFORMED, field, detail)))
+
+  private val RorPrefixes = Vector("https://ror.org/", "http://ror.org/")
+  private val RorPattern = """0[0-9a-hjkmnp-tv-z]{6}[0-9]{2}""".r
+  private val Crockford = "0123456789abcdefghjkmnpqrstvwxyz"
+
+  /** PROPOSED ROR rule: strip one `https://ror.org/` or `http://ror.org/` prefix (case-insensitive)
+    * and whitespace, lowercase ASCII letters, require `0` + 6 Crockford base32 characters + 2 check
+    * digits, where the check digits equal `98 - (n * 100 mod 97)` for `n` the base32 value of the 6
+    * characters (ISO/IEC 7064 MOD 97-10; checked against all 42 ROR IDs in the committed samples).
+    * Normalized form: the bare 9-character ID. Invalid: raw kept, `ORGANIZATION_ID_MALFORMED`.
+    */
+  def ror(raw: String, field: String): (SourceText, Vector[ValidationFinding]) =
+    val t = raw.trim
+    val stripped = RorPrefixes
+      .find(p => t.regionMatches(true, 0, p, 0, p.length))
+      .fold(t)(p => t.substring(p.length))
+    val lowered = stripped.map(c => if c >= 'A' && c <= 'Z' then (c + 32).toChar else c)
+    val valid = RorPattern.matches(lowered) && {
+      val n = lowered.substring(1, 7).foldLeft(0L)((acc, c) => acc * 32 + Crockford.indexOf(c))
+      val check = 98 - ((n * 100) % 97)
+      f"$check%02d" == lowered.substring(7)
+    }
+    if valid then (SourceText(raw, Some(lowered)), Vector.empty)
+    else (SourceText(raw), Vector(organizationMalformed(field, raw)))
+
+  private def organizationMalformed(field: String, raw: String): ValidationFinding =
+    annotate(FindingCode.ORGANIZATION_ID_MALFORMED, field, s"'$raw'")
+
+  private val DblpPidPrefixes = Vector("https://dblp.org/pid/", "http://dblp.org/pid/")
+  private val DblpPidPattern = """[0-9a-z]+(/[0-9A-Za-z_-]+)+""".r
+
+  /** DBLP person ID (pid) rule (entity-resolution-engineer, Phase 4): trim; strip one
+    * `https://dblp.org/pid/` or `http://dblp.org/pid/` prefix (case-insensitive on the prefix
+    * only); strip one trailing `.html` or `.xml`; then require `[0-9a-z]+(/[0-9A-Za-z_-]+)+`, case
+    * kept (for example `249/8541-1`, `k/IrwinKing`). Invalid: raw kept, `DBLP_PID_MALFORMED`.
+    */
+  def dblpPid(raw: String, field: String): (SourceText, Vector[ValidationFinding]) =
+    val t = raw.trim
+    val stripped = DblpPidPrefixes
+      .find(p => t.regionMatches(true, 0, p, 0, p.length))
+      .fold(t)(p => t.substring(p.length))
+    val bare = Vector(".html", ".xml")
+      .find(s => stripped.endsWith(s))
+      .fold(stripped)(s => stripped.stripSuffix(s))
+    if DblpPidPattern.matches(bare) then (SourceText(raw, Some(bare)), Vector.empty)
+    else (SourceText(raw), Vector(annotate(FindingCode.DBLP_PID_MALFORMED, field, s"'$raw'")))
+
+  private val RinggoldPattern = """[1-9][0-9]{0,9}""".r
+
+  /** PROPOSED Ringgold rule: trimmed, a positive decimal number without leading zeros, at most 10
+    * digits. Invalid: raw kept, `ORGANIZATION_ID_MALFORMED`.
+    */
+  def ringgold(raw: String, field: String): (SourceText, Vector[ValidationFinding]) =
+    val t = raw.trim
+    if RinggoldPattern.matches(t) then (SourceText(raw, Some(t)), Vector.empty)
+    else (SourceText(raw), Vector(organizationMalformed(field, raw)))
 
   /** `NO_AUTHORS` for an empty author list; `DUPLICATE_AUTHOR_NAME` for each normalized name that
     * occurs more than once (pair generation must still never pair a mention with itself).

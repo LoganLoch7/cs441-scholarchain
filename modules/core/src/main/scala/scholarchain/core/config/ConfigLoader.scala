@@ -9,6 +9,7 @@ import scala.util.control.NonFatal
 import com.typesafe.config.{Config, ConfigException, ConfigFactory, ConfigParseOptions}
 import com.typesafe.config.ConfigResolveOptions
 
+import scholarchain.core.blocking.Blocking
 import scholarchain.core.time.TimeWindow
 
 /** Loads [[ScholarChainConfig]] from layered sources (README:1078).
@@ -73,7 +74,12 @@ object ConfigLoader:
     "models.verificationModel",
     "graph.windows",
     "graph.bridgeAlgorithm",
-    "graph.bridgeParameters"
+    "graph.bridgeParameters",
+    // Phase 4 limits and versions: evaluation configuration (README:2682), never core defaults
+    "ingestion.maxPairExpansionTeamSize",
+    "blocking.version",
+    "blocking.maxBlockSize",
+    "blocking.coauthorContextMaxTeamSize"
   ).map(p => s"$Root.$p")
 
   /** Text sources; `None` means the layer is absent. */
@@ -256,10 +262,22 @@ object ConfigLoader:
       ),
       ingestion = IngestionConfig(
         r.positiveInt(p("ingestion.largeTeamThreshold")),
-        r.int(p("ingestion.minYear"))
+        r.int(p("ingestion.minYear")),
+        r.positiveInt(p("ingestion.maxPairExpansionTeamSize"))
+      ),
+      blocking = BlockingConfig(
+        r.str(p("blocking.version")),
+        r.positiveInt(p("blocking.maxBlockSize")),
+        r.positiveInt(p("blocking.coauthorContextMaxTeamSize"))
       ),
       secretRefs = r.strMap(p("secretRefs"), optional = true)
     )
+    if c.hasPath(p("blocking.version")) && cfg.blocking.version != Blocking.Version then
+      r.error(
+        p("blocking.version"),
+        ConfigErrorCode.INVALID_VALUE,
+        s"'${cfg.blocking.version}' is not ${Blocking.Version}, the blocking version of this code"
+      )
     val er = cfg.entityResolution
     if !(er.rejectThreshold <= er.llmBandMin && er.llmBandMin <= er.llmBandMax &&
         er.llmBandMax <= er.acceptThreshold)

@@ -1,0 +1,8 @@
+<!-- SYNTHETIC entity table for scholarchain hadoop tests; NOT the dblp DTD. -->
+<!ELEMENT dblp (article|inproceedings|proceedings|book|incollection|phdthesis|mastersthesis|www)*>
+<!ENTITY % field "author|editor|title|booktitle|year|journal|ee|url">
+<!ENTITY uuml "&#252;">
+<!ENTITY eacute "&#233;" >
+<!ENTITY szlig "&#xDF;">
+<!ENTITY auml "&#228;">
+<!-- <!ENTITY commented "&#65;"> -->

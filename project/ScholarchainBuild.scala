@@ -139,6 +139,29 @@ object ScholarchainBuild {
 
   def fail(msg: String): Nothing = throw new MessageOnlyException(msg)
 
+  // ---------------------------------------------------------------- hadoop tests (Phase 4)
+  // test-engineer's independent hadoop test tree (human ruling 2026-11-08):
+  // <root>/tests/hadoop/src/test/{scala,resources}, added as extra unmanaged Test directories of
+  // the existing `hadoop` project (no extra project, no new edge). hadoop's own tests stay in
+  // modules/hadoop/src/test.
+  def independentHadoopTestDir(kind: String): Def.Initialize[File] =
+    Def.setting((ThisBuild / baseDirectory).value / "tests" / "hadoop" / "src" / "test" / kind)
+
+  // Forked hadoop test JVM limits: 1 GiB heap, exit on OutOfMemoryError, and java.io.tmpdir under
+  // the module's target (ignored build output). The directory is created when the fork options
+  // are computed, before the JVM starts; existing contents are never deleted.
+  def hadoopTestJavaOptionsTask: Def.Initialize[Task[Seq[String]]] = Def.task {
+    val tmp = target.value / "test-tmp"
+    IO.createDirectory(tmp)
+    Seq("-Xmx1g", "-XX:+ExitOnOutOfMemoryError", s"-Djava.io.tmpdir=${tmp.getAbsolutePath}")
+  }
+
+  // One forked test group, so every hadoop suite runs in one JVM, serially, and the jobs' local
+  // map/reduce concurrency is never multiplied across concurrently running groups.
+  def requireSingleTestGroup(groups: Seq[Tests.Group]): Seq[Tests.Group] =
+    if (groups.size <= 1) groups
+    else fail(s"expected one forked test group, found: ${groups.map(_.name).mkString(", ")}")
+
   // ---------------------------------------------------------------- settings
   def loadLedger(buildRoot: File): Ledger.Loaded =
     try Ledger.load(buildRoot)

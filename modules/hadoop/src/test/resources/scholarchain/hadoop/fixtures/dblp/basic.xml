@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- SYNTHETIC fixture for scholarchain hadoop tests; not dblp data. -->
+<!DOCTYPE dblp SYSTEM "dblp.dtd">
+<dblp>
+<article key="journals/synth/Alpha24" mdate="2024-01-01">
+<author orcid="0000-0002-1825-0097">Ada J&uuml;rgens</author>
+<author>Bo Example 0001</author>
+<title>Graph <i>Based</i> Collaboration: A Study.</title>
+<year>2024</year>
+<journal>Synthetic Journal</journal>
+<ee>https://doi.org/10.1234/EXAMPLE.1</ee>
+<ee>https://arxiv.org/abs/2401.01234</ee>
+</article>
+<inproceedings key="conf/synth/Beta23" mdate="2023-06-01">
+<author>Cy Sample</author>
+<author>Di Sample</author>
+<author>Ed Sample</author>
+<title>Multi
+line title with H<sub>2</sub>O and &eacute;t&eacute;.</title>
+<booktitle>SYNTH</booktitle>
+<year>2023</year>
+</inproceedings>
+<proceedings key="conf/synth/2023">
+<editor>Ed Itor</editor>
+<title>Proceedings of SYNTH 2023.</title>
+<year>2023</year>
+</proceedings>
+<www key="homepages/00/0000" mdate="2024-01-01">
+<author>Ada J&uuml;rgens</author>
+<title>Home Page</title>
+</www>
+<phdthesis key="phd/synth/Gamma22">
+<author>Fay Thesis</author>
+<title>A Thesis Without A Year.</title>
+<school>Synthetic University</school>
+</phdthesis>
+<article key="journals/synth/Delta21" publtype="informal">
+<author>Gil &#x1D49C;rrow</author>
+<title>Supplementary &#252; characters.</title>
+<year>21</year>
+</article>
+</dblp>

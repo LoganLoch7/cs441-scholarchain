@@ -43,6 +43,17 @@ enum FindingCode(val disposition: Disposition):
 
   /** The same key twice in one JSON object of a wire line. */
   case DUPLICATE_KEY extends FindingCode(Disposition.REJECT)
+  // source-record rejections (Phase 4)
+  /** A source record whose SourceRecordId already occurred in the same dataset snapshot: identity
+    * would be ambiguous. Which occurrence, if any, is still produced is the producing stage's
+    * documented policy (recorded in its stepVersion), never a silent overwrite.
+    */
+  case DUPLICATE_SOURCE_RECORD extends FindingCode(Disposition.REJECT)
+
+  /** A source record that exceeds a size limit of the producing stage (bytes, authors, members).
+    * The limit is producer configuration, never a core constant.
+    */
+  case RECORD_TOO_LARGE extends FindingCode(Disposition.REJECT)
   // annotations (record kept, raw value kept)
   case YEAR_MISSING extends FindingCode(Disposition.ANNOTATE)
   case YEAR_MALFORMED extends FindingCode(Disposition.ANNOTATE)
@@ -53,6 +64,18 @@ enum FindingCode(val disposition: Disposition):
   case NO_AUTHORS extends FindingCode(Disposition.ANNOTATE)
   case DUPLICATE_AUTHOR_NAME extends FindingCode(Disposition.ANNOTATE)
   case LARGE_TEAM extends FindingCode(Disposition.ANNOTATE)
+  // annotations (Phase 4)
+  /** An OpenAlex ID that fails `Normalize.openAlex` or has the wrong W/A/I kind for its field. */
+  case OPENALEX_ID_MALFORMED extends FindingCode(Disposition.ANNOTATE)
+
+  /** An organization identifier unusable as a normalized identifier: a ROR or Ringgold ID failing
+    * its rule, an ORCID disambiguation source with no core scheme, or an ID without a source (or a
+    * source without an ID). The raw values are kept.
+    */
+  case ORGANIZATION_ID_MALFORMED extends FindingCode(Disposition.ANNOTATE)
+
+  /** A DBLP person ID (pid) that fails `Normalize.dblpPid`. */
+  case DBLP_PID_MALFORMED extends FindingCode(Disposition.ANNOTATE)
 
 object FindingCode:
   given ScholarJson.ReadWriter[FindingCode] =
@@ -70,9 +93,15 @@ object ValidationFinding:
 
   given ScholarJson.ReadWriter[ValidationFinding] = ScholarJson.macroRW
 
-  /** Builds a finding with the detail truncated to [[MaxDetailLength]] characters. */
+  /** Builds a finding with the detail truncated to at most [[MaxDetailLength]] UTF-16 characters,
+    * never splitting a surrogate pair: a code point that would be cut in half is dropped whole.
+    */
   def of(code: FindingCode, field: String, detail: String): ValidationFinding =
-    ValidationFinding(code, field, detail.take(MaxDetailLength))
+    val cut =
+      if detail.length <= MaxDetailLength then detail.length
+      else if Character.isHighSurrogate(detail.charAt(MaxDetailLength - 1)) then MaxDetailLength - 1
+      else MaxDetailLength
+    ValidationFinding(code, field, detail.substring(0, cut))
 
 /** Thrown by core readers (stable IDs, enums) so that the decoder can report the exact finding. */
 final class ContractViolation(val finding: ValidationFinding)

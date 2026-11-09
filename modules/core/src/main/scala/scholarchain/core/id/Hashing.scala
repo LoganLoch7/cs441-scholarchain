@@ -21,6 +21,46 @@ object Hashing:
     require(all.forall(_.indexOf('\u0000') < 0), "stable-ID input fields must not contain NUL")
     sha256Hex(all.mkString("\u0000").getBytes(UTF_8))
 
+  /** Streaming form of [[digest]] (Phase 4): `new IncrementalDigest(domain)`, then `add(f1)`, ...,
+    * `add(fn)`, then `hex()` equals `digest(domain, f1, ..., fn)` byte for byte, in constant memory
+    * (no field list and no concatenated string is built). Each field is fed as NUL + its UTF-8
+    * bytes. A field containing NUL is refused, as in [[digest]]; so is a field with an unpaired
+    * surrogate, whose UTF-8 bytes could otherwise depend on the neighbouring field. `hex()` may be
+    * called once; no field may be added after it.
+    */
+  final class IncrementalDigest(domain: String):
+    private val md = MessageDigest.getInstance("SHA-256")
+    private var finished = false
+    accept(domain, separator = false)
+
+    private def accept(field: String, separator: Boolean): Unit =
+      require(!finished, "the digest is already finished")
+      require(field.indexOf('\u0000') < 0, "stable-ID input fields must not contain NUL")
+      require(Hashing.wellFormed(field), "stable-ID input fields must not hold unpaired surrogates")
+      if separator then md.update(0.toByte)
+      md.update(field.getBytes(UTF_8))
+
+    def add(field: String): Unit = accept(field, separator = true)
+
+    def hex(): String =
+      require(!finished, "the digest is already finished")
+      finished = true
+      HexFormat.of().formatHex(md.digest())
+
+  /** Whether `s` has no unpaired UTF-16 surrogate. */
+  def wellFormed(s: String): Boolean =
+    var i = 0
+    var ok = true
+    while ok && i < s.length do
+      val c = s.charAt(i)
+      if Character.isHighSurrogate(c) then
+        ok = i + 1 < s.length && Character.isLowSurrogate(s.charAt(i + 1))
+        i += 2
+      else
+        ok = !Character.isLowSurrogate(c)
+        i += 1
+    ok
+
   /** `sha256:<hex>` of the NFC-normalized UTF-8 text (field shape of README:2513). */
   def textHash(text: String): String =
     "sha256:" + sha256Hex(Normalizer.normalize(text, Normalizer.Form.NFC).getBytes(UTF_8))

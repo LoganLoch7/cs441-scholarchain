@@ -19,6 +19,7 @@ final case class ScholarChainConfig(
     operations: OperationsConfig,
     graph: GraphConfig,
     ingestion: IngestionConfig,
+    blocking: BlockingConfig,
     secretRefs: Map[String, String]
 )
 
@@ -80,10 +81,29 @@ final case class GraphConfig(
     representativeWorkLimit: Int
 )
 
-/** Ingestion policy values: the LARGE_TEAM threshold (README:1155) and the minimum plausible year
-  * (PROPOSED policy; the maximum is the snapshot year plus one).
+/** Ingestion policy values: the LARGE_TEAM threshold (README:1155), the minimum plausible year
+  * (PROPOSED policy; the maximum is the snapshot year plus one) and `maxPairExpansionTeamSize`
+  * (Phase 4, D-g): a work with MORE authors than this is not expanded into author-mention pair
+  * candidates (`PairRules.pairExpansionAllowed`); the work itself is kept. All three are explicit
+  * evaluation configuration, never universal domain constants, and have no default.
   */
-final case class IngestionConfig(largeTeamThreshold: Int, minYear: Int)
+final case class IngestionConfig(
+    largeTeamThreshold: Int,
+    minYear: Int,
+    maxPairExpansionTeamSize: Int
+)
+
+/** blocking-v1 bounds (entity-resolution-engineer specification, section 3). `version` must equal
+  * `Blocking.Version`, so a job never runs one blocking version under another's configuration.
+  * `maxBlockSize` (oversize iff more distinct members) and `coauthorContextMaxTeamSize` (no
+  * coauthor-context keys or features for larger teams) are match-policy evaluation settings with no
+  * default; the producing stage records `maxBlockSize` in its run manifest.
+  */
+final case class BlockingConfig(
+    version: String,
+    maxBlockSize: Int,
+    coauthorContextMaxTeamSize: Int
+)
 
 enum ConfigErrorCode:
   case PARSE_ERROR, UNSUPPORTED_CONFIG_VERSION, MISSING, WRONG_TYPE, INVALID_VALUE,

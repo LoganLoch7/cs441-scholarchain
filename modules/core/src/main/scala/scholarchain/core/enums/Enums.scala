@@ -45,6 +45,11 @@ enum IdentifierScheme(val token: String):
   case ISSN extends IdentifierScheme("issn")
   case ISBN extends IdentifierScheme("isbn")
 
+  /** Ringgold organization identifier (Phase 4): ORCID employments name Ringgold as a
+    * disambiguation source next to ROR (observed in the committed ORCID sample).
+    */
+  case RINGGOLD extends IdentifierScheme("ringgold")
+
 object IdentifierScheme:
   given ScholarJson.ReadWriter[IdentifierScheme] =
     ScholarJson.enumReadWriter("IdentifierScheme", IdentifierScheme.values)

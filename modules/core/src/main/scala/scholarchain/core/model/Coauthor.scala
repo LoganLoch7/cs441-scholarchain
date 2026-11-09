@@ -17,6 +17,13 @@ object PairRules:
     require(n >= 0, "team size must be >= 0")
     if n < 2 then 0L else n.toLong * (n - 1) / 2
 
+  /** Whether a team of `teamSize` authors is expanded into author-mention pair candidates: at most
+    * `maxPairExpansionTeamSize` (configuration `ingestion.maxPairExpansionTeamSize`) authors. A
+    * larger work is kept but yields no CoauthorPairCandidate; the producing stage counts it.
+    */
+  def pairExpansionAllowed(teamSize: Int, maxPairExpansionTeamSize: Int): Boolean =
+    teamSize <= maxPairExpansionTeamSize
+
   /** README:1081: on the wire, an undirected pair must already be in canonical order. A reversed
     * pair is rejected, never silently swapped.
     */

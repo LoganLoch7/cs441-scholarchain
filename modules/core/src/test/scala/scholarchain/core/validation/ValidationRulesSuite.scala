@@ -140,7 +140,9 @@ class ValidationRulesSuite extends munit.FunSuite:
         "MISSING_TITLE",
         "AUTHOR_SEQUENCE_CORRUPT",
         "NULL_VALUE",
-        "DUPLICATE_KEY"
+        "DUPLICATE_KEY",
+        "DUPLICATE_SOURCE_RECORD",
+        "RECORD_TOO_LARGE"
       )
     )
     assertEquals(
@@ -154,6 +156,9 @@ class ValidationRulesSuite extends munit.FunSuite:
         "ORCID_MALFORMED",
         "NO_AUTHORS",
         "DUPLICATE_AUTHOR_NAME",
-        "LARGE_TEAM"
+        "LARGE_TEAM",
+        "OPENALEX_ID_MALFORMED",
+        "ORGANIZATION_ID_MALFORMED",
+        "DBLP_PID_MALFORMED"
       )
     )
