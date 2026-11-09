@@ -39,7 +39,13 @@
   - `tracked-changes.diff` `2ed8a751a32f6fe74d71756890cbfaacc21710fbd6251a6970faaaa448364827`
   - `final5-inventory-post.sha256` `ab74391e86b0ff39a577546f6f34338ae6984e0d4d1fc45d75abf054f270fcf1`
   - plus `status.txt`, `PACKAGE-README.md`, `final5-paths.txt`, verified with `sha256sum -c --strict SHA256SUMS`.
-- This backup **predates application**. It does not contain the repository validation logs, the repository's MapReduce outputs, the marker-provenance log or these evidence records; those are to be preserved by a separate supplemental closeout archive (human-run).
+- This backup **predates application**. It does not contain the repository validation logs, the repository's MapReduce outputs, the marker-provenance log or these evidence records; those are preserved by the supplemental closeout backup below.
+- **Supplemental closeout backup (human-run, verified with `sha256sum -c --strict SHA256SUMS`):** `/home/logan/scholarchain-evidence/p4-closeout-2026-11-09`
+  - `p4-evidence-records.tar.gz` `ebb8e89bc117618c7bb52a0177db6ecec2540b11a68fcb14d038cb13994b3c9b`
+  - `p4-repo-mapreduce-outputs.tar.gz` `f4b80f3fd3f7bb66e9c768be2a0f01c9ae7a336d811f6b9f93a69d3da6fccdf6`
+  - `p4-repo-validation-logs.tar.gz` `87c1fe47931959f37a6d2b375d2078e541b09c71172ac25b5e6da8fe7684be97`
+  - plus `repo-status.txt` and `evidence-records.sha256` (equal to the committed evidence records' hashes).
+  - It captures the pre-commit closeout evidence (repository validation logs, marker provenance, the five evidence records, the repository run's MapReduce outputs and test reports). It does not contain this later commit-pointer update.
 
 ## Boundaries
 - No EMR, HDFS/YARN, Spark execution, Docker, AWS, MCP, deployment, full-corpus run or native DBLP XML acquisition occurred. No Phase 5 work occurred.
@@ -47,4 +53,4 @@
 - Process deviations (agent-report.md) remain recorded as deviations, not retroactively approved.
 
 ## Commit
-- Accepted Phase 4 commit: not yet recorded.
+- Accepted Phase 4 commit: `3b0a68901c9fd4707d921bd8b56e8686730f7cd4`.
