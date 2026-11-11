@@ -145,7 +145,13 @@ object ScholarchainBuild {
   // the existing `hadoop` project (no extra project, no new edge). hadoop's own tests stay in
   // modules/hadoop/src/test.
   def independentHadoopTestDir(kind: String): Def.Initialize[File] =
-    Def.setting((ThisBuild / baseDirectory).value / "tests" / "hadoop" / "src" / "test" / kind)
+    independentTestDir("hadoop", kind)
+
+  // test-engineer's independent test tree for one module: <root>/tests/<dir>/src/test/<kind>
+  // (Phase 5 adds entity-resolution). The directory may be absent: sbt skips missing unmanaged
+  // directories, and the build never creates anything under tests/**.
+  def independentTestDir(dir: String, kind: String): Def.Initialize[File] =
+    Def.setting((ThisBuild / baseDirectory).value / "tests" / dir / "src" / "test" / kind)
 
   // Forked hadoop test JVM limits: 1 GiB heap, exit on OutOfMemoryError, and java.io.tmpdir under
   // the module's target (ignored build output). The directory is created when the fork options
@@ -161,6 +167,42 @@ object ScholarchainBuild {
   def requireSingleTestGroup(groups: Seq[Tests.Group]): Seq[Tests.Group] =
     if (groups.size <= 1) groups
     else fail(s"expected one forked test group, found: ${groups.map(_.name).mkString(", ")}")
+
+  // ---------------------------------------------------------------- entity-resolution forks
+  /** Child-JVM options for entityResolution's forked tests and runMain/run (human authorization
+    * 2026-11-09): 1 GiB heap cap and exit on OutOfMemoryError, as for hadoop's test JVM. Not passed
+    * (deliberately): java.io.tmpdir (the module's tests and mains keep the JVM default, as they had
+    * in-process), and the sbt launcher's own properties (sbt.offline, user.home, sbt/ivy/coursier
+    * homes): the child resolves nothing; it only runs an already-resolved classpath.
+    */
+  val ErForkJavaOptions: Seq[String] = Seq("-Xmx1g", "-XX:+ExitOnOutOfMemoryError")
+
+  /** entityResolution only (never ThisBuild/Global):
+    *   - Test: forked; one test group (requireSingleTestGroup), suites run serially in that one
+    *     JVM, so the heap cap bounds the whole test run and suite order does not interleave;
+    *   - Compile/run: forked; `runMain` uses `run / runner` (shown with `inspect`), so this covers
+    *     run and runMain. A nonzero child exit (an uncaught exception exits 1) fails the command;
+    *   - working directory: the build root (the directory in-process tests and runMain had),
+    *     instead of the fork default (the module directory);
+    *   - output: default outputStrategy (None), which the forked runner and the forked test runner
+    *     send to the sbt log; stdin is not connected (connectInput false).
+    */
+  def erForkSettings: Seq[Setting[_]] = Seq(
+    Test / fork := true,
+    Test / javaOptions ++= ErForkJavaOptions,
+    forkInBuildRoot(Test / forkOptions),
+    Test / parallelExecution := false,
+    Test / testForkedParallel := false,
+    Test / testGrouping := requireSingleTestGroup((Test / testGrouping).value),
+    Compile / run / fork := true,
+    Compile / run / javaOptions ++= ErForkJavaOptions,
+    forkInBuildRoot(Compile / run / forkOptions),
+    Compile / run / connectInput := false
+  )
+
+  /** The same fork options, with the build root as the child's working directory. */
+  private def forkInBuildRoot(key: TaskKey[ForkOptions]): Setting[Task[ForkOptions]] =
+    key := key.value.withWorkingDirectory((ThisBuild / baseDirectory).value)
 
   // ---------------------------------------------------------------- settings
   def loadLedger(buildRoot: File): Ledger.Loaded =

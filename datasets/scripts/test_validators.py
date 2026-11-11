@@ -28,6 +28,11 @@ DS = os.path.dirname(HERE)
 REPO = os.path.dirname(DS)
 VM = os.path.join(HERE, "validate_manifest.py")
 VS = os.path.join(HERE, "validate_samples.py")
+VR = os.path.join(HERE, "validate_review.py")
+
+
+def sha_file(p):
+    return __import__("hashlib").sha256(open(p, "rb").read()).hexdigest()
 
 
 def inp(d, ds, iid):
@@ -44,6 +49,12 @@ def pass_base(real):
                               "owner_agent": "dataset-engineer"}
     p["human_rulings"]["selected"] = ["dblp", "openalex", "crossref"]
     p["human_rulings"]["deferred"] = p["human_rulings"]["deferred"] + ["orcid"]
+    # The derived review queue also draws on the ORCID input; in this fixture only, its ORCID
+    # source reference is dropped so that the entry links to acquired inputs alone.
+    for e in p.get("derived_datasets", {}).values():
+        if isinstance(e, dict) and "source_samples" in e:
+            e["source_samples"] = [s for s in e["source_samples"] if s.get("dataset") != "orcid"]
+            e["license"]["inherits_from"] = [x for x in e["license"]["inherits_from"] if not x.startswith("orcid/")]
     return p
 
 
@@ -203,9 +214,103 @@ def main():
         ("S7 file over 1 MB", [VS, "--samples-dir", sample_copy("big", lambda d: open(os.path.join(d, "openalex", "big.json"), "w").write("[" + "0," * 600000 + "0]"))], 1, "exceeds 1 MB"),
     ]
 
+    # validate_review.py fixtures: copies of datasets/review, each with one defect. rehash="all"
+    # re-hashes queue-manifest.json outputs AND the manifest entry (so the schema checks behind
+    # the checksums are exercised); "entry" re-hashes only the manifest entry.
+    rroot = os.path.join(work, "review-fixtures")
+    Q = "er-review-v1"
+
+    def review_copy(name, mutate=None, rehash=None, entry_fn=None, extra=None):
+        root = os.path.join(rroot, name)
+        shutil.copytree(os.path.join(DS, "review"), os.path.join(root, "review"))
+        qdir = os.path.join(root, "review", Q)
+        for f in os.listdir(qdir):
+            os.chmod(os.path.join(qdir, f), 0o644)
+        if mutate:
+            mutate(qdir)
+        if extra:
+            extra(root)
+        doc = copy.deepcopy(real)
+        e = doc["derived_datasets"]["er_review_v1"]
+        if rehash == "all":
+            qmp = os.path.join(qdir, "queue-manifest.json")
+            qm = json.load(open(qmp, encoding="utf-8"))
+            for o in qm["outputs"]:
+                if os.path.isfile(os.path.join(qdir, o["name"])):
+                    o["sha256"] = sha_file(os.path.join(qdir, o["name"]))
+            with open(qmp, "w", encoding="utf-8") as f:
+                json.dump(qm, f, indent=1, ensure_ascii=False)
+        if rehash in ("all", "entry"):
+            for f in e["files"]:
+                p = os.path.join(qdir, f["path"])
+                if os.path.isfile(p):
+                    f["sha256"], f["bytes"] = sha_file(p), os.path.getsize(p)
+        if entry_fn:
+            entry_fn(e)
+        return [VR, "--manifest", write(f"r-{name}.json", doc), "--review-root", root]
+
+    def edit_bytes(rel, fn):
+        def m(qdir):
+            p = os.path.join(qdir, rel)
+            b = open(p, "rb").read()
+            open(p, "wb").write(fn(b))
+        return m
+
+    def edit_jsonl(fn):
+        def m(qdir):
+            p = os.path.join(qdir, "review-queue.jsonl")
+            rows = [json.loads(l) for l in open(p, encoding="utf-8")]
+            fn(rows)
+            with open(p, "w", encoding="utf-8", newline="\n") as f:
+                for x in rows:
+                    f.write(json.dumps(x, ensure_ascii=False, separators=(",", ":")) + "\n")
+        return m
+
+    def fill_first_label(b):
+        lines = b.split(b"\r\n")
+        lines[1] = lines[1][: -len(b'"","","","",""')] + b'"SAME","1","reviewer-x","2026-11-09",""'
+        return b"\r\n".join(lines)
+
+    def move_split(rows):
+        next(x for x in rows if x["split"] == "HELD_OUT")["split"] = "CALIBRATION"
+
+    def leak(rows):
+        cal = next(x for x in rows if x["split"] == "CALIBRATION" and x["sideA"].get("doi"))
+        held = next(x for x in rows if x["split"] == "HELD_OUT" and x["sideA"].get("doi"))
+        held["sideA"]["doi"] = cal["sideA"]["doi"]
+
+    def first_cal_name(rows):
+        x = next(x for x in rows if x["split"] == "CALIBRATION" and x["sideA"]["displayNames"])
+        x["sideA"]["displayNames"][0] = "X" + x["sideA"]["displayNames"][0]
+
+    cases += [
+        ("R1 review package copy unchanged", review_copy("ok"), 0, "RESULT: PASS"),
+        ("R2 labels file placed in the package", review_copy("labels", extra=lambda root: open(os.path.join(root, "review", Q, "er-review-v1.calibration.labels.x.csv"), "w").write("x")), 1, "unexpected file review/er-review-v1/er-review-v1.calibration.labels.x.csv"),
+        ("R3 JSONL tampered (one byte)", review_copy("tamper", edit_bytes("review-queue.jsonl", lambda b: b[:-1] + b" \n")), 1, "review-queue.jsonl SHA-256"),
+        ("R4 label filled in the packaged calibration CSV", review_copy("filled", edit_bytes("review-calibration.csv", fill_first_label), rehash="all"), 1, "label columns must be blank"),
+        ("R5 blinded column (stratum) in the CSV header", review_copy("stratum-col", edit_bytes("review-held-out.csv", lambda b: b.replace(b'"notes"\r\n', b'"stratum"\r\n', 1)), rehash="all"), 1, "header differs from the ReviewCsv header (extra ['stratum']"),
+        ("R6 pair moved to the other split", review_copy("split", edit_jsonl(move_split), rehash="all"), 1, "stratum cell"),
+        ("R7 extra field (score) in a JSONL pair", review_copy("score", edit_bytes("review-queue.jsonl", lambda b: b.replace(b'{"schemaVersion"', b'{"score":0.9,"schemaVersion"', 1)), rehash="all"), 1, "keys differ from er-review-pair-v1 (extra ['score']"),
+        ("R8 CSV with LF instead of CRLF", review_copy("lf", edit_bytes("review-held-out.csv", lambda b: b.replace(b"\r\n", b"\n")), rehash="all"), 1, "CRLF"),
+        ("R9 README missing", review_copy("noreadme", lambda q: os.remove(os.path.join(q, "README.md"))), 1, "missing file review/er-review-v1/README.md"),
+        ("R10 CSV changed, only the entry re-hashed", review_copy("qm-out", edit_bytes("review-calibration.csv", fill_first_label), rehash="entry"), 1, "differs from queue-manifest.json outputs"),
+        ("R11 CSV context differs from the JSONL", review_copy("context", edit_jsonl(first_cal_name), rehash="all"), 1, "differ from the review-queue.jsonl context"),
+        ("R12 DOI shared across the splits", review_copy("leak", edit_jsonl(leak), rehash="all"), 1, "doi value(s) in both splits"),
+        ("R13 undescribed directory under review/", review_copy("undescribed", extra=lambda root: os.makedirs(os.path.join(root, "review", "er-review-v2"))), 1, "review/er-review-v2: not described by any derived_datasets entry"),
+        ("R14 entry SHA-256 wrong", review_copy("entry-sha", entry_fn=lambda e: e["files"][1].update(sha256="0" * 64)), 1, "differs from the manifest entry"),
+        # Manifest structure of derived_datasets (validate_manifest.py --mode structural)
+        ("N31 derived labels marked present", ["--mode", "structural", "--manifest", var("n31.json", lambda d: d["derived_datasets"]["er_review_v1"]["labels"].update(state="present"), src=real)], 1, "label files are human-authored and never part of the package"),
+        ("N32 derived file path escapes dir", ["--mode", "structural", "--manifest", var("n32.json", lambda d: d["derived_datasets"]["er_review_v1"]["files"][0].update(path="../x"), src=real)], 1, "needs a plain file name inside dir"),
+        ("N33 derived licence inherits a not_acquired route", ["--mode", "structural", "--manifest", var("n33.json", lambda d: d["derived_datasets"]["er_review_v1"]["license"]["inherits_from"].append("dblp/dblp-release-2026-11-01"), src=real)], 1, "'dblp/dblp-release-2026-11-01' is not an acquired input"),
+        ("N34 derived_datasets missing", ["--mode", "structural", "--manifest", var("n34.json", lambda d: d.pop("derived_datasets"), src=real)], 1, "top-level key missing: derived_datasets"),
+        ("N35 derived source sample SHA-256 wrong", ["--mode", "structural", "--manifest", var("n35.json", lambda d: d["derived_datasets"]["er_review_v1"]["source_samples"][0]["files"][0].update(sha256="0" * 64), src=real)], 1, "missing or SHA-256 mismatch"),
+        ("N36 future label file not marked human-authored", ["--mode", "structural", "--manifest", var("n36.json", lambda d: d["derived_datasets"]["er_review_v1"]["labels"]["expected_future_files"][0].update(state="present"), src=real)], 1, "must be marked absent and human-authored"),
+        ("N37 strict fails when the review package fails", ["--mode", "strict", "--manifest", var("n37.json", lambda d: d["derived_datasets"]["er_review_v1"]["files"][2].update(bytes=1), src=real)] + E, 1, "validate_review.py failed"),
+    ]
+
     failures = 0
     for name, args, want_rc, want_text in cases:
-        full = args if args and args[0] == VS else [VM] + args
+        full = args if args and args[0] in (VS, VR) else [VM] + args
         rc, out = run(full)
         ok = rc == want_rc and want_text in out
         failures += 0 if ok else 1

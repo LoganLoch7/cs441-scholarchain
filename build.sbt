@@ -61,6 +61,19 @@ lazy val hadoop = module("hadoop", "hadoop")
 
 lazy val entityResolution = module("entityResolution", "entity-resolution")
   .dependsOn(core)
+  .settings(
+    // test-engineer's independent tests (tests/entity-resolution/src/test/**) are extra Test
+    // directories of this project, so entityResolution/Test/test, `check` and scalafmtCheckAll
+    // all cover them.
+    Test / unmanagedSourceDirectories +=
+      independentTestDir("entity-resolution", "scala").value,
+    Test / unmanagedResourceDirectories +=
+      independentTestDir("entity-resolution", "resources").value,
+    // Forked JVMs (human authorization 2026-11-09, Phase 5): tests and every runMain/run entry
+    // point run in a child JDK 17 JVM with a 1 GiB heap cap; see erForkSettings in
+    // project/ScholarchainBuild.scala for the child settings and the working directory.
+    erForkSettings
+  )
 
 lazy val sparkAnalytics = module("sparkAnalytics", "spark")
   .dependsOn(core)

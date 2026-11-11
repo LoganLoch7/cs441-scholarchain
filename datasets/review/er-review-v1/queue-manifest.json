@@ -1,0 +1,650 @@
+{
+  "schemaVersion": "er-review-manifest-v1",
+  "queueVersion": "er-review-v1",
+  "builderVersion": "er-review-builder-1",
+  "blockingVersion": "blocking-v1",
+  "featureVersion": "features-v1",
+  "splitSeed": "er-review-v1/split/seed-1",
+  "sampleSeed": "er-review-v1/sample/seed-1",
+  "heldOutShare": "2/5",
+  "blinding": "The CSV files a reviewer sees contain only source context and blank label columns: no feature, score, prediction, decision, stratum, generator (generatedBy, block keys, identifier-group keys) or split-unit column; rows are ordered by reviewPairId (a hash), never by stratum. The JSONL keeps stratum and generator for evaluation only.",
+  "datasetSnapshot": "dblp-sparql-kdd2023",
+  "inputRuns": [
+    {
+      "runId": "run-fe8e4bec-fd97-44d4-9aa2-f3c7561bcb67",
+      "step": "hadoop.ingest",
+      "stepVersion": "0.2.0:normalize-v1",
+      "parentRunIds": [],
+      "manifestSha256": "sha256:879abc1c2e237c23aa1b795027d42ed63c7365f567b7233d060ed844ac621921"
+    },
+    {
+      "runId": "run-472320db-3766-494f-a767-804fb8478f0b",
+      "step": "hadoop.derive",
+      "stepVersion": "0.2.0:normalize-v1",
+      "parentRunIds": [
+        "run-fe8e4bec-fd97-44d4-9aa2-f3c7561bcb67"
+      ],
+      "manifestSha256": "sha256:dc8d5b40c9b553dc36b8aa5ae201c82b101d855554d2adc815157dd35018d74d"
+    }
+  ],
+  "inputFiles": [
+    {
+      "runId": "run-fe8e4bec-fd97-44d4-9aa2-f3c7561bcb67",
+      "path": "jobs/dblp-sparql-extract/work/part-r-00000",
+      "sha256": "7dd746dda57aeaa45d90ed88144dd13d657a2644b522f8c3db2f229cfb84790e",
+      "records": 8
+    },
+    {
+      "runId": "run-fe8e4bec-fd97-44d4-9aa2-f3c7561bcb67",
+      "path": "jobs/dblp-sparql-extract/work/part-r-00001",
+      "sha256": "0eeab24909267ac71b3f0689c4af324716b3e01ae14f1182c23cac35c364e05f",
+      "records": 7
+    },
+    {
+      "runId": "run-fe8e4bec-fd97-44d4-9aa2-f3c7561bcb67",
+      "path": "jobs/dblp-sparql-extract/dblp-work-metadata/part-r-00000",
+      "sha256": "dce6bf12763ea592f242d8e8ad889e1c3416124eecf96cfb56b8cd36ecc3d1a5",
+      "records": 8
+    },
+    {
+      "runId": "run-fe8e4bec-fd97-44d4-9aa2-f3c7561bcb67",
+      "path": "jobs/dblp-sparql-extract/dblp-work-metadata/part-r-00001",
+      "sha256": "7c09b082d85a1cbe5a30ac0a373f39470997105c7ba2cc43d9f2494711e20a78",
+      "records": 7
+    },
+    {
+      "runId": "run-fe8e4bec-fd97-44d4-9aa2-f3c7561bcb67",
+      "path": "jobs/source-normalize/source-work/part-r-00000",
+      "sha256": "3ccefc36992c47f20fb07d495a48e63672e4670277e25cc4e136247932c4d330",
+      "records": 13
+    },
+    {
+      "runId": "run-fe8e4bec-fd97-44d4-9aa2-f3c7561bcb67",
+      "path": "jobs/source-normalize/source-work/part-r-00001",
+      "sha256": "d704204f8012176dfe2b418a380f5b8dde75a36f16a3332568a94cfd836e369e",
+      "records": 17
+    },
+    {
+      "runId": "run-fe8e4bec-fd97-44d4-9aa2-f3c7561bcb67",
+      "path": "jobs/source-normalize/source-person/part-r-00000",
+      "sha256": "ee39caa90d8d29d8bbd2e1f7cc05ef7285c1a1863e7938e6daf4713d23f9f289",
+      "records": 5
+    },
+    {
+      "runId": "run-fe8e4bec-fd97-44d4-9aa2-f3c7561bcb67",
+      "path": "jobs/source-normalize/source-person/part-r-00001",
+      "sha256": "3538147c1667ea707537f223932126261990dcde17ff2c68c457338de168b48b",
+      "records": 5
+    },
+    {
+      "runId": "run-472320db-3766-494f-a767-804fb8478f0b",
+      "path": "jobs/candidate-signature/candidate-signature/part-r-00000",
+      "sha256": "dd993d5a22dbc3c34f1ad55f56a547c7f33abb26b0c8456c0b4ba5ac4097ed74",
+      "records": 137
+    },
+    {
+      "runId": "run-472320db-3766-494f-a767-804fb8478f0b",
+      "path": "jobs/candidate-signature/candidate-signature/part-r-00001",
+      "sha256": "e398475f6dff93091384fd6ac3a33b28ecccef3de6f803e0b98d4ae498a42ea9",
+      "records": 170
+    },
+    {
+      "runId": "run-472320db-3766-494f-a767-804fb8478f0b",
+      "path": "jobs/blocking-level-1/candidate-block/part-r-00000",
+      "sha256": "c3ba07441bcc4ec9f58b158c4beedf399b4ffef86827e90a4b05d60cc56d42d9",
+      "records": 192
+    },
+    {
+      "runId": "run-472320db-3766-494f-a767-804fb8478f0b",
+      "path": "jobs/blocking-level-1/candidate-block/part-r-00001",
+      "sha256": "a9e2d6a979d01e58e9e5ad00208443814373979b7bfef2836aab35e8b25cff6f",
+      "records": 207
+    },
+    {
+      "runId": "run-472320db-3766-494f-a767-804fb8478f0b",
+      "path": "jobs/blocking-level-1/candidate-block-member/part-r-00000",
+      "sha256": "b7123165dc6c498cb8624607e79b68dceb71db199319ef1f05a0390028cd6860",
+      "records": 479
+    },
+    {
+      "runId": "run-472320db-3766-494f-a767-804fb8478f0b",
+      "path": "jobs/blocking-level-1/candidate-block-member/part-r-00001",
+      "sha256": "0fe72f50e9c79aad9d8dc9dbc6470ccfda33313fff83568e3a76673fc3510b8f",
+      "records": 529
+    },
+    {
+      "runId": "run-472320db-3766-494f-a767-804fb8478f0b",
+      "path": "jobs/exact-identifier/exact-identifier-group/part-r-00000",
+      "sha256": "9e8d28b76592159faf056d8100feb9968155e3e8418da44e9487ff9133edf667",
+      "records": 86
+    },
+    {
+      "runId": "run-472320db-3766-494f-a767-804fb8478f0b",
+      "path": "jobs/exact-identifier/exact-identifier-group/part-r-00001",
+      "sha256": "d7c81d636b9b2cc7d7f21f350f1d87a8938d9f639cbdc1aa80325a3664f8a3d1",
+      "records": 113
+    },
+    {
+      "runId": "run-472320db-3766-494f-a767-804fb8478f0b",
+      "path": "jobs/candidate-join/match-candidate/part-r-00000",
+      "sha256": "3a7a1a8c29279526bd97e1174de629a2fde9386372f4ea9d5421c00391d65259",
+      "records": 4
+    },
+    {
+      "runId": "run-472320db-3766-494f-a767-804fb8478f0b",
+      "path": "jobs/candidate-join/match-candidate/part-r-00001",
+      "sha256": "f4190614bbe105e016217898013c13fcac493dcab1bb4774e41ebcbf87656bb7",
+      "records": 9
+    }
+  ],
+  "inputSetDigest": "dc0fed7ce0cd637b9f9f7c4038e037350e91aefad8340bdfe4238730db2e806a",
+  "verifiedBlocks": 399,
+  "verifiedMembers": 1008,
+  "units": [
+    {
+      "unitId": "unit:v1:1e8be589fc13b5669afa624551e739a34a76392690b50828f827a934bda28770",
+      "split": "CALIBRATION",
+      "refs": 21,
+      "nodes": 21
+    },
+    {
+      "unitId": "unit:v1:21c30bf6c0a0d5e3c1ed4b1ca285cd2fe903820f90fd3cfb888e993e16378a98",
+      "split": "CALIBRATION",
+      "refs": 18,
+      "nodes": 18
+    },
+    {
+      "unitId": "unit:v1:23717982d1707e8df7fd72a2710921fd21c71598f7846640a6fea07192eb18ed",
+      "split": "CALIBRATION",
+      "refs": 9,
+      "nodes": 9
+    },
+    {
+      "unitId": "unit:v1:27c9108570fe2b7719d3d1e9b6eff7074d091f893ea16afbdd5739ca4fe35453",
+      "split": "CALIBRATION",
+      "refs": 21,
+      "nodes": 21
+    },
+    {
+      "unitId": "unit:v1:4237eb26549b0c3686c9facb2b84dfa2ea25e3e02319f67428a21bd500e9c6d8",
+      "split": "HELD_OUT",
+      "refs": 15,
+      "nodes": 15
+    },
+    {
+      "unitId": "unit:v1:5e3d1ab25617a4c545f20051aa5abb873f178790d28f0f11959b4789a3891a31",
+      "split": "CALIBRATION",
+      "refs": 16,
+      "nodes": 16
+    },
+    {
+      "unitId": "unit:v1:9cd28d042ed7e68d425cf0d80696a914545717948398d775938f08c2955fd87c",
+      "split": "CALIBRATION",
+      "refs": 32,
+      "nodes": 32
+    },
+    {
+      "unitId": "unit:v1:a65dc6dc23b4e1d870836799cd0220d596183e539189481737c06b95971cc384",
+      "split": "HELD_OUT",
+      "refs": 9,
+      "nodes": 9
+    },
+    {
+      "unitId": "unit:v1:ab5ee602bb4755c9dcc55c58c1f84dfa7c7ad1c34986a55e60efc17ea894794d",
+      "split": "HELD_OUT",
+      "refs": 26,
+      "nodes": 26
+    },
+    {
+      "unitId": "unit:v1:b57982cf0030cf4740c329cba001e7ba6c2721eded6477359b8aa1675e66f810",
+      "split": "HELD_OUT",
+      "refs": 24,
+      "nodes": 24
+    },
+    {
+      "unitId": "unit:v1:b7910400e249eae8efd1698a552af7a300f1d131ac97c5255716afcc143673f9",
+      "split": "HELD_OUT",
+      "refs": 22,
+      "nodes": 22
+    },
+    {
+      "unitId": "unit:v1:bad6b3a387ea06dcef5dbd3d85f70d418855720459980db61c1c8ae38a51df1e",
+      "split": "CALIBRATION",
+      "refs": 20,
+      "nodes": 20
+    },
+    {
+      "unitId": "unit:v1:bd727d79129d46d2b09a35d91c533fe6194e6c6daae6333365c9aa673045d62e",
+      "split": "CALIBRATION",
+      "refs": 25,
+      "nodes": 25
+    },
+    {
+      "unitId": "unit:v1:bf29e7b0d7fb82b91fea2783d8974fbb5128caf2f4634e0e79656fa757af944f",
+      "split": "CALIBRATION",
+      "refs": 28,
+      "nodes": 28
+    },
+    {
+      "unitId": "unit:v1:cbfc97d386fd48c58b2f4f72647202149b02cfa855501d7b52191b6c8ae94c5f",
+      "split": "HELD_OUT",
+      "refs": 21,
+      "nodes": 21
+    }
+  ],
+  "universe": [
+    {
+      "entityKind": "RESEARCHER",
+      "generatedBy": "MATCH_CANDIDATE",
+      "eligible": 13,
+      "crossSplitExcluded": 0
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "generatedBy": "IDENTIFIER_GROUP",
+      "eligible": 170,
+      "crossSplitExcluded": 0
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "generatedBy": "MATCH_CANDIDATE_AND_IDENTIFIER_GROUP",
+      "eligible": 0,
+      "crossSplitExcluded": 0
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "generatedBy": "NOT_GENERATED",
+      "eligible": 18034,
+      "crossSplitExcluded": 8700
+    },
+    {
+      "entityKind": "WORK",
+      "generatedBy": "MATCH_CANDIDATE",
+      "eligible": 0,
+      "crossSplitExcluded": 0
+    },
+    {
+      "entityKind": "WORK",
+      "generatedBy": "IDENTIFIER_GROUP",
+      "eligible": 30,
+      "crossSplitExcluded": 0
+    },
+    {
+      "entityKind": "WORK",
+      "generatedBy": "MATCH_CANDIDATE_AND_IDENTIFIER_GROUP",
+      "eligible": 0,
+      "crossSplitExcluded": 0
+    },
+    {
+      "entityKind": "WORK",
+      "generatedBy": "NOT_GENERATED",
+      "eligible": 525,
+      "crossSplitExcluded": 270
+    }
+  ],
+  "strata": [
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_ID_CONFLICT_BLOCKED",
+      "split": "CALIBRATION",
+      "available": 8,
+      "selected": 8
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_ID_CONFLICT_BLOCKED",
+      "split": "HELD_OUT",
+      "available": 1,
+      "selected": 1
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_BLOCKED_CANDIDATE",
+      "split": "CALIBRATION",
+      "available": 4,
+      "selected": 4
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_BLOCKED_CANDIDATE",
+      "split": "HELD_OUT",
+      "available": 0,
+      "selected": 0
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_ID_CONFLICT_OTHER",
+      "split": "CALIBRATION",
+      "available": 35,
+      "cap": 18,
+      "selected": 18
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_ID_CONFLICT_OTHER",
+      "split": "HELD_OUT",
+      "available": 23,
+      "cap": 12,
+      "selected": 12
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_EXACT_ID",
+      "split": "CALIBRATION",
+      "available": 104,
+      "cap": 48,
+      "selected": 48
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_EXACT_ID",
+      "split": "HELD_OUT",
+      "available": 66,
+      "cap": 32,
+      "selected": 32
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_SAME_WORK_OTHER_POSITION",
+      "split": "CALIBRATION",
+      "available": 564,
+      "cap": 27,
+      "selected": 27
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_SAME_WORK_OTHER_POSITION",
+      "split": "HELD_OUT",
+      "available": 308,
+      "cap": 18,
+      "selected": 18
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_SAME_FAMILY_NOT_BLOCKED",
+      "split": "CALIBRATION",
+      "available": 0,
+      "cap": 15,
+      "selected": 0
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_SAME_FAMILY_NOT_BLOCKED",
+      "split": "HELD_OUT",
+      "available": 0,
+      "cap": 10,
+      "selected": 0
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_SIMILAR_NAME_NOT_BLOCKED",
+      "split": "CALIBRATION",
+      "available": 5,
+      "cap": 15,
+      "selected": 5
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_SIMILAR_NAME_NOT_BLOCKED",
+      "split": "HELD_OUT",
+      "available": 5,
+      "cap": 10,
+      "selected": 5
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_RANDOM",
+      "split": "CALIBRATION",
+      "available": 6236,
+      "cap": 24,
+      "selected": 24
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_RANDOM",
+      "split": "HELD_OUT",
+      "available": 2158,
+      "cap": 16,
+      "selected": 16
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_ID_CONFLICT_BLOCKED",
+      "split": "CALIBRATION",
+      "available": 0,
+      "selected": 0
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_ID_CONFLICT_BLOCKED",
+      "split": "HELD_OUT",
+      "available": 0,
+      "selected": 0
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_BLOCKED_CANDIDATE",
+      "split": "CALIBRATION",
+      "available": 0,
+      "selected": 0
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_BLOCKED_CANDIDATE",
+      "split": "HELD_OUT",
+      "available": 0,
+      "selected": 0
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_ID_CONFLICT_OTHER",
+      "split": "CALIBRATION",
+      "available": 0,
+      "cap": 9,
+      "selected": 0
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_ID_CONFLICT_OTHER",
+      "split": "HELD_OUT",
+      "available": 0,
+      "cap": 6,
+      "selected": 0
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_EXACT_ID",
+      "split": "CALIBRATION",
+      "available": 18,
+      "cap": 24,
+      "selected": 18
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_EXACT_ID",
+      "split": "HELD_OUT",
+      "available": 12,
+      "cap": 16,
+      "selected": 12
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_SIMILAR_TITLE_NOT_BLOCKED",
+      "split": "CALIBRATION",
+      "available": 0,
+      "cap": 21,
+      "selected": 0
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_SIMILAR_TITLE_NOT_BLOCKED",
+      "split": "HELD_OUT",
+      "available": 0,
+      "cap": 14,
+      "selected": 0
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_RANDOM",
+      "split": "CALIBRATION",
+      "available": 180,
+      "cap": 33,
+      "selected": 33
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_RANDOM",
+      "split": "HELD_OUT",
+      "available": 75,
+      "cap": 22,
+      "selected": 22
+    }
+  ],
+  "cells": [
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_ID_CONFLICT_BLOCKED",
+      "split": "CALIBRATION",
+      "generatedBy": "MATCH_CANDIDATE",
+      "pairs": 8
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_ID_CONFLICT_BLOCKED",
+      "split": "HELD_OUT",
+      "generatedBy": "MATCH_CANDIDATE",
+      "pairs": 1
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_BLOCKED_CANDIDATE",
+      "split": "CALIBRATION",
+      "generatedBy": "MATCH_CANDIDATE",
+      "pairs": 4
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_ID_CONFLICT_OTHER",
+      "split": "CALIBRATION",
+      "generatedBy": "NOT_GENERATED",
+      "pairs": 18
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_ID_CONFLICT_OTHER",
+      "split": "HELD_OUT",
+      "generatedBy": "NOT_GENERATED",
+      "pairs": 12
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_EXACT_ID",
+      "split": "CALIBRATION",
+      "generatedBy": "IDENTIFIER_GROUP",
+      "pairs": 48
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_EXACT_ID",
+      "split": "HELD_OUT",
+      "generatedBy": "IDENTIFIER_GROUP",
+      "pairs": 32
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_SAME_WORK_OTHER_POSITION",
+      "split": "CALIBRATION",
+      "generatedBy": "NOT_GENERATED",
+      "pairs": 27
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_SAME_WORK_OTHER_POSITION",
+      "split": "HELD_OUT",
+      "generatedBy": "NOT_GENERATED",
+      "pairs": 18
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_SIMILAR_NAME_NOT_BLOCKED",
+      "split": "CALIBRATION",
+      "generatedBy": "NOT_GENERATED",
+      "pairs": 5
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_SIMILAR_NAME_NOT_BLOCKED",
+      "split": "HELD_OUT",
+      "generatedBy": "NOT_GENERATED",
+      "pairs": 5
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_RANDOM",
+      "split": "CALIBRATION",
+      "generatedBy": "NOT_GENERATED",
+      "pairs": 24
+    },
+    {
+      "entityKind": "RESEARCHER",
+      "stratum": "R_RANDOM",
+      "split": "HELD_OUT",
+      "generatedBy": "NOT_GENERATED",
+      "pairs": 16
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_EXACT_ID",
+      "split": "CALIBRATION",
+      "generatedBy": "IDENTIFIER_GROUP",
+      "pairs": 18
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_EXACT_ID",
+      "split": "HELD_OUT",
+      "generatedBy": "IDENTIFIER_GROUP",
+      "pairs": 12
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_RANDOM",
+      "split": "CALIBRATION",
+      "generatedBy": "NOT_GENERATED",
+      "pairs": 33
+    },
+    {
+      "entityKind": "WORK",
+      "stratum": "W_RANDOM",
+      "split": "HELD_OUT",
+      "generatedBy": "NOT_GENERATED",
+      "pairs": 22
+    }
+  ],
+  "notes": [
+    "stratum R_SAME_FAMILY_NOT_BLOCKED: no eligible same-split pair in the input data (not generated; family name equal (ambiguous-looking))",
+    "stratum W_ID_CONFLICT_BLOCKED: no eligible same-split pair in the input data (MatchCandidate with a DOI or arXiv conflict)",
+    "stratum W_BLOCKED_CANDIDATE: no eligible same-split pair in the input data (MatchCandidate without an ID conflict)",
+    "stratum W_ID_CONFLICT_OTHER: no eligible same-split pair in the input data (not a MatchCandidate; DOI or arXiv conflict, and a shared verified ID group or title.tokenJaccard >= 0.5)",
+    "stratum W_SIMILAR_TITLE_NOT_BLOCKED: no eligible same-split pair in the input data (not generated; title.tokenJaccard >= 0.1 or title.jw >= 0.75)",
+    "universe: every pair of signatures that blocking-v1 eligibility admits (at least one DBLP side; two mentions of one DBLP work excluded; source-only pairs excluded)",
+    "pairs whose sides fall in different split units' splits are excluded from the queue (universe.crossSplitExcluded), so no ref or underlying work is in both splits"
+  ],
+  "outputs": [
+    {
+      "name": "review-queue.jsonl",
+      "sha256": "a7072d620aa86590db78d9352d76440b3cb3436f9ed319bb1d74550dc3310b7f",
+      "records": 303
+    },
+    {
+      "name": "review-calibration.csv",
+      "sha256": "40f1f9ff66f70f5d93772ac7b92b642588199b686e1849648d2dd8d9f1a8593e",
+      "records": 185
+    },
+    {
+      "name": "review-held-out.csv",
+      "sha256": "99bbe8bf1a1014e39f4781719ab9169d390f1a4ce5a46933d2f9f0ecb144ac3c",
+      "records": 118
+    }
+  ]
+}

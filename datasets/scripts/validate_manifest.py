@@ -33,6 +33,10 @@ Modes
   strict      structural + --evidence-root REQUIRED (every terms record re-hashes and
               quote-matches) + every selected dataset has at least one acquired input and every
               acquired input is complete (class 1) + validate_samples.py passes
+              + validate_review.py passes (derived_datasets content: review/**)
+Derived datasets (derived_datasets, class 4): structural mode checks completeness, safe paths,
+links to acquired inputs (source samples re-hashed), licence inheritance and that labels are
+human-authored and absent from the package; validate_review.py checks the package content.
   deployment  strict + resolved infrastructure values (raw bucket state "resolved" with a
               valid S3 bucket name)
 
@@ -59,8 +63,13 @@ REQUIRED = ["name", "status", "source_type", "source_record_id", "purpose", "off
 DEFERRED_REQUIRED = ["name", "status", "reason", "official_source", "license", "owner_agent"]
 TOP = ["manifest_format", "manifest_version", "status", "owner_agent", "validation", "acquisition_states",
        "course_source", "human_rulings", "instructor_clarifications", "scale_policy", "deployment",
-       "identifier_namespaces", "source_types", "subset_profiles", "datasets", "open_items", "change_log",
-       "evidence_roots", "terms_evidence", "manifest_review"]
+       "identifier_namespaces", "source_types", "subset_profiles", "datasets", "derived_datasets", "open_items",
+       "change_log", "evidence_roots", "terms_evidence", "manifest_review"]
+# Derived datasets (datasets/review/**; validated in content by validate_review.py).
+DERIVED_REQUIRED = ["name", "kind", "status", "version", "owner_agent", "dir", "readme", "packaged_date", "producer",
+                    "dataset_snapshot", "input_set_digest", "source_samples", "source_runs", "run_output_custody",
+                    "files", "counts", "schema", "labels", "license", "limitations", "validation_commands"]
+DERIVED_LICENSE = ["inherits_from", "summary", "redistribution", "attribution", "personal_data"]
 STATES = {"acquired", "not_acquired"}
 NOT_ACQUIRED_FORBIDDEN = {"observed", "files", "sha256", "retrieved_utc", "verification", "verified",
                           "record_count", "bytes", "observed_bytes", "observed_size",
@@ -283,6 +292,8 @@ def structural(m, r):
         for k in DEFERRED_REQUIRED:
             r.check(k in d and not empty(d[k]), f"deferred {name}.{k} missing")
 
+    derived_structural(m, r)
+
     sp = m["subset_profiles"]
     for k in ["description", "implementation", "bias_and_truncation", "profiles"]:
         r.check(k in sp and not empty(sp[k]), f"subset_profiles.{k} missing")
@@ -297,6 +308,65 @@ def structural(m, r):
         if isinstance(p.get("max_works"), int):
             r.check(p["max_works"] > 0, f"profile {pn}: max_works must be positive")
         r.check(bool(p.get("record_types")), f"profile {pn}: record_types empty")
+
+
+def derived_structural(m, r):
+    """Shape of derived_datasets entries (review queues). Content (file hashes, schema, counts) is
+    validate_review.py's job; here: completeness, safe paths, provenance links to acquired inputs,
+    and that no label file is part of a package (labels are human-authored, state 'absent')."""
+    dd = m["derived_datasets"]
+    if not r.check(isinstance(dd, dict), "derived_datasets must be an object"):
+        return
+    r.check(not empty(dd.get("description")), "derived_datasets.description missing")
+    acquired = {f"{n}/{i.get('id')}" for n, d in m["datasets"].items() if isinstance(d, dict)
+                for i in (d.get("inputs") or []) if i.get("acquisition_state") == "acquired"}
+    for name, e in dd.items():
+        if name == "description":
+            continue
+        where = f"derived_datasets.{name}"
+        if not r.check(isinstance(e, dict), f"{where} must be an object"):
+            continue
+        for k in DERIVED_REQUIRED:
+            r.check(k in e and not empty(e[k]), f"{where}.{k} missing or empty")
+        r.check(e.get("owner_agent") == "dataset-engineer", f"{where}.owner_agent must be dataset-engineer")
+        d = e.get("dir")
+        r.check(safe_relpath(d) and str(d).startswith("review/"), f"{where}.dir must be a safe relative path under review/")
+        r.check(e.get("readme") == f"{d}/README.md", f"{where}.readme must be {d}/README.md")
+        r.check(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(e.get("packaged_date", ""))) is not None, f"{where}.packaged_date must be YYYY-MM-DD")
+        r.check(HEX64.match(str(e.get("input_set_digest", ""))) is not None, f"{where}.input_set_digest must be 64 hex")
+        for j, f in enumerate(e.get("files") or []):
+            r.check(isinstance(f, dict) and safe_relpath(f.get("path")) and "/" not in str(f.get("path"))
+                    and HEX64.match(str(f.get("sha256", ""))) is not None and isinstance(f.get("bytes"), int)
+                    and not empty(f.get("role")),
+                    f"{where}.files[{j}]: needs a plain file name inside dir, a SHA-256, bytes and a role")
+        for j, s in enumerate(e.get("source_samples") or []):
+            ref = f"{s.get('dataset')}/{s.get('input')}" if isinstance(s, dict) else "?"
+            r.check(ref in acquired, f"{where}.source_samples[{j}]: {ref} is not an acquired input of datasets")
+            for f in (s.get("files") or []) if isinstance(s, dict) else []:
+                fp = os.path.join(DS, str(f.get("path", "")))
+                r.check(safe_relpath(f.get("path")) and os.path.isfile(fp)
+                        and hashlib.sha256(open(fp, "rb").read()).hexdigest() == f.get("sha256"),
+                        f"{where}.source_samples[{j}]: {f.get('path')} missing or SHA-256 mismatch")
+        for j, x in enumerate(e.get("source_runs") or []):
+            r.check(isinstance(x, dict) and re.fullmatch(r"run-[0-9a-f-]{36}", str(x.get("run_id", ""))) is not None
+                    and str(x.get("run_manifest_hash", "")).startswith("sha256:") and not empty(x.get("step")),
+                    f"{where}.source_runs[{j}]: needs run_id, step and run_manifest_hash")
+        cust = e.get("run_output_custody") or {}
+        r.check(HEX64.match(str(cust.get("durable_copy_sha256", ""))) is not None and not empty(cust.get("verification")),
+                f"{where}.run_output_custody needs durable_copy_sha256 and verification")
+        lic = e.get("license") or {}
+        for k in DERIVED_LICENSE:
+            r.check(k in lic and not empty(lic[k]), f"{where}.license.{k} missing")
+        for ref in lic.get("inherits_from", []):
+            r.check(ref in acquired, f"{where}.license.inherits_from {ref!r} is not an acquired input")
+        refs = {f"{s.get('dataset')}/{s.get('input')}" for s in e.get("source_samples") or [] if isinstance(s, dict)}
+        r.check(set(lic.get("inherits_from", [])) == refs, f"{where}.license.inherits_from must equal the source_samples inputs")
+        lab = e.get("labels") or {}
+        r.check(lab.get("state") == "absent" and lab.get("files") == [] and lab.get("authored_by") == "human",
+                f"{where}.labels: label files are human-authored and never part of the package (state 'absent', files [], authored_by 'human')")
+        for j, x in enumerate(lab.get("expected_future_files") or []):
+            r.check(isinstance(x, dict) and str(x.get("state", "")).startswith("absent") and "human" in str(x.get("state", "")),
+                    f"{where}.labels.expected_future_files[{j}] must be marked absent and human-authored")
 
 
 def root_dir(roots, name):
@@ -523,7 +593,7 @@ def check_acquired(name, inp, ev, r, roots=None):
         r.check(os.path.isfile(os.path.join(DS, sm.get("dir", ""), f)), f"{where}: sample file missing {sm.get('dir')}/{f}")
 
 
-def strict(m, r, roots):
+def strict(m, r, roots, manifest_path):
     if not roots:
         r.err("strict mode requires --evidence-root: every terms record must be re-hashed and quote-matched")
     else:
@@ -541,6 +611,9 @@ def strict(m, r, roots):
             check_acquired(name, inp, ev, r, roots)
     vs = subprocess.run([sys.executable, "-I", os.path.join(HERE, "validate_samples.py")], capture_output=True, text=True)
     r.check(vs.returncode == 0, "validate_samples.py failed: " + " | ".join(vs.stdout.strip().splitlines()[-3:]))
+    vr = subprocess.run([sys.executable, "-I", os.path.join(HERE, "validate_review.py"), "--manifest", manifest_path],
+                        capture_output=True, text=True)
+    r.check(vr.returncode == 0, "validate_review.py failed: " + " | ".join(vr.stdout.strip().splitlines()[-3:]))
 
 
 def deployment(m, r):
@@ -575,7 +648,7 @@ def main():
     if a.mode == "structural" and roots and not r.errors:
         verify_evidence(m, roots, r)
     if a.mode in ("strict", "deployment") and not r.errors:
-        strict(m, r, roots)
+        strict(m, r, roots, a.manifest)
         if a.mode == "deployment":
             deployment(m, r)
     for e in r.errors:
