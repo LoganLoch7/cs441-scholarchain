@@ -63,6 +63,7 @@ In substance, the human also:
   - the combined diff and inventories;
   - the ratification statement and application plan;
   - the closeout records and logs.
+- Closeout evidence backup (human-run, verified `CLOSEOUT-EVIDENCE-BACKUP-VERIFIED ... records=6 closeout-files=13`): `/home/logan/scholarchain-evidence/p5-closeout-evidence-2026-11-11`. SHA256SUMS verified (all 7 entries OK; SHA256SUMS sha256 `8d7996f75f6b2410f6cb5257ede74499cdf753ce796702b445dc1414f9fd4c0e`); `phase05-evidence-records.tar.gz` `c8518e711dcd991e012c2be18980bcec23bf5633483a8a91b96b3958efda9dff`; `closeout-validation.tar.gz` `8798504c3ac708bd22fd4921ff5b21abd00c2368f8de153e55d70fe050f8c981`. It captures pre-commit evidence (the six records as committed, the r40 log, repository-validation and marker-provenance records, pins, verifier and staging/commit script); it excludes this later commit-pointer update and commit.txt.
 - Earlier backups: see repair-01.md.
 
 ## Boundaries
@@ -71,4 +72,4 @@ In substance, the human also:
 - Process deviations (agent-report.md) remain recorded, not retroactively approved.
 
 ## Commit
-- Accepted Phase 5 commit: PENDING. The human creates it; commit.txt follows only after that commit exists.
+- Accepted Phase 5 commit: 68fed10e4303edea33fbd073c7e80d50df51e9c9
