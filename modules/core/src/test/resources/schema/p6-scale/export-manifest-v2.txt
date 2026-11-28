@@ -1,0 +1,10 @@
+runId:STRING
+scratchCandidate:BOOLEAN
+dataScope:STRING
+layout:STRING
+windows:ARRAY<STRUCT<window:STRUCT<windowKey:STRING,startYear:INT,endYear:INT,inclusionRule:STRING,label:STRING>,canonicalWorks:LONG,worksInWindow:LONG,excludedUnknownYear:LONG,worksOutsideWindow:LONG>>
+tables:ARRAY<STRUCT<tableName:STRING,schemaVersion:STRING,outputKind:STRING,format:STRING,columns:ARRAY<STRUCT<name:STRING,logicalType:STRING,nullable:BOOLEAN,typeHint?:STRING>>,partitionKeys:ARRAY<STRING>,partitionKeysPathOnly:BOOLEAN,keyColumns:ARRAY<STRUCT<column:STRING,role:STRING,targetLabel:STRING>>,partitions:ARRAY<STRUCT<values:ARRAY<STRUCT<key:STRING,value:STRING>>,rowCount:LONG,fileCount:LONG,fileSetDigest:STRING>>,rowCount:LONG,fileCount:LONG,fileSetDigest:STRING,logicalContentDigestVersion:STRING,logicalContentDigest:STRING,emptyReason?:STRING,intendedConsumers:ARRAY<STRUCT<consumer:STRING,consumerFormatStatus:STRING,verificationStatus:STRING,verificationRef?:STRING>>>>
+checksumFiles:ARRAY<STRUCT<path:STRING,sizeBytes:LONG,sha256:STRING,computedBy:STRING,entryCount:LONG>>
+checksumEntryCount:LONG
+conventions:ARRAY<STRING>
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

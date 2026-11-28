@@ -24,26 +24,42 @@ import scholarchain.hadoop.pipeline.{CounterName, Dataset, PipelineJob, TaskConf
 /** J01s DblpSparqlExtractJob: the committed dblp SPARQL results JSON (works + authorships) -> core
   * WorkRecord, AuthorMention and DblpWorkMetadata, by a reduce-side join on the dblp key.
   *
-  *   - input: two [[JsonEnvelopeInputFormat]] files (whole file, never split), one mapper each;
-  *   - map out: works `key NUL 0 NUL index(8)`, authorships `key NUL 1 NUL ordinal(8) NUL
-  *     index(8)`; value an envelope with the binding and its location (`results.bindings[i]`);
-  *   - partition and group: the dblp key only, so a reducer sees the work binding first and then
-  *     its authorships in ordinal order;
-  *   - reduce: join; ordinals must be exactly 1..n and n must equal `numberOfCreators`.
+  *   - input: one or more works files and one or more authorships files, each a
+  *     [[JsonEnvelopeInputFormat]] file (whole file, never split, one map task per file);
+  *   - map out: works `key NUL 0 NUL path NUL index(8)`, authorships `key NUL 1 NUL ordinal(8) NUL
+  *     path NUL index(8)` (path = input-root-relative file path); value an envelope with the
+  *     binding and its location (`results.bindings[i]`). The path part makes the order of equal
+  *     work bindings, and of rows sharing an ordinal, a function of the file names only (never of
+  *     the order in which map outputs arrive), so the output does not depend on the file order;
+  *   - partition and group: the dblp key only, so a reducer sees the work bindings first and then
+  *     its authorships in ordinal order, across all files;
+  *   - reduce: join; identical work bindings (any files) are one work (DUPLICATE), differing ones
+  *     are rejected (CONFLICT); ordinals must be exactly 1..n and n must equal `numberOfCreators`.
   */
 object DblpSparqlExtractJob:
-  def configure(job: Job, works: Path, authorships: Path, output: Path, reducers: Int): Unit =
-    MultipleInputs.addInputPath(
-      job,
-      works,
-      classOf[JsonEnvelopeInputFormat],
-      classOf[SparqlWorksMapper]
+  def configure(
+      job: Job,
+      works: Vector[Path],
+      authorships: Vector[Path],
+      output: Path,
+      reducers: Int
+  ): Unit =
+    require(works.nonEmpty && authorships.nonEmpty, "works and authorships need a file each")
+    works.foreach(p =>
+      MultipleInputs.addInputPath(
+        job,
+        p,
+        classOf[JsonEnvelopeInputFormat],
+        classOf[SparqlWorksMapper]
+      )
     )
-    MultipleInputs.addInputPath(
-      job,
-      authorships,
-      classOf[JsonEnvelopeInputFormat],
-      classOf[SparqlAuthorshipsMapper]
+    authorships.foreach(p =>
+      MultipleInputs.addInputPath(
+        job,
+        p,
+        classOf[JsonEnvelopeInputFormat],
+        classOf[SparqlAuthorshipsMapper]
+      )
     )
     job.setReducerClass(classOf[SparqlJoinReducer])
     JobSupport.configureShuffleAndOutputs(job, PipelineJob.DblpSparqlExtract, output, reducers)
@@ -130,7 +146,7 @@ abstract class SparqlEnvelopeMapper(isWork: Boolean)
         out.reject(loc, publ, FindingCode.MALFORMED_STABLE_ID, "publ", "key contains NUL")
       case Some(k) =>
         if isWork then
-          val shuffleKey = GroupedKey(k, "0", GroupedKey.padded(i.toLong, 8))
+          val shuffleKey = GroupedKey(k, "0", path, GroupedKey.padded(i.toLong, 8))
           context.write(
             new Text(shuffleKey),
             new Text(JobSupport.envelope(loc, text, "t" -> DblpSparqlExtractJob.WorkTag))
@@ -146,8 +162,13 @@ abstract class SparqlEnvelopeMapper(isWork: Boolean)
                 "missing or invalid ordinal"
               )
             case Some(o) =>
-              val shuffleKey =
-                GroupedKey(k, "1", GroupedKey.padded(o.toLong, 8), GroupedKey.padded(i.toLong, 8))
+              val shuffleKey = GroupedKey(
+                k,
+                "1",
+                GroupedKey.padded(o.toLong, 8),
+                path,
+                GroupedKey.padded(i.toLong, 8)
+              )
               context.write(
                 new Text(shuffleKey),
                 new Text(

@@ -33,9 +33,11 @@ import scholarchain.hadoop.pipeline.{CounterName, Dataset, PipelineJob, TaskConf
   *     and CONFLICT.
   */
 object DblpXmlExtractJob:
-  def configure(job: Job, input: Path, output: Path, reducers: Int): Unit =
+  /** `inputs`: one or more XML files (each with its own prolog, read by its own record reader). */
+  def configure(job: Job, inputs: Vector[Path], output: Path, reducers: Int): Unit =
+    require(inputs.nonEmpty, "at least one dblp XML file")
     job.setInputFormatClass(classOf[DblpRecordInputFormat])
-    FileInputFormat.addInputPath(job, input)
+    inputs.foreach(p => FileInputFormat.addInputPath(job, p))
     job.setMapperClass(classOf[DblpXmlMapper])
     job.setReducerClass(classOf[DblpWorkReducer])
     JobSupport.configureShuffleAndOutputs(job, PipelineJob.DblpXmlExtract, output, reducers)

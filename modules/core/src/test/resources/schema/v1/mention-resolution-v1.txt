@@ -1,0 +1,10 @@
+mentionId:STRING
+workId:STRING
+status:STRING
+researcherId?:STRING
+identityStatus?:STRING
+identityConfidence?:DOUBLE
+unresolvedReason?:STRING
+matchDecisionCount:LONG
+policyVersion:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

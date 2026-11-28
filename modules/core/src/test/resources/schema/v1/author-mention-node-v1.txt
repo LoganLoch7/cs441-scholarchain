@@ -1,0 +1,7 @@
+mentionId:STRING
+workId:STRING
+position:INT
+name:STRING
+normalizedName:STRING
+unresolvedReason:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

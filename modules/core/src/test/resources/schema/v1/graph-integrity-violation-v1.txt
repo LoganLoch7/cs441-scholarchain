@@ -1,0 +1,6 @@
+code:STRING
+windowKey?:STRING
+subjectId?:STRING
+count:LONG
+detail:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

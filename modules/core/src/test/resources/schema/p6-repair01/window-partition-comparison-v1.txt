@@ -1,0 +1,15 @@
+earlierWindowKey:STRING
+laterWindowKey:STRING
+researchersEarlier:LONG
+researchersLater:LONG
+researchersInBoth:LONG
+researchersEntered:LONG
+researchersLeft:LONG
+largestComponent?:STRUCT<stayed:LONG,entered:LONG,exited:LONG>
+componentPairs?:STRUCT<earlier:LONG,later:LONG,retained:LONG,retention?:DOUBLE,jaccard?:DOUBLE,adjustedRandIndex?:DOUBLE>
+communityPairs?:STRUCT<earlier:LONG,later:LONG,retained:LONG,retention?:DOUBLE,jaccard?:DOUBLE,adjustedRandIndex?:DOUBLE>
+comparable:BOOLEAN
+limitations:ARRAY<STRING>
+dataScope:STRING
+metricVersion:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

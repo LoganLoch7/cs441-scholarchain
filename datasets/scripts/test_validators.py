@@ -10,9 +10,15 @@ observed size for a real input: the "pass" base fixture only re-labels ORCID as 
 that the three really acquired subsets can be shown to pass strict mode on their own.
 
 Usage: test_validators.py --work-dir DIR --evidence-root main=DIR --evidence-root orcid=DIR
+       --evidence-root integration=DIR
 (the same repeatable NAME=DIR / bare DIR forms as validate_manifest.py). The ORCID negative
 cases copy the raw evidence into --work-dir and alter only the copies; the evidence itself is
-only read.
+only read. The integration (external_evidence) negative cases X7/X8/X15/X16 build a mirror of
+the integration evidence root in --work-dir: the evidence directory is COPIED (real files, no
+symbolic links, about 1.1 GB per mirror), only the copy is altered, and the evidence itself is
+never written. Only the read-only backup directory is reached through one directory symlink in
+the mirror (the validator refuses links inside the live evidence directory only). The mirrors
+are removed after the run.
 Exit status: 0 = every case behaved as expected, 1 = otherwise.
 """
 import argparse
@@ -182,6 +188,85 @@ def main():
         ("N24 dataset source_record_id doi:", ["--mode", "structural", "--manifest", var("n24.json", lambda d: d["datasets"]["crossref"].update(source_record_id="doi:<DOI>"))], 1, "crossref.source_record_id must use the crossref: namespace"),
     ]
 
+    # Integration inputs (external_evidence, manifest 0.10.0). The evidence itself is only read.
+    integ_root = roots.get("integration") or roots.get("*")
+    E_no_integ = [x for k, v in roots.items() if k != "integration" for x in ("--evidence-root", (k + "=" + v) if k != "*" else v)]
+    IX, IO, IC = ("dblp", "dblp-xml-integration-kdd-2021-2023"), ("openalex", "openalex-api-integration-kdd-2021-2023"), \
+        ("crossref", "crossref-api-integration-kdd-2021-2023")
+    EVD = inp(real, *IX)["external_evidence"]["dir"]
+    BKD = inp(real, *IX)["external_evidence"]["backup_dir"]
+
+    def integ_mirror(name, mutate):
+        """Mirror of the integration evidence root in --work-dir: the evidence directory is a
+        full COPY (real files; symlinks=True so that a link in the source would be copied as a
+        link and refused, never followed); the read-only backup directory is one directory
+        symlink. mutate(evidence_dir_copy) then alters the copy only."""
+        d = os.path.join(work, "integ-roots", name)
+        os.makedirs(d)
+        shutil.copytree(os.path.join(integ_root, EVD), os.path.join(d, EVD), symlinks=True)
+        os.symlink(os.path.join(integ_root, BKD), os.path.join(d, BKD))
+        mutate(os.path.join(d, EVD))
+        return E_no_integ + ["--evidence-root", "integration=" + d]
+
+    def replace_seed_file(evd):
+        p = os.path.join(evd, "seeds", "seed-dois.tsv")
+        if os.path.islink(p):
+            raise SystemExit("mirror copy unexpectedly holds a symlink")
+        with open(p, "ab") as fh:
+            fh.write(b"x")
+
+    def link_seed_file(evd):
+        """Replace the copied seed file by a symlink to an identical copy outside the evidence
+        directory: the hashes would match if the link were followed, so only the refusal fails."""
+        p = os.path.join(evd, "seeds", "seed-dois.tsv")
+        outside = os.path.join(os.path.dirname(evd), "outside-seed-dois.tsv")
+        shutil.move(p, outside)
+        os.symlink(outside, p)
+
+    def link_seed_dir(evd):
+        """Replace the copied seeds/ directory by a symlink to an identical directory outside."""
+        p = os.path.join(evd, "seeds")
+        outside = os.path.join(os.path.dirname(evd), "outside-seeds")
+        shutil.move(p, outside)
+        os.symlink(outside, p)
+
+    def add_stray(evd):
+        open(os.path.join(evd, "dblp", "stray.xml"), "wb").write(b"<x/>")
+
+    def unsupported_state(d):
+        i = inp(d, *IX)
+        i["acquisition_state"] = "not_acquired"
+        i["reason"] = "fixture"
+
+    cases += [
+        ("X0 integration inputs acquired and verified (real manifest, strict)", ["--mode", "strict", "--manifest", real_path] + E, 0, "input dblp/dblp-xml-integration-kdd-2021-2023: acquired"),
+        ("X1 strict without the integration evidence root", ["--mode", "strict", "--manifest", real_path] + E_no_integ, 1, "no directory given for evidence root 'integration'"),
+        ("X2 backup SHA256SUMS digest differs", ["--mode", "strict", "--manifest", var("x2.json", lambda d: inp(d, *IO)["external_evidence"].update(sha256sums_sha256="0" * 64), src=real)] + E, 1, "backup SHA256SUMS digest differs"),
+        ("X3 release download SHA-256 differs from the inventory", ["--mode", "strict", "--manifest", var("x3.json", lambda d: inp(d, *IX)["downloads"][3].update(sha256="0" * 64), src=real)] + E, 1, "release/dblp-2026-11-01.xml.gz: SHA-256 differs from the inventory"),
+        ("X4 DBLP record_count differs from the selection report", ["--mode", "strict", "--manifest", var("x4.json", lambda d: inp(d, *IX)["observed"].update(record_count=1581), src=real)] + E, 1, "observed.record_count 1581 != 1580"),
+        ("X5 Crossref 404 outcome not allowed", ["--mode", "strict", "--manifest", var("x5.json", lambda d: inp(d, *IC)["ledger"].update(allowed_outcomes=[["accepted", 200]]), src=real)] + E, 1, "outside allowed_outcomes"),
+        ("X6 OpenAlex observed bytes differ from the ledger", ["--mode", "strict", "--manifest", var("x6.json", lambda d: inp(d, *IO)["observed"].update(bytes=1), src=real)] + E, 1, "observed.bytes 1 != sum of ledger body bytes"),
+        ("X7 evidence file altered (mirror copy)", ["--mode", "strict", "--manifest", real_path] + integ_mirror("altered", replace_seed_file), 1, "evidence directory differs from the inventory: SHA-256 mismatch seeds/seed-dois.tsv"),
+        ("X8 extra file in the evidence directory (mirror copy)", ["--mode", "strict", "--manifest", real_path] + integ_mirror("stray", add_stray), 1, "evidence directory holds files outside the inventory: ['dblp/stray.xml']"),
+        ("X9 external_evidence on a not_acquired input", ["--mode", "structural", "--manifest", var("x9.json", unsupported_state, src=real)], 1, "external_evidence is only valid on an acquired input"),
+        ("X10 external_evidence root undeclared", ["--mode", "structural", "--manifest", var("x10.json", lambda d: inp(d, *IC)["external_evidence"].update(root="elsewhere"), src=real)], 1, "external_evidence root is not declared"),
+        ("X11 samples_note missing", ["--mode", "strict", "--manifest", var("x11.json", lambda d: inp(d, *IO).pop("samples_note"), src=real)] + E, 1, "samples_note missing"),
+        ("X12 Crossref last_request_utc differs from the ledger", ["--mode", "strict", "--manifest", var("x12.json", lambda d: inp(d, *IC)["retrieval"].update(last_request_utc="2026-11-15T18:40:06Z"), src=real)] + E, 1, "first/last request time"),
+        ("X13 Crossref not_found differs from the ledger", ["--mode", "strict", "--manifest", var("x13.json", lambda d: inp(d, *IC)["observed"].update(not_found=5), src=real)] + E, 1, "observed.not_found 5 != 6 ledger 'notfound' requests"),
+        ("X14 DBLP download provenance line differs (time)", ["--mode", "strict", "--manifest", var("x14.json", lambda d: inp(d, *IX)["downloads"][2].update(retrieved_utc="2026-11-15T17:58:39Z"), src=real)] + E, 1, "download release/dblp-2023-06-28.dtd does not match its provenance line"),
+        # Interim code review: symlinks in the live evidence directory are refused (not followed).
+        ("X15 symlinked evidence file refused (identical content)", ["--mode", "strict", "--manifest", real_path] + integ_mirror("linkfile", link_seed_file), 1, "evidence directory contains symbolic links (refused; real files only): ['seeds/seed-dois.tsv']"),
+        ("X16 symlinked evidence directory refused (identical content)", ["--mode", "strict", "--manifest", real_path] + integ_mirror("linkdir", link_seed_dir), 1, "evidence directory contains symbolic links (refused; real files only): ['seeds']"),
+        # Interim code review item 3: further fields machine-checked against the evidence.
+        ("X17 DBLP additional_counts differ from the selection report", ["--mode", "strict", "--manifest", var("x17.json", lambda d: inp(d, *IX)["observed"]["additional_counts"].update(excluded_total=7994), src=real)] + E, 1, "observed.additional_counts.excluded_total 7994 != 7995"),
+        ("X18 DBLP additional_counts key without a source", ["--mode", "strict", "--manifest", var("x18.json", lambda d: inp(d, *IX)["observed"]["additional_counts"].update(invented_count=1), src=real)] + E, 1, "observed.additional_counts.invented_count has no machine-checkable source"),
+        ("X19 OpenAlex doi_not_found_list differs from the ledger", ["--mode", "strict", "--manifest", var("x19.json", lambda d: inp(d, *IO)["observed"]["doi_not_found_list"].pop(), src=real)] + E, 1, "observed.doi_not_found_list differs from the ledger"),
+        ("X20 Crossref doi_not_found_list differs from the ledger", ["--mode", "strict", "--manifest", var("x20.json", lambda d: inp(d, *IC)["observed"]["doi_not_found_list"].__setitem__(2, "10.1145/3580305.3599999"), src=real)] + E, 1, "observed.doi_not_found_list differs from the ledger"),
+        ("X21 DBLP completed_utc differs from release-provenance.json", ["--mode", "strict", "--manifest", var("x21.json", lambda d: inp(d, *IX)["retrieval"].update(completed_utc="2026-11-15T18:00:36Z"), src=real)] + E, 1, "retrieval.completed_utc '2026-11-15T18:00:36Z' != '2026-11-15T18:00:35Z'"),
+        ("X22 DBLP selection_created_utc differs from selection-provenance.json", ["--mode", "strict", "--manifest", var("x22.json", lambda d: inp(d, *IX)["retrieval"].update(selection_created_utc="2026-11-15T18:10:34Z"), src=real)] + E, 1, "retrieval.selection_created_utc '2026-11-15T18:10:34Z' != '2026-11-15T18:10:33Z'"),
+        ("X23 DBLP derived file records differ", ["--mode", "strict", "--manifest", var("x23.json", lambda d: inp(d, *IX)["derived_files"][0].update(records=481), src=real)] + E, 1, "derived file dblp/dblp-kdd-2021-p001.xml: records 481 != selection report 482"),
+    ]
+
     # validate_samples.py fixtures: copies of the real samples, each with one defect.
     sroot = os.path.join(work, "samples")
 
@@ -318,6 +403,7 @@ def main():
               f"{'found' if want_text in out else 'MISSING'} {want_text!r}")
         if not ok:
             print("    output tail: " + " | ".join(out.strip().splitlines()[-4:]))
+    shutil.rmtree(os.path.join(work, "integ-roots"), ignore_errors=True)
     print(f"self-tests: {len(cases)} cases, {failures} unexpected")
     print("RESULT: " + ("PASS" if failures == 0 else "FAIL"))
     return 0 if failures == 0 else 1

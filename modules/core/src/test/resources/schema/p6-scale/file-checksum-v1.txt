@@ -1,0 +1,10 @@
+path:STRING
+tableName:STRING
+partitionValues:ARRAY<STRUCT<key:STRING,value:STRING>>
+rowCount:LONG
+sizeBytes:LONG
+sha256:STRING
+algorithm:STRING
+computedBy:STRING
+nativeCrossCheck?:STRUCT<algorithm:STRING,checksumType:STRING,valueBase64:STRING,partCount?:INT,source:STRING,versionId?:STRING>
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

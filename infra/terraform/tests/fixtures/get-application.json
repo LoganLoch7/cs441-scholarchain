@@ -1,0 +1,10 @@
+{
+  "application": {
+    "applicationId": "00fakeapp0000001",
+    "name": "scholarchain-p6-emr-validation",
+    "state": "STOPPED",
+    "architecture": "X86_64",
+    "releaseLabel": "emr-spark-8.1.0",
+    "type": "Spark"
+  }
+}

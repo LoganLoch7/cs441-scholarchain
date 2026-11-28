@@ -192,7 +192,17 @@ final class DatasetReader:
           )
       finally stream.close()
 
-  def dataset[T](run: RunDir, job: String, dataset: String, provenanceOf: T => Provenance)(using
+  /** `share` (HA18) is applied to every decoded and validated record before it is kept; it must
+    * return an EQUAL record ([[InputSharing]]: only repeated metadata strings become shared
+    * instances). The default keeps every record as decoded.
+    */
+  def dataset[T](
+      run: RunDir,
+      job: String,
+      dataset: String,
+      provenanceOf: T => Provenance,
+      share: T => T = (t: T) => t
+  )(using
       codec: RecordCodec[T]
   ): Either[Vector[String], Vector[Loaded[T]]] =
     val at = s"${run.runId.value} $job/$dataset"
@@ -229,7 +239,7 @@ final class DatasetReader:
                             case Right(v) =>
                               if provenanceOf(v).runId != run.runId then
                                 errors += s"$at $rel:${i + 1}: provenance.runId is another run"
-                              out += Loaded(v, origin)
+                              out += Loaded(share(v), origin)
                         }
                         count += ls.size
               }

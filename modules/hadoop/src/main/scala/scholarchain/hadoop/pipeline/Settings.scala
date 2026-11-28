@@ -7,7 +7,7 @@ import scala.jdk.CollectionConverters.*
 import scala.util.Try
 import scala.util.control.NonFatal
 
-import com.typesafe.config.{Config, ConfigFactory, ConfigResolveOptions}
+import com.typesafe.config.Config
 import org.apache.hadoop.conf.Configuration
 
 import scholarchain.core.blocking.Blocking
@@ -118,15 +118,21 @@ object PipelineSettings:
   val HadoopRoot = "scholarchainHadoop"
 
   /** Loads the core configuration (through core's ConfigLoader, as the base file) and the
-    * `scholarchainHadoop` block of the same HOCON file.
+    * `scholarchainHadoop` block of the same HOCON file. The file is read once and includes are
+    * refused ([[RunConfigSource]]).
     */
   def load(file: Path): Either[Vector[String], PipelineSettings] =
-    ConfigLoader.loadFiles(Map.empty, Map.empty, None, Some(file)) match
+    RunConfigSource.read(file).flatMap(fromSource)
+
+  /** Core configuration and hadoop block from ONE already-read source: core's ConfigLoader gets the
+    * same text that was hashed (it contains no include, which [[RunConfigSource]] guarantees), and
+    * the hadoop block comes from the include-refusing parse of that text.
+    */
+  def fromSource(src: RunConfigSource): Either[Vector[String], PipelineSettings] =
+    ConfigLoader.load(ConfigLoader.Sources(baseFile = Some(src.name -> src.text))) match
       case Left(errors) => Left(errors.map(e => s"${e.path}: ${e.code}: ${e.detail}"))
       case Right(core)  =>
-        try
-          val c = ConfigFactory.parseFile(file.toFile).resolve(ConfigResolveOptions.noSystem())
-          fromHocon(core.ingestion, core.blocking, c.getConfig(HadoopRoot))
+        try fromHocon(core.ingestion, core.blocking, src.config.getConfig(HadoopRoot))
         catch case NonFatal(e) => Left(Vector(s"$HadoopRoot: ${e.getMessage}"))
 
   def fromHocon(

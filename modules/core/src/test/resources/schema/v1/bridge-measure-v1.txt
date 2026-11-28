@@ -1,0 +1,13 @@
+researcherId:STRING
+windowKey:STRING
+communityId:STRING
+communityStatus:STRING
+assignmentSource:STRING
+weighting:STRING
+degree:LONG
+crossCommunityDegree:LONG
+distinctNeighbouringCommunities:LONG
+participationCoefficient?:DOUBLE
+participationStatus:STRING
+graphCompleteness:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

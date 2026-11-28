@@ -1,0 +1,12 @@
+chunkId:STRING
+subjectId:STRING
+documentType:STRING
+windowKey?:STRING
+sourceVersion:STRING
+text:STRING
+textHash:STRING
+factIds:ARRAY<STRING>
+generatorVersion:STRING
+templateVersion:STRING
+dataScope:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

@@ -1,0 +1,11 @@
+componentId:STRING
+windowKey:STRING
+minimumMember:STRING
+size:LONG
+edgeCount:LONG
+status:STRING
+iterations:INT
+iterationCap:INT
+algorithmVersion:STRING
+graphCompleteness:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

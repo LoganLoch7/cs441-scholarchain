@@ -1,0 +1,71 @@
+{
+  "status": "ACQUIRED by the human on 2026-11-15 (recorded in dataset-manifest.yaml 0.10.0, state acquired, from verified evidence; finding M4). This draft profile is the preparation record of HA10 items 3-4 and is otherwise unchanged; at preparation time nothing had been downloaded, requested, probed, parsed or counted. Human-run steps: datasets/handoff/integration-kdd-2021-2023.md.",
+  "acquisition_outcome": {"evidence_dir": "/home/logan/scholarchain-evidence/integration-kdd-2021-2023-20261115", "backup_sha256sums_sha256": "e49b1517ac170ca164831ab92c6effaa25cb4d390a17fed26156e36b2085e3d2", "span": "2021-2023 (fallback not applied)", "selected_works": 1580, "openalex_found": 1575, "openalex_not_found": 5, "crossref_accepted": 1574, "crossref_not_found": 6, "gate": "PASS, 43 files, 14038761 of 16777216 bytes", "authoritative_record": "dataset-manifest.yaml 0.10.0"},
+  "manifest_entries": "datasets.dblp.inputs[dblp-xml-integration-kdd-2021-2023], datasets.openalex.inputs[openalex-api-integration-kdd-2021-2023], datasets.crossref.inputs[crossref-api-integration-kdd-2021-2023]: acquisition_state acquired since dataset-manifest.yaml 0.10.0 (they were not_acquired in 0.9.0, when this profile was prepared). This draft file is not read by any validator; the tools hard-code the same rule and limits.",
+  "name": "integration-kdd-2021-2023",
+  "fallback_name": "integration-kdd-2022-2023",
+  "classification": "real-data integration sample for the Hadoop -> ER -> Spark chain; NOT a scale rung (not size_10k / size_100k), NOT the course's final scale",
+  "owner_agent": "dataset-engineer",
+  "prepared_utc": "2026-11-15T00:00:00Z",
+  "handoff_document": "datasets/handoff/integration-kdd-2021-2023.md",
+  "human_decisions": {
+    "authorization": "HA10",
+    "dblp_route": "pinned XML release dblp-2026-11-01 only; the SPARQL route and count probe of the earlier draft are withdrawn and not implemented",
+    "openalex": "keyless, single-page DOI batches",
+    "crossref": "public pool, one request per DOI, no mailto",
+    "orcid": "existing 10-record sidecar retained unchanged with its original provenance; no new retrieval",
+    "evidence": "/home/logan/scholarchain-evidence/integration-kdd-2021-2023-<YYYYMMDD>[-N]/ (outside Git, non-overwriting; -N, N >= 2, for a repeated download on the same day)",
+    "limits": "16 MiB aggregate and 1 MiB envelope Hadoop limits kept; final gate on actual file sizes"
+  },
+  "selection": {
+    "tool": "datasets/scripts/derive_dblp_selection.py",
+    "scope": "top-level records whose key attribute starts with conf/kdd/ (dblp key prefix); NOT claimed equivalent to dblp stream conf/kdd or any SPARQL result",
+    "selected_iff_in_order": [
+      {"test": "exactly one <year> child", "reasons": ["year_missing", "year_multiple"]},
+      {"test": "year text (trimmed) is 4 ASCII digits", "reasons": ["year_malformed"]},
+      {"test": "2021 <= year <= 2023 (dblp publication year)", "reasons": ["year_out_of_range"]},
+      {"test": "element <inproceedings>", "reasons": ["element_<name>"]},
+      {"test": "key conf/kdd/<id> (3 segments)", "reasons": ["key_shape"]},
+      {"test": "no publtype attribute", "reasons": ["publtype_<value>"]},
+      {"test": "an <ee> with prefix https://doi.org/, http://doi.org/, https://dx.doi.org/ or http://dx.doi.org/ (ASCII case-insensitive, trimmed)", "reasons": ["doi_none"]},
+      {"test": "such an <ee> whose DOI normalizes (core rule: strip prefix, lowercase ASCII, 10.<4-9 digits>/<non-blank>, no percent-decoding)", "reasons": ["doi_malformed_only"]}
+    ],
+    "research_paper_meaning": "<inproceedings> without publtype under conf/kdd/; keynote abstracts, tutorials or workshop papers filed that way are kept and made visible by crossref-volume and page-class counts",
+    "several_dois": "record kept once; every valid DOI is a seed (position = order among the record's valid DOIs); malformed extra links listed",
+    "first_doi_link_malformed": "counted and listed separately (dois.first_doi_link_malformed_later_valid): hadoop takes the work DOI from the first doi.org ee, so it annotates DOI_MALFORMED and the valid DOI becomes only a DOI externalId",
+    "year_trim": "Java String.trim semantics (core Normalize.year); blank <year> = year_missing",
+    "request_owner": "each distinct DOI requested once under the LATEST year (within the span) among the selected records carrying it",
+    "output": "selected records byte-identical to the release, key order, per-year files dblp-kdd-<year>-p<NNN>.xml split only between records (layout target 1 MiB); DTD copied as the hadoop entity table",
+    "truncation": "none: no count limit, no sampling, no 2020 expansion, no hidden exclusions; every in-scope exclusion listed in selection-exclusions.tsv",
+    "span_rule": "2021-2023 unless ACTUAL xml(2021-2023) + dtd + orcid bytes exceed 16777216; then the complete 2022-2023 set; else stop. The final gate re-decides on the actual sizes of every selected file."
+  },
+  "enrichment": {
+    "openalex": {"tool": "datasets/scripts/enrich_openalex.py", "request": "GET https://api.openalex.org/works?filter=doi:<d1>|...|<dn>&per_page=100&select=id,doi,display_name,publication_year,type,ids,authorships,primary_location", "batch_size": 50, "accept": "meta.count <= 100, len(results) == meta.count, every result DOI in the batch, body <= 1048576", "on_incomplete": "quarantine + split in halves; one-DOI batch: stop", "spacing_s": 1.0, "caps": {"requests": 300, "total_bytes": 134217728, "per_response_bytes": 4194304}},
+    "crossref": {"tool": "datasets/scripts/enrich_crossref.py", "request": "GET https://api.crossref.org/works/<doi>", "accept": "200, status ok, message-type work, message.DOI == requested", "notfound": "404 recorded", "spacing": "max(1 s, x-rate-limit-interval / x-rate-limit-limit), interval must parse as <integer><ms|s|m>; headers required on every HTTP 200; 404/429/5xx without headers keep the current spacing (initially 1 s)", "caps": {"requests": 3000, "total_bytes": 268435456, "per_response_bytes": 2097152}, "envelopes": "built by the gate with the Phase 3 field list (no abstract, no reference), packed <= 1048576"},
+    "common": "concurrency 1; 429 honours Retry-After (<= 600 s) else 30/60/120 s; 5xx/transport (incl. IncompleteRead, BadStatusLine, body shorter than Content-Length) 30/60/120 s; at most 3 retries; 3xx and 403 stop; every body verbatim with headers and timing; append-only ledger with intent lines; resumable after a kill (torn last line preserved in ledger-torn-NNN.bin, unrecorded bodies moved to orphans/ and recorded, interrupted attempts counted); never overwrites; quarantined and orphaned data never ingested; an anomalous unit stops the run (fail-closed, human escalation)",
+    "openalex_duplicates": "two works for one DOI (different W ids) pass hadoop J02 as separate source works (grouped by sourceRecordId); left to ER DOI grouping"
+  },
+  "gate": {"tool": "datasets/scripts/validate_integration_evidence.py", "output": "EVIDENCE_DIR/hadoop-input-<span>/run.conf (route xml; source snapshot labels from actual retrieval days), input-files.tsv, crossref envelopes, orcid copy, gate-report.json", "empty_role": "FAIL", "hadoop_not_run": true},
+  "limits": {
+    "hadoop_max_input_bytes_total": 16777216,
+    "hadoop_max_envelope_bytes_per_file": 1048576,
+    "hadoop_max_record_bytes": 1048576,
+    "hadoop_max_prolog_bytes": 65536,
+    "hadoop_max_dtd_bytes": 1048576,
+    "hadoop_max_dtd_entities": 4096,
+    "xml_max_decompressed_bytes_read": 10000000000,
+    "xml_max_any_record_bytes": 16777216,
+    "xml_max_element_depth": 32,
+    "download_caps_bytes": {"release": 1150000000, "dtd": 65536, "md5_file": 4096},
+    "planning_estimate_only": {"openalex_bytes_per_doi": 6007, "crossref_bytes_per_doi": 2435, "margin": 1.10, "basis": "15-work Phase 3 sample; decides nothing"}
+  },
+  "orcid_sidecar": {
+    "reuse": "retained unchanged; no new retrieval; byte-identical copy placed under hadoop-input-<span>/orcid/ by the gate",
+    "path": "samples/orcid/orcid-minimised.json",
+    "bytes": 11458,
+    "sha256": "efb123d125aa0fba2a021541a04bf942e60fb202ced6b73dd4513c397ddca5be",
+    "original_provenance": "dataset-manifest.yaml datasets.orcid.inputs[orcid-api-candidates]; samples/orcid/raw-retrieval-log.tsv; samples/SAMPLES.md (ORCID section)"
+  },
+  "tests": "python3 -I datasets/scripts/test_integration_tooling.py --work-dir DIR_OUTSIDE_REPO (188 checks; also run by datasets/scripts/check_scripts.sh)",
+  "recovery_and_labels": "an interrupted recovery is completed on the next run (missing orphan / torn events recorded late; the gate FAILS until then and lists every recovery file on disk); the planned-request cap is checked before any ledger write; source snapshot labels use only responses of units owned by the chosen span"
+}

@@ -1,0 +1,12 @@
+edgeId:STRING
+fromId:STRING
+workId:STRING
+primaryMentionId:STRING
+mentionCount:INT
+resolution:STRING
+identityStatus?:STRING
+identityConfidence?:DOUBLE
+year?:INT
+matchDecisionCount:LONG
+policyVersion:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

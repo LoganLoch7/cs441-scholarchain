@@ -23,9 +23,14 @@ Modes
 Evidence roots (review O3): evidence files are referenced as (root, relative path). Roots are
 declared in evidence_roots.roots. --evidence-root NAME=DIR binds one root; a bare
 --evidence-root DIR binds every root not bound explicitly. Example while the evidence is split:
-  --evidence-root main=<terms evidence dir> --evidence-root orcid=/home/logan/scholarchain-evidence
+  --evidence-root main=<terms evidence dir> --evidence-root orcid=<human evidence dir> \
+  --evidence-root integration=<human evidence dir>
 Acquired inputs with raw_evidence (raw responses outside the repository, committed sample derived
 from them) are checked by check_acquired_derived, including byte-for-byte re-derivation.
+Acquired inputs with external_evidence (retrieved files kept in a dated evidence directory outside
+the repository, no committed sample; manifest 0.10.0) are checked by check_acquired_external:
+backup SHA256SUMS digest and full check, frozen inventory == evidence directory (exact file set
+and hashes), downloads / ledger / derived files against the inventory, and the record count.
 
 Modes
   structural  shape and completeness of the manifest; class 2 rules; identifier roles (F9) and
@@ -234,6 +239,11 @@ def structural(m, r):
             if inp.get("raw_evidence") is not None:
                 r.check(inp["raw_evidence"].get("root") in declared_roots,
                         f"{dname}.inputs ({inp.get('id')}): raw_evidence root {inp['raw_evidence'].get('root')!r} is not declared")
+            if inp.get("external_evidence") is not None:
+                r.check(inp.get("acquisition_state") == "acquired",
+                        f"{dname}.inputs ({inp.get('id')}): external_evidence is only valid on an acquired input")
+                r.check(isinstance(inp["external_evidence"], dict) and inp["external_evidence"].get("root") in declared_roots,
+                        f"{dname}.inputs ({inp.get('id')}): external_evidence root is not declared in evidence_roots.roots")
 
     # Datasets.
     ds = m["datasets"]
@@ -531,7 +541,313 @@ def check_acquired_derived(name, inp, ev, r, roots):
         r.check(os.path.isfile(os.path.join(DS, sm.get("dir", ""), f)), f"{where}: sample file missing {sm.get('dir')}/{f}")
 
 
+_SUMS_CACHE = {}
+
+
+def _sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _read_sums(path):
+    """{relative path (leading './' removed): sha256} of a sha256sum-format file, or None."""
+    out = {}
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except (OSError, UnicodeDecodeError):
+        return None
+    for line in lines:
+        mm = re.fullmatch(r"([0-9a-f]{64})  (.+)", line)
+        if not mm:
+            return None
+        p = mm.group(2)[2:] if mm.group(2).startswith("./") else mm.group(2)
+        out[p] = mm.group(1)
+    return out
+
+
+def _verify_sums(base_dir, sums):
+    """sha256sum -c over base_dir (cached per directory and list): list of failure messages."""
+    key = (os.path.realpath(base_dir), tuple(sorted(sums.items())))
+    if key not in _SUMS_CACHE:
+        bad = []
+        for p, h in sorted(sums.items()):
+            fp = os.path.join(base_dir, p)
+            if not os.path.isfile(fp):
+                bad.append(f"missing {p}")
+            elif _sha256_file(fp) != h:
+                bad.append(f"SHA-256 mismatch {p}")
+        _SUMS_CACHE[key] = bad
+    return _SUMS_CACHE[key]
+
+
+def _tree_links(d):
+    """Symbolic links (to files or directories, broken or not) at or beneath d, relative to d.
+    os.walk lists symlinked entries (without descending into symlinked directories) and hashing
+    would follow a symlinked file, so the evidence could live anywhere. The live evidence
+    directory must hold real files only (interim code review, symlink refusal)."""
+    if os.path.islink(d):
+        return ["."]
+    out = []
+    for dp, dns, fns in os.walk(d):
+        for n in dns + fns:
+            if os.path.islink(os.path.join(dp, n)):
+                out.append(os.path.relpath(os.path.join(dp, n), d).replace(os.sep, "/"))
+    return sorted(out)
+
+
+def _tree_files(d):
+    """Regular (non-symlink) files beneath d, relative to d. Callers refuse links first."""
+    out = set()
+    for dp, dns, fns in os.walk(d):
+        for fn in fns:
+            if not os.path.islink(os.path.join(dp, fn)):
+                out.add(os.path.relpath(os.path.join(dp, fn), d).replace(os.sep, "/"))
+    return out
+
+
+def _json_at(path, keys):
+    try:
+        v = json.load(open(path, encoding="utf-8"))
+        for k in keys:
+            v = v[k]
+        return v
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        return None
+
+
+# retrieval.<key> of an external_evidence input, each checked against a field of a fixed
+# evidence file (when the key is present the file must be an inventory member).
+_EXT_TIME_SOURCES = (
+    ("completed_utc", "release/release-provenance.json", ["completed_utc"]),
+    ("selection_created_utc", "dblp/selection-provenance.json", ["created_utc"]),
+)
+
+# observed.additional_counts keys, by the schema of the count_source report they are read from.
+_ADDITIONAL_COUNT_SOURCES = {
+    "integration-dblp-selection-report-v1": {
+        "release_records_seen_total": lambda j: j["counts"]["records_seen_total"],
+        "release_decompressed_bytes": lambda j: j["release"]["decompressed_bytes"],
+        "release_decompressed_sha256": lambda j: j["release"]["decompressed_sha256"],
+        "in_scope_records_conf_kdd": lambda j: j["counts"]["in_scope_records"],
+        "excluded_total": lambda j: j["counts"]["excluded_total"],
+        "excluded_by_reason": lambda j: j["counts"]["excluded_by_reason"],
+        "selected_by_year": lambda j: j["counts"]["selected_by_year"],
+        "distinct_seed_dois": lambda j: j["dois"]["distinct_dois"],
+        "selected_xml_bytes": lambda j: sum(j["span_decision"]["xml_bytes_by_year"].values()),
+        "dtd_general_entities": lambda j: j["dtd"]["general_entities"],
+    },
+}
+
+
+def check_acquired_external(name, inp, ev, r, roots):
+    """Acquired input whose retrieved files stay in a dated evidence directory OUTSIDE the
+    repository (too large to commit; the integration-kdd-2021-2023 inputs, manifest 0.10.0).
+    Custody chain: the backup's SHA256SUMS (digest recorded in the manifest) must verify in full
+    (sha256sum -c); it lists the frozen per-file inventory, whose digest is also recorded; the
+    live evidence directory must hold exactly the inventory's file set with the listed hashes,
+    as real files (any symbolic link in it, to a file or a directory, is refused).
+    Then every downloaded / derived file named by the entry must be an inventory entry with the
+    same SHA-256 and its recorded size; a request ledger must account for every request (count,
+    statuses, body bytes, first/last time, every body SHA-256 equal to the inventory); a declared
+    count source must reproduce observed.record_count. When present, observed.additional_counts
+    (from the count_source report), observed.doi_not_found_list / doi_not_found (from the
+    ledger), retrieval.completed_utc / selection_created_utc (_EXT_TIME_SOURCES) and
+    derived_files[].records (selection report files[] and a direct top-level record count) are
+    machine-checked too. No committed sample is required, but the entry must say why
+    (samples_note)."""
+    where = f"{name}.inputs ({inp.get('id')})"
+    ret = inp.get("retrieval") or {}
+    endpoint = str(ret.get("endpoint", ""))
+    r.check(UTC.match(str(ret.get("retrieved_utc", ""))) is not None, f"{where}: retrieval.retrieved_utc missing or not UTC")
+    r.check(endpoint.startswith("https://"), f"{where}: retrieval.endpoint missing or not https")
+    r.check(isinstance(ret.get("selection_parameters"), dict) and bool(ret["selection_parameters"]),
+            f"{where}: retrieval.selection_parameters missing")
+    r.check(not empty(ret.get("run_by")), f"{where}: retrieval.run_by missing (who ran the acquisition)")
+    obs = inp.get("observed") or {}
+    for k in ("bytes", "record_count"):
+        r.check(isinstance(obs.get(k), int) and not isinstance(obs.get(k), bool) and obs[k] > 0,
+                f"{where}: observed.{k} missing")
+    le = inp.get("license_evidence") or []
+    r.check(bool(le), f"{where}: license_evidence missing")
+    for e in le:
+        r.check(e in ev, f"{where}: license_evidence references unknown id {e}")
+    r.check(not empty(inp.get("samples_note")), f"{where}: samples_note missing (why no committed sample)")
+    ee = inp.get("external_evidence") or {}
+    rn = ee.get("root")
+    base = root_dir(roots, rn) if rn else None
+    if not r.check(bool(base), f"{where}: no directory given for evidence root {rn!r} (use --evidence-root {rn}=DIR)"):
+        return
+    shape_ok = True
+    for k in ("dir", "backup_dir"):
+        shape_ok &= r.check(safe_relpath(ee.get(k)), f"{where}: external_evidence.{k} must be a safe path relative to the evidence root")
+    inv = ee.get("inventory") or {}
+    for k, v in (("sha256sums_sha256", ee.get("sha256sums_sha256")), ("inventory.sha256", inv.get("sha256"))):
+        shape_ok &= r.check(HEX64.match(str(v or "")) is not None, f"{where}: external_evidence.{k} must be 64 hex")
+    shape_ok &= r.check(safe_relpath(inv.get("path")), f"{where}: external_evidence.inventory.path must be relative to backup_dir")
+    if not shape_ok:
+        return
+    bdir = os.path.join(base, ee["backup_dir"])
+    sums_p = os.path.join(bdir, "SHA256SUMS")
+    if not r.check(os.path.isfile(sums_p), f"{where}: backup SHA256SUMS missing: {rn}:{ee['backup_dir']}/SHA256SUMS"):
+        return
+    if not r.check(_sha256_file(sums_p) == ee["sha256sums_sha256"],
+                   f"{where}: backup SHA256SUMS digest differs from external_evidence.sha256sums_sha256"):
+        return
+    sums = _read_sums(sums_p)
+    if not r.check(bool(sums), f"{where}: backup SHA256SUMS unreadable or not in sha256sum format"):
+        return
+    for msg in _verify_sums(bdir, sums):
+        r.err(f"{where}: backup SHA256SUMS check failed: {msg}")
+    r.check(sums.get(inv["path"]) == inv["sha256"],
+            f"{where}: inventory {inv['path']} is not listed in the backup SHA256SUMS with the recorded digest")
+    inv_p = os.path.join(bdir, inv["path"])
+    inventory = _read_sums(inv_p) if os.path.isfile(inv_p) else None
+    if not r.check(bool(inventory) and _sha256_file(inv_p) == inv["sha256"],
+                   f"{where}: inventory {inv['path']} missing, unreadable or SHA-256 mismatch"):
+        return
+    r.check(ee.get("file_count") == len(inventory),
+            f"{where}: external_evidence.file_count {ee.get('file_count')} != {len(inventory)} inventory entries")
+    edir = os.path.join(base, ee["dir"])
+    if not r.check(os.path.isdir(edir), f"{where}: evidence directory missing: {rn}:{ee['dir']}"):
+        return
+    links = _tree_links(edir)
+    if not r.check(not links, f"{where}: evidence directory contains symbolic links (refused; real files only): {links[:5]}"):
+        return
+    present = _tree_files(edir)
+    extra, missing = sorted(present - set(inventory)), sorted(set(inventory) - present)
+    r.check(not extra, f"{where}: evidence directory holds files outside the inventory: {extra[:5]}")
+    r.check(not missing, f"{where}: evidence directory lacks inventory files: {missing[:5]}")
+    for msg in _verify_sums(edir, {p: h for p, h in inventory.items() if p in present}):
+        r.err(f"{where}: evidence directory differs from the inventory: {msg}")
+
+    def in_inventory(entry, label):
+        p = str(entry.get("path", ""))
+        if not r.check(safe_relpath(p) and HEX64.match(str(entry.get("sha256", ""))) is not None,
+                       f"{where}: {label} entry needs a relative path and a SHA-256"):
+            return False
+        r.check(inventory.get(p) == entry["sha256"], f"{where}: {label} {p}: SHA-256 differs from the inventory")
+        fp = os.path.join(edir, p)
+        r.check(os.path.isfile(fp) and os.path.getsize(fp) == entry.get("bytes"), f"{where}: {label} {p}: byte count mismatch")
+        return True
+
+    downloads = inp.get("downloads") or []
+    ledger = inp.get("ledger")
+    r.check(bool(downloads) != bool(ledger), f"{where}: exactly one of downloads (direct files) or ledger (request ledger) required")
+    if downloads:
+        prov = {}
+        pp = inp.get("provenance_file")
+        if r.check(safe_relpath(pp) and os.path.isfile(os.path.join(edir, str(pp))),
+                   f"{where}: provenance_file missing in the evidence directory"):
+            for line in open(os.path.join(edir, pp), encoding="utf-8").read().splitlines()[1:]:
+                c = line.split("\t")
+                if len(c) == 8:
+                    prov[c[0]] = {"url": c[1], "time": c[2], "status": c[3], "bytes": c[5], "md5": c[6], "sha256": c[7]}
+        total = 0
+        for f in downloads:
+            if not in_inventory(f, "download"):
+                continue
+            total += f.get("bytes") if isinstance(f.get("bytes"), int) else 0
+            line = prov.get(os.path.basename(f["path"]))
+            r.check(line is not None and line["url"] == f.get("request_url") and line["time"] == f.get("retrieved_utc")
+                    and line["status"] == "200" and f.get("http_status") == 200 and line["bytes"] == str(f.get("bytes"))
+                    and line["md5"] == f.get("md5") and line["sha256"] in ("", f["sha256"]),
+                    f"{where}: download {f['path']} does not match its provenance line (url, time, status, bytes, md5, sha256)")
+            r.check(str(f.get("request_url", "")).startswith(endpoint or "\0"),
+                    f"{where}: request_url of {f['path']} outside retrieval.endpoint")
+        r.check(total == obs.get("bytes"), f"{where}: observed.bytes {obs.get('bytes')} != sum of download bytes {total}")
+        times = sorted(str(f.get("retrieved_utc", "")) for f in downloads)
+        r.check(ret.get("retrieved_utc") == times[0], f"{where}: retrieval.retrieved_utc != earliest download time {times[0]}")
+    if ledger and in_inventory(ledger, "ledger"):
+        try:
+            reqs = [x for x in (json.loads(l) for l in open(os.path.join(edir, ledger["path"]), encoding="utf-8"))
+                    if x.get("event") == "request"]
+        except (OSError, ValueError):
+            reqs = None
+        if r.check(bool(reqs), f"{where}: ledger {ledger['path']} unreadable or without request lines"):
+            ldir = os.path.dirname(ledger["path"])
+            r.check(len(reqs) == obs.get("requests"), f"{where}: observed.requests {obs.get('requests')} != {len(reqs)} ledger requests")
+            r.check(sum(int(x.get("bytes") or 0) for x in reqs) == obs.get("bytes"),
+                    f"{where}: observed.bytes {obs.get('bytes')} != sum of ledger body bytes")
+            allowed = {tuple(o) for o in (ledger.get("allowed_outcomes") or [])}
+            r.check(bool(allowed) and all((x.get("outcome"), x.get("status")) in allowed for x in reqs),
+                    f"{where}: ledger has an outcome/status outside allowed_outcomes {sorted(allowed)}")
+            st = sorted(str(x.get("started_utc", "")) for x in reqs)
+            r.check(ret.get("retrieved_utc") == st[0] and ret.get("last_request_utc") == st[-1],
+                    f"{where}: retrieval.retrieved_utc / last_request_utc != ledger first/last request time ({st[0]} / {st[-1]})")
+            badbody = [x.get("file") for x in reqs if inventory.get(f"{ldir}/{x.get('file')}") != x.get("sha256")]
+            r.check(not badbody, f"{where}: ledger body SHA-256 differs from the inventory: {badbody[:3]}")
+            for out_name, key in (("accepted", "accepted"), ("not_found", "notfound")):
+                if out_name in obs:
+                    n = sum(1 for x in reqs if x.get("outcome") == key)
+                    r.check(n == obs[out_name], f"{where}: observed.{out_name} {obs[out_name]} != {n} ledger '{key}' requests")
+            # Not-found DOIs: union of the per-request not_found lists (batched OpenAlex) and the
+            # DOIs of 'notfound' requests (per-DOI Crossref), from the ledger.
+            if "doi_not_found_list" in obs:
+                nf = sorted({d for x in reqs for d in (x.get("not_found") or [])}
+                            | {d for x in reqs if x.get("outcome") == "notfound" for d in (x.get("dois") or [])})
+                lst = obs["doi_not_found_list"]
+                r.check(isinstance(lst, list) and lst == sorted(set(lst)) and lst == nf,
+                        f"{where}: observed.doi_not_found_list differs from the ledger's not-found DOIs {nf} (sorted, unique)")
+                if "doi_not_found" in obs:
+                    r.check(obs["doi_not_found"] == len(nf),
+                            f"{where}: observed.doi_not_found {obs['doi_not_found']} != {len(nf)} ledger not-found DOIs")
+    if "doi_not_found_list" in obs and not ledger:
+        r.err(f"{where}: observed.doi_not_found_list needs a request ledger to be checked against")
+    # Additional retrieval times, each from a fixed evidence file (inventory member).
+    for key, rel, jp in _EXT_TIME_SOURCES:
+        if key in ret:
+            v = _json_at(os.path.join(edir, rel), jp) if inventory.get(rel) is not None else None
+            r.check(v is not None and v == ret[key],
+                    f"{where}: retrieval.{key} {ret[key]!r} != {v!r} at {rel} {jp}")
+    cs = inp.get("count_source") or {}
+    report = None
+    if r.check(safe_relpath(cs.get("path")) and isinstance(cs.get("json_path"), list),
+               f"{where}: count_source (path, json_path) missing"):
+        r.check(inventory.get(cs["path"]) is not None, f"{where}: count_source {cs['path']} is not an inventory file")
+        v = _json_at(os.path.join(edir, cs["path"]), cs["json_path"])
+        r.check(v == obs.get("record_count"),
+                f"{where}: observed.record_count {obs.get('record_count')} != {v} at {cs['path']} {cs['json_path']}")
+        if inventory.get(cs["path"]) is not None:
+            report = _json_at(os.path.join(edir, cs["path"]), [])
+    rschema = report.get("schema") if isinstance(report, dict) else None
+    # additional_counts: every key must have a machine-checkable source in the count_source report.
+    ac = obs.get("additional_counts")
+    if ac is not None:
+        table = _ADDITIONAL_COUNT_SOURCES.get(rschema)
+        if r.check(isinstance(ac, dict) and table is not None,
+                   f"{where}: observed.additional_counts cannot be machine-checked (count_source schema {rschema!r})"):
+            for k, want in ac.items():
+                if not r.check(k in table, f"{where}: observed.additional_counts.{k} has no machine-checkable source in {cs.get('path')}"):
+                    continue
+                try:
+                    got = table[k](report)
+                except (KeyError, TypeError, ValueError, AttributeError):
+                    got = None
+                r.check(got is not None and got == want,
+                        f"{where}: observed.additional_counts.{k} {want!r} != {got!r} from {cs.get('path')}")
+    rfiles = {}
+    if rschema in _ADDITIONAL_COUNT_SOURCES and isinstance(report.get("files"), list):
+        rfiles = {(str(x.get("name")), str(x.get("sha256"))): x.get("records") for x in report["files"] if isinstance(x, dict)}
+    for f in inp.get("derived_files") or []:
+        if not in_inventory(f, "derived file") or "records" not in f:
+            continue
+        p = f["path"]
+        rep = rfiles.get((os.path.basename(p), f["sha256"]))
+        direct = None
+        if p.endswith(".xml") and os.path.isfile(os.path.join(edir, p)):
+            with open(os.path.join(edir, p), "rb") as fh:
+                direct = sum(1 for line in fh if line.startswith(b"<inproceedings "))
+        r.check(rep is not None and direct is not None and f["records"] == rep == direct,
+                f"{where}: derived file {p}: records {f['records']!r} != selection report {rep!r} / "
+                f"top-level <inproceedings> count {direct!r}")
+
+
 def check_acquired(name, inp, ev, r, roots=None):
+    if inp.get("external_evidence") is not None:
+        return check_acquired_external(name, inp, ev, r, roots or {})
     if inp.get("raw_evidence") is not None:
         return check_acquired_derived(name, inp, ev, r, roots or {})
     where = f"{name}.inputs ({inp.get('id')})"

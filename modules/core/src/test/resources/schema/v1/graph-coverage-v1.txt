@@ -1,0 +1,10 @@
+windowKey:STRING
+graphCompleteness:STRING
+worksInWindow:LONG
+worksCapped:LONG
+resolvedWorkPairs:LONG
+resolvedWorkPairsCapped:LONG
+maxPairExpansionTeamSize:INT
+researcherCount:LONG
+edgeCount:LONG
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

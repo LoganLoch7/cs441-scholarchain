@@ -9,7 +9,7 @@ import scholarchain.core.id.StableRef
 import scholarchain.core.json.Wire
 import scholarchain.core.model.{ExactGroupStatus, ExactIdentifierGroup, MatchDecision}
 import scholarchain.core.provenance.Provenance
-import scholarchain.entityresolution.io.{Loaded, Origin}
+import scholarchain.entityresolution.io.{DblpRoute, Loaded, Origin}
 import scholarchain.entityresolution.review.{Contexts, Features, GeneratedBy, InputChecks}
 import scholarchain.entityresolution.review.{QueueBuilder, ReviewInputs, SideContext}
 import scholarchain.entityresolution.review.VerifiedMembership
@@ -82,7 +82,7 @@ final case class VerifiedInputs(
     // p0r7 (ER-8, m1): never `groupBy(...).head`; a duplicate workId is refused by verify, and
     // throws here if a hand-built VerifiedInputs skipped it
     InputChecks.uniqueMap(
-      "dblp-sparql-extract/dblp-work-metadata",
+      in.dblpRoute.label(DblpRoute.Metadata),
       "workId",
       in.metadata
         .map(_.value)
@@ -174,6 +174,24 @@ object VerifiedInputs:
 /** Decision rules of er-resolution-v1 (SPEC.md sections 2-8, 10.1, 11). */
 object Resolver:
   private def flag(f: Map[String, Double], k: String, v: Double): Boolean = f.get(k).contains(v)
+
+  // HA18: the policy-independent header labels of `rulesFired` are immutable constants built once
+  // (exactly the strings `build` interpolated per decision before) and reused by every decision.
+  private val PathLabels: Map[MatchPath, String] =
+    MatchPath.values.iterator.map(p => p -> s"path:$p").toMap
+  private val EntityLabels: Map[CandidateEntityKind, String] =
+    CandidateEntityKind.values.iterator.map(k => k -> s"entity:$k").toMap
+  private val FeaturesLabel: String = s"features:${CandidateFeatures.Version}"
+  private val ScoreLabel: String = s"score:${ErVersions.Score}"
+  private val GeneratedByLabels: Map[GeneratedBy, String] =
+    GeneratedBy.values.iterator.map(g => g -> s"generatedBy:$g").toMap
+
+  /** HA18: the labels that depend on the run's kind policy (thresholds version and LLM band), built
+    * once per decide invocation and reused by every decision of that invocation.
+    */
+  private final class RunLabels(ctx: RunContext):
+    val thresholds: String = s"thresholds:${ctx.policy.policyVersion}"
+    val band: String = bandRule(ctx)
 
   def fmt6(d: Double): String =
     java.math.BigDecimal(d).setScale(6, RoundingMode.HALF_EVEN).toPlainString
@@ -333,7 +351,12 @@ object Resolver:
       .mkString("+")
     ids.matches.map(s => s"id-source:$s:$srcs")
 
-  private def prepare(v: VerifiedInputs, ctx: RunContext, p: PairInput): Prepared =
+  private def prepare(
+      v: VerifiedInputs,
+      ctx: RunContext,
+      p: PairInput,
+      labels: RunLabels
+  ): Prepared =
     val f = Features.of(p.a, p.b, v.in.coauthorContextMaxTeamSize).getOrElse(Map.empty)
     // p0r6 (SPEC.md section 25.6): effective name features for comma forms and swapped name
     // orders on SUPPLIED pairs; `f` (features-v1) is recorded unchanged
@@ -414,7 +437,7 @@ object Resolver:
               probabilistic(ctx, p.kind, scoreProb, idRules ++ affiliation.rules, independent),
               scoreProb
             )
-    val pre = versionGuard(pre0, version, used, bandRule(ctx))
+    val pre = versionGuard(pre0, version, used, labels.band)
     Prepared(p, f, ids, used, pre, version)
 
   private def bandRule(ctx: RunContext): String =
@@ -643,24 +666,32 @@ object Resolver:
 
   /** Decides every pair of one kind. Deterministic for fixed inputs, run ID and creation time. */
   def decide(v: VerifiedInputs, ctx: RunContext): Vector[Decided] =
-    val prepared = pairs(v, ctx.kind).map(prepare(v, ctx, _))
+    val labels = RunLabels(ctx)
+    val prepared = pairs(v, ctx.kind).map(prepare(v, ctx, _, labels))
     val bandOrder = prepared
       .filter(_.pre.isInstanceOf[Pre.Band])
       .map(_.pair.pairId.value)
       .sortBy(id => Hashing.digest("er-llm-budget", id))
     val sent = bandOrder.take(math.max(0, ctx.llmMaxPairs)).toSet
-    prepared.map(pr => decideOne(v, ctx, pr, sent(pr.pair.pairId.value)))
+    prepared.map(pr => decideOne(v, ctx, labels, pr, sent(pr.pair.pairId.value)))
 
-  private def decideOne(v: VerifiedInputs, ctx: RunContext, pr: Prepared, sent: Boolean): Decided =
+  private def decideOne(
+      v: VerifiedInputs,
+      ctx: RunContext,
+      labels: RunLabels,
+      pr: Prepared,
+      sent: Boolean
+  ): Decided =
     pr.pre match
       case Pre.Final(path, outcome, conf, codes, rules) =>
-        build(v, ctx, pr, path, outcome, conf, codes, rules, None)
+        build(v, ctx, labels, pr, path, outcome, conf, codes, rules, None)
       case Pre.Band(rules, extraCodes) =>
-        val band = bandRule(ctx)
+        val band = labels.band
         if !sent then
           build(
             v,
             ctx,
+            labels,
             pr,
             MatchPath.PROBABILISTIC,
             MatchOutcome.UNRESOLVED,
@@ -696,6 +727,7 @@ object Resolver:
           build(
             v,
             ctx,
+            labels,
             pr,
             path,
             outcome,
@@ -714,11 +746,13 @@ object Resolver:
       p: PairInput,
       ve: VersionEvidence
   ): Decided =
-    decideOne(v, ctx, prepare(v, ctx, p).copy(version = ve), sent = true)
+    val labels = RunLabels(ctx)
+    decideOne(v, ctx, labels, prepare(v, ctx, p, labels).copy(version = ve), sent = true)
 
   private def build(
       v: VerifiedInputs,
       ctx: RunContext,
+      labels: RunLabels,
       pr: Prepared,
       path: MatchPath,
       outcome: MatchOutcome,
@@ -728,16 +762,20 @@ object Resolver:
       llm: Option[AdjudicationResult]
   ): Decided =
     val p = pr.pair
+    // HA18: the first five labels and `generatedBy:` are shared constants (same strings as
+    // s"path:$path", s"entity:${p.kind}", s"features:${CandidateFeatures.Version}",
+    // s"score:${ErVersions.Score}", s"thresholds:${ctx.policy.policyVersion}" and
+    // s"generatedBy:${p.generatedBy}"); the pair-specific labels are built per decision as before
     val header = Vector(
-      s"path:$path",
-      s"entity:${p.kind}",
-      s"features:${CandidateFeatures.Version}",
-      s"score:${ErVersions.Score}",
-      s"thresholds:${ctx.policy.policyVersion}",
+      PathLabels(path),
+      EntityLabels(p.kind),
+      FeaturesLabel,
+      ScoreLabel,
+      labels.thresholds,
       s"score=${fmt6(pr.score.raw)}",
       s"scoreConfidence=${fmt6(pr.score.confidence)}",
       s"candidate:${p.pairId.value}",
-      s"generatedBy:${p.generatedBy}"
+      GeneratedByLabels(p.generatedBy)
     ) ++ p.groupKeys.map(k => s"group:$k")
     val scoreRules = pr.score.contributions.map(_.rule)
     val prov = Provenance(

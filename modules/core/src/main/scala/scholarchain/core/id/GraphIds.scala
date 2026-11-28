@@ -46,6 +46,45 @@ object GraphEdgeId:
   given ScholarJson.ReadWriter[GraphEdgeId] =
     ScholarJson.validatedString[GraphEdgeId]("GraphEdgeId", r => r, parse)
 
+/** Graph edge, version 2 (SPEC-P6-SCALE-V2 section 5.1): an evidence-independent ID over the
+  * explicit identity tuple
+  * `edge:v2:<digest("graph-edge-v2", edgeType, e1, e2, policyVersion, windowKey or "-")>`.
+  *
+  *   - `(e1, e2) = (fromId, toId)` as given; for an undirected type (COAUTHORED_WITH) the record
+  *     requires `fromId < toId` in code-point order, so the given order is canonical;
+  *   - `"-"` stands for an unwindowed edge (it is never a WindowKey);
+  *   - evidence never enters the ID: a growing evidence set keeps the ID. The domain and prefix
+  *     differ from v1, so v1 and v2 IDs never coincide.
+  */
+opaque type GraphEdgeIdV2 = String
+
+object GraphEdgeIdV2:
+  private val Prefix = "edge:v2:"
+
+  def parse(s: String): Either[String, GraphEdgeIdV2] =
+    IdGrammar.hashed("GraphEdgeIdV2", Prefix, s)
+
+  def of(
+      edgeType: EdgeClass,
+      from: StableRef,
+      to: StableRef,
+      policyVersion: String,
+      windowKey: Option[scholarchain.core.time.WindowKey]
+  ): GraphEdgeIdV2 =
+    Prefix + Hashing.digest(
+      "graph-edge-v2",
+      edgeType.toString,
+      from.value,
+      to.value,
+      policyVersion,
+      windowKey.fold("-")(_.value)
+    )
+
+  extension (id: GraphEdgeIdV2) def value: String = id
+
+  given ScholarJson.ReadWriter[GraphEdgeIdV2] =
+    ScholarJson.validatedString[GraphEdgeIdV2]("GraphEdgeIdV2", r => r, parse)
+
 /** Text chunk or profile document (README:1093):
   * `chunk:v1:<digest("chunk", entityId, sourceVersion, documentType, ordinal or "-", textHash)>`
   * with `textHash = Hashing.textHash(text)`.

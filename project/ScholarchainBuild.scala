@@ -1,11 +1,15 @@
 import java.io.File
 import java.nio.charset.StandardCharsets
-import java.nio.file.{Files, LinkOption, Path, StandardOpenOption}
+import java.nio.file.{Files, LinkOption, Path, StandardCopyOption, StandardOpenOption}
+import java.security.MessageDigest
 import java.time.Instant
+
+import scala.collection.JavaConverters._
 
 import org.scalafmt.sbt.ScalafmtPlugin.autoImport._
 import sbt._
 import sbt.Keys._
+import sbt.nio.Keys.{allInputFiles, inputFileStamps}
 import scholarchain.build.Ledger
 
 /** ScholarChain build support (build-engineer). All module settings live in the root build.sbt and
@@ -162,6 +166,796 @@ object ScholarchainBuild {
     Seq("-Xmx1g", "-XX:+ExitOnOutOfMemoryError", s"-Djava.io.tmpdir=${tmp.getAbsolutePath}")
   }
 
+  /** Forked hadoop run/runMain JVM limits (human authorization HA8, item 5): the same caps as the
+    * hadoop test JVM (1 GiB heap, exit on OutOfMemoryError) and java.io.tmpdir under
+    * <module>/target/run-tmp (ignored build output), so Hadoop's default hadoop.tmp.dir
+    * (${java.io.tmpdir}/hadoop-${user.name}) stays inside the module target. The directory is
+    * created when the fork options are computed, before the JVM starts; existing contents are never
+    * deleted.
+    */
+  def hadoopRunJavaOptionsTask: Def.Initialize[Task[Seq[String]]] = Def.task {
+    val tmp = target.value / "run-tmp"
+    IO.createDirectory(tmp)
+    Seq("-Xmx1g", "-XX:+ExitOnOutOfMemoryError", s"-Djava.io.tmpdir=${tmp.getAbsolutePath}")
+  }
+
+  /** hadoop only (never ThisBuild/Global): Compile/run and Compile/runMain (entry point
+    * scholarchain.hadoop.RunIngestion) fork a child JDK 17 JVM with hadoopRunJavaOptionsTask, the
+    * build root as working directory, and stdin not connected. Both use Compile/fullClasspath, so
+    * the Provided Hadoop client jars (and slf4j-api) are on the local run classpath only (the
+    * default Runtime classpath excludes Provided); assembly still excludes them. A nonzero child
+    * exit fails the command. Hadoop tests are unchanged.
+    */
+  def hadoopRunForkSettings: Seq[Setting[_]] = Seq(
+    Compile / run / fork := true,
+    Compile / run / javaOptions ++= hadoopRunJavaOptionsTask.value,
+    forkInBuildRoot(Compile / run / forkOptions),
+    Compile / run / connectInput := false,
+    Compile / run := Defaults
+      .runTask(Compile / fullClasspath, Compile / run / mainClass, Compile / run / runner)
+      .evaluated,
+    Compile / runMain := Defaults
+      .runMainTask(Compile / fullClasspath, Compile / run / runner)
+      .evaluated
+  )
+
+  // ---------------------------------------------------------------- hadoop build record (HA9)
+  /** Build record `scholarchain-build-provenance-v1` (human authorization HA9, item 1; contract:
+    * successor candidate c6 plan, "Build record scholarchain-build-provenance-v1").
+    *
+    * What it is: a statement by the build of what it compiled and packaged for the hadoop entry
+    * point (scholarchain.hadoop.RunIngestion) and its dependency core. It lists every input file
+    * (core and hadoop Compile unmanaged sources and resources, plus the build definition files
+    * described by `buildPatterns`) with its git blob id and SHA-256, the managed (generated) inputs
+    * (expected empty), and every regular file of the core and hadoop Compile class directories with
+    * its SHA-256. It is written to `<hadoop Compile classDirectory>/META-INF/scholarchain/
+    * build-provenance-hadoop.json` (so it travels with the classes, the run classpath and the
+    * assembly jar). The JSON is deterministic: UTF-8, keys sorted, arrays sorted by path
+    * (String.compareTo), no timestamp; the file is rewritten only when its bytes change.
+    *
+    * What it is not: it proves nothing on its own. Anyone with write access to the class directory
+    * can forge it together with matching classes, and an extra stale file left in a class directory
+    * is recorded as found (the record states what is there, not that it derives from the inputs).
+    * It becomes evidence only when hadoop-engineer's run-time verification (modules/hadoop,
+    * scholarchain.hadoop.RunIngestion / CodeProvenance) checks it against the bytes of the
+    * executing class directories and against the git objects at `--repo` HEAD.
+    *
+    * When: hadoop's `Compile / products` is redefined to write the record after the previous
+    * definition (hadoop compile + copyResources) and core's `Compile / products` (core compile +
+    * copyResources) have finished, and before it returns. Everything that consumes hadoop's
+    * compiled classes reaches them through that task: exportedProducts -> Compile/Runtime/Test
+    * fullClasspath (run, runMain, test, check) and assembly / packageBin mappings.
+    *
+    * Which definition and bytes are recorded (review rounds 8 and 8b). The record task FAILS, so
+    * products, run, runMain, test, check and assembly fail, in each of these cases (checked in this
+    * order):
+    *   1. Session settings: the session has settings added with `set`, `++` or any other session
+    *      append. They change what is compiled without changing any recorded file, so a record is
+    *      never written for such a session; `reload` (or `session clear-all`) first.
+    *   2. sbt version: the running sbt differs from `sbt.version` in project/build.properties (a
+    *      changed sbt.version needs an sbt restart; `reload` does not change it).
+    *   3. Ledger: a fresh read of the ledger must have the sha256 of `scholarchainLedger` (as
+    *      markTestRun checks).
+    *   4. Build definition: sbt compiles with the definition it LOADED, not the files on disk. The
+    *      build-definition files are hashed when the build is loaded
+    *      (`scholarchainBuildDefinitionAtLoad`, one capture per loaded build, refreshed by every
+    *      `reload`), and the record lists those load-time digests. At record time the files are
+    *      hashed again; the set of paths and every digest must be equal. This guards edits on disk
+    *      after the load. (The capture is kept when `set` re-evaluates settings, so that a `set`
+    *      cannot refresh it from edited files; any `set` already fails check 1.)
+    *   5. Sources and resources: hashed BEFORE compilation by `scholarchainInputDigests` in core
+    *      and hadoop (see buildProvenanceInputSettings), hashed again at record time from the
+    *      source and resource lists compilation used; the set and every digest must be equal. The
+    *      record lists the pre-compilation digests.
+    * Messages for 1-5 come from the *Mismatch functions;
+    * `hadoop/scholarchainBuildProvenanceSelfTest` (hidden) checks each against its exact text with
+    * synthetic stale values. The global onChangedBuildSource policy is not changed.
+    *
+    * Also fails (never skips) when an input or class file is outside the build root, is a symbolic
+    * link or lies under one, a source/resource input is outside `inputRoots`, a build file named in
+    * `exactFiles` is missing, a path occurs twice, a marker class is missing, or a hadoop resource
+    * would be copied onto the record path.
+    */
+  val scholarchainBuildDefinitionAtLoad =
+    settingKey[BuildProvenance.BuildDefinitionAtLoad](
+      "Digests of the build-definition files, captured when sbt loaded the build (build record)"
+    )
+  val scholarchainInputDigests =
+    taskKey[Seq[BuildProvenance.InputDigest]](
+      "Digests of this project's Compile unmanaged sources and resources, taken before compiling"
+    )
+  val scholarchainBuildProvenanceSelfTest =
+    taskKey[Unit]("Check the build-record failure messages against synthetic stale values")
+      .withRank(KeyRanks.Invisible)
+
+  /** core and hadoop: hash the Compile unmanaged sources and resources BEFORE anything reads them.
+    *   - The file lists come from `unmanagedSources / allInputFiles` and `unmanagedResources /
+    *     allInputFiles` (the same fileInputs and filters as unmanagedSources/unmanagedResources,
+    *     but taken before stamping; `unmanagedSources` itself depends on its inputFileStamps, so
+    *     using it here would make the ordering below cyclic).
+    *   - `unmanagedSources / inputFileStamps` and `unmanagedResources / inputFileStamps` (zinc's
+    *     change detection and the stamp cache), and therefore unmanagedSources, unmanagedResources,
+    *     sources, resources, compileIncremental and copyResources, depend on
+    *     `scholarchainInputDigests`, so it has finished before any of them reads an input file.
+    *     `Compile / sources` and `Compile / resources` also depend on it directly.
+    *   - At record time the files are hashed again from unmanagedSources/unmanagedResources (the
+    *     lists compilation used); a different list or digest fails the record.
+    *   - Consequence (fail closed): core's settings include this, so EVERY project that compiles
+    *     core (all modules) fails when a core Compile input is a symbolic link, lies below one, is
+    *     outside the build root or outside `inputRoots`, not only the hadoop record.
+    * Within one command the task runs once, so the record task sees the same values.
+    */
+  def buildProvenanceInputSettings: Seq[Setting[_]] = Seq(
+    Compile / scholarchainInputDigests := BuildProvenance.inputDigests(
+      (ThisBuild / baseDirectory).value,
+      (Compile / unmanagedSources / allInputFiles).value.map(_.toFile),
+      (Compile / unmanagedResources / allInputFiles).value.map(_.toFile),
+      thisProject.value.id
+    ),
+    Compile / unmanagedSources / inputFileStamps :=
+      (Compile / unmanagedSources / inputFileStamps)
+        .dependsOn(Compile / scholarchainInputDigests)
+        .value,
+    Compile / unmanagedResources / inputFileStamps :=
+      (Compile / unmanagedResources / inputFileStamps)
+        .dependsOn(Compile / scholarchainInputDigests)
+        .value,
+    Compile / sources := (Compile / sources).dependsOn(Compile / scholarchainInputDigests).value,
+    Compile / resources :=
+      (Compile / resources).dependsOn(Compile / scholarchainInputDigests).value
+  )
+
+  def hadoopBuildProvenanceSettings(core: Project): Seq[Setting[_]] = {
+    val coreRef = LocalProject(core.id)
+    buildProvenanceInputSettings ++ Seq(
+      scholarchainBuildDefinitionAtLoad := BuildProvenance.BuildDefinitionAtLoad
+        .capture((ThisBuild / baseDirectory).value, loadedBuild.value),
+      scholarchainBuildProvenanceSelfTest :=
+        BuildProvenance.selfTest((ThisBuild / baseDirectory).value, streams.value.log),
+      Compile / products := {
+        // Previous definition: hadoop compile + copyResources, returns the product directories.
+        val ps = (Compile / products).value
+        Def.unit((Compile / compile).value)
+        val hadoopCopied = (Compile / copyResources).value
+        Def.unit((coreRef / Compile / products).value)
+        Def.unit((coreRef / Compile / compile).value)
+        Def.unit((coreRef / Compile / copyResources).value)
+        val session = Project.extract(state.value).session
+        BuildProvenance.write(
+          BuildProvenance.Inputs(
+            root = (ThisBuild / baseDirectory).value,
+            sessionAppendCount = session.append.values.map(_.size).sum,
+            sessionRawAppendCount = session.rawAppend.size,
+            runningSbtVersion = sbtVersion.value,
+            preCompileInputs = (coreRef / Compile / scholarchainInputDigests).value ++
+              (Compile / scholarchainInputDigests).value,
+            buildAtLoad = scholarchainBuildDefinitionAtLoad.value,
+            loadedLedgerSha256 = (ThisBuild / scholarchainLedger).value.sha256,
+            coreSources = (coreRef / Compile / unmanagedSources).value,
+            coreResources = (coreRef / Compile / unmanagedResources).value,
+            hadoopSources = (Compile / unmanagedSources).value,
+            hadoopResources = (Compile / unmanagedResources).value,
+            managed = (coreRef / Compile / managedSources).value ++
+              (coreRef / Compile / managedResources).value ++
+              (Compile / managedSources).value ++ (Compile / managedResources).value,
+            coreClassDir = (coreRef / Compile / classDirectory).value,
+            hadoopClassDir = (Compile / classDirectory).value,
+            hadoopResourceTargets = hadoopCopied.map(_._2)
+          ),
+          streams.value.log
+        )
+        ps
+      }
+    )
+  }
+
+  object BuildProvenance {
+    val Schema = "scholarchain-build-provenance-v1"
+    val ProjectName = "hadoop"
+    val RecordRelPath = "META-INF/scholarchain/build-provenance-hadoop.json"
+    val InputRoots: Seq[String] = Seq(
+      "modules/core/src/main/scala",
+      "modules/core/src/main/resources",
+      "modules/hadoop/src/main/scala",
+      "modules/hadoop/src/main/resources"
+    ).sorted
+    // Deviation from the plan text (which names scholarchain/core/id/RunId.class): RunId is a
+    // Scala 3 top-level opaque type, so no RunId.class exists; the JVM class of the companion
+    // object scholarchain.core.id.RunId (what `RunId.getClass` returns) is the marker.
+    val CoreMarker = "scholarchain/core/id/RunId$package$RunId$.class"
+    val HadoopMarker = "scholarchain/hadoop/RunIngestion.class"
+
+    /** Build-definition inputs: these exact files, plus every regular file directly in `project` or
+      * directly in `project/project` (the meta-build, for example the ledger parser
+      * project/project/Ledger.scala; orchestrator decision, HA9 item 1), not in a further
+      * subdirectory, whose name ends with `.sbt` or `.scala`.
+      */
+    val BuildExactFiles: Seq[String] =
+      Seq("build.sbt", "project/build.properties", "dependency-ledger/versions.properties").sorted
+    val BuildGlobs: Seq[(String, String)] = Seq(
+      "project" -> ".sbt",
+      "project" -> ".scala",
+      "project/project" -> ".sbt",
+      "project/project" -> ".scala"
+    )
+    val BuildRule: String =
+      "a path is a build input iff it equals one of exactFiles, or it is <directory>/<name> for " +
+        "one entry of globs where <name> contains no '/' and ends with nameSuffix " +
+        "(case-sensitive, '/'-separated, relative to the build root)"
+
+    final case class InputDigest(path: String, kind: String, gitBlobSha1: String, sha256: String)
+
+    /** Build-definition digests captured when sbt loaded the build. `captureId` (System.nanoTime at
+      * capture) only identifies the capture in log lines; it is not part of the record.
+      */
+    final case class BuildDefinitionAtLoad(
+        captureId: Long,
+        digests: Either[String, Seq[InputDigest]]
+    )
+
+    object BuildDefinitionAtLoad {
+      private var last: Option[(java.lang.ref.WeakReference[AnyRef], BuildDefinitionAtLoad)] = None
+
+      /** Hashes the build-definition files once per loaded build. sbt re-evaluates every setting on
+        * `set` without re-reading build files, but keeps the same LoadedBuild object; `reload`
+        * creates a new one. Keying the capture on that object's identity keeps the load-time
+        * digests across `set` and refreshes them on every (re)load. Errors are kept (Left) and fail
+        * the record task, never the build load.
+        */
+      def capture(root: File, loadedBuild: AnyRef): BuildDefinitionAtLoad = synchronized {
+        last match {
+          case Some((ref, v)) if ref.get eq loadedBuild => v
+          case _                                        =>
+            val digests =
+              try Right(buildDefinitionDigests(root))
+              catch {
+                case e: MessageOnlyException => Left(e.getMessage)
+                case e: java.io.IOException  => Left(e.toString)
+              }
+            val v = BuildDefinitionAtLoad(System.nanoTime, digests)
+            last = Some((new java.lang.ref.WeakReference[AnyRef](loadedBuild), v))
+            v
+        }
+      }
+    }
+
+    final case class Inputs(
+        root: File,
+        sessionAppendCount: Int,
+        sessionRawAppendCount: Int,
+        runningSbtVersion: String,
+        preCompileInputs: Seq[InputDigest],
+        buildAtLoad: BuildDefinitionAtLoad,
+        loadedLedgerSha256: String,
+        coreSources: Seq[File],
+        coreResources: Seq[File],
+        hadoopSources: Seq[File],
+        hadoopResources: Seq[File],
+        managed: Seq[File],
+        coreClassDir: File,
+        hadoopClassDir: File,
+        hadoopResourceTargets: Seq[File]
+    )
+
+    private val NoFollow = LinkOption.NOFOLLOW_LINKS
+
+    // Minimal deterministic JSON (objects render with sorted keys).
+    sealed trait J
+    final case class JStr(s: String) extends J
+    final case class JBool(b: Boolean) extends J
+    final case class JArr(items: Seq[J]) extends J
+    final case class JObj(fields: Seq[(String, J)]) extends J
+
+    private def quote(s: String): String = {
+      val b = new StringBuilder("\"")
+      s.foreach {
+        case '"'          => b ++= "\\\""
+        case '\\'         => b ++= "\\\\"
+        case '\n'         => b ++= "\\n"
+        case '\r'         => b ++= "\\r"
+        case '\t'         => b ++= "\\t"
+        case c if c < ' ' => b ++= f"\\u${c.toInt}%04x"
+        case c            => b += c
+      }
+      b += '"'
+      b.toString
+    }
+
+    def render(j: J, indent: String = ""): String = {
+      val in = indent + "  "
+      j match {
+        case JStr(s)                      => quote(s)
+        case JBool(v)                     => v.toString
+        case JArr(items) if items.isEmpty => "[]"
+        case JArr(items)                  =>
+          items.map(in + render(_, in)).mkString("[\n", ",\n", "\n" + indent + "]")
+        case JObj(fields) if fields.isEmpty => "{}"
+        case JObj(fields)                   =>
+          val keys = fields.map(_._1)
+          if (keys.distinct.size != keys.size) fail(s"build record: duplicate JSON key in $keys")
+          fields
+            .sortBy(_._1)
+            .map { case (k, v) => in + quote(k) + ": " + render(v, in) }
+            .mkString("{\n", ",\n", "\n" + indent + "}")
+      }
+    }
+
+    private def hex(bytes: Array[Byte]): String = bytes.map(b => f"${b & 0xff}%02x").mkString
+
+    /** (git blob id, sha256) of a regular file, streamed once. The git blob id is the SHA-1 of
+      * `"blob " + byteLength + NUL + bytes`, computed here (git is never called).
+      */
+    def digests(p: Path): (String, String) = {
+      val size = Files.size(p)
+      val sha1 = MessageDigest.getInstance("SHA-1")
+      val sha256 = MessageDigest.getInstance("SHA-256")
+      sha1.update(s"blob $size".getBytes(StandardCharsets.US_ASCII))
+      sha1.update(0.toByte)
+      val in = Files.newInputStream(p, NoFollow)
+      var total = 0L
+      try {
+        val buf = new Array[Byte](65536)
+        var n = in.read(buf)
+        while (n >= 0) {
+          sha1.update(buf, 0, n)
+          sha256.update(buf, 0, n)
+          total += n
+          n = in.read(buf)
+        }
+      } finally in.close()
+      if (total != size) fail(s"build record: $p changed while it was hashed")
+      (hex(sha1.digest()), hex(sha256.digest()))
+    }
+
+    private def segments(rel: Path): String = rel.iterator.asScala.map(_.toString).mkString("/")
+
+    /** Repository-relative '/'-separated path of a regular, non-symlink file below the root, with
+      * no symbolic link on the way from the root (git does not follow symlinked directories).
+      */
+    private def inputPath(root: Path, realRoot: Path, f: File, what: String): String = {
+      val p = f.toPath.toAbsolutePath.normalize
+      if (!p.startsWith(root) || p == root)
+        fail(s"build record: $what $p lies outside the build root $root")
+      val rel = root.relativize(p)
+      if (Files.isSymbolicLink(p)) fail(s"build record: $what $p is a symbolic link")
+      if (!Files.isRegularFile(p, NoFollow)) fail(s"build record: $what $p is not a regular file")
+      if (p.toRealPath() != realRoot.resolve(rel))
+        fail(s"build record: $what $p lies below a symbolic link (resolves to ${p.toRealPath()})")
+      segments(rel)
+    }
+
+    private def digest(root: Path, realRoot: Path, f: File, kind: String, what: String) = {
+      val rel = inputPath(root, realRoot, f, what)
+      val (blob, sha) = digests(root.resolve(rel))
+      InputDigest(rel, kind, blob, sha)
+    }
+
+    /** Digests of one project's Compile unmanaged sources and resources (sorted by path). Each must
+      * be a regular file inside the build root and below one of `inputRoots`.
+      */
+    def inputDigests(
+        buildRoot: File,
+        sources: Seq[File],
+        resources: Seq[File],
+        project: String
+    ): Seq[InputDigest] = {
+      val root = buildRoot.toPath.toAbsolutePath.normalize
+      val realRoot = root.toRealPath()
+      val ds = sources.map(digest(root, realRoot, _, "source", s"$project source")) ++
+        resources.map(digest(root, realRoot, _, "resource", s"$project resource"))
+      ds.foreach { d =>
+        if (!InputRoots.exists(r => d.path.startsWith(r + "/")))
+          fail(
+            s"build record: ${d.kind} input ${d.path} is outside inputRoots " +
+              InputRoots.mkString(", ")
+          )
+      }
+      ds.sortBy(_.path)
+    }
+
+    /** Digests of the build-definition files selected by `BuildExactFiles` and `BuildGlobs`. */
+    def buildDefinitionDigests(buildRoot: File): Seq[InputDigest] = {
+      val root = buildRoot.toPath.toAbsolutePath.normalize
+      val realRoot = root.toRealPath()
+      val exact = BuildExactFiles.map { rel =>
+        val f = root.resolve(rel).toFile
+        if (!Files.exists(f.toPath, NoFollow)) fail(s"build record: build file $rel is missing")
+        f
+      }
+      val globbed = BuildGlobs.flatMap { case (dir, suffix) =>
+        val d = root.resolve(dir)
+        if (!Files.isDirectory(d, NoFollow)) Nil
+        else {
+          val ls = Files.list(d)
+          try
+            ls.iterator.asScala.toVector
+              .filter(p => p.getFileName.toString.endsWith(suffix))
+              .filter(p => Files.isSymbolicLink(p) || !Files.isDirectory(p, NoFollow))
+              .map(_.toFile)
+          finally ls.close()
+        }
+      }
+      (exact ++ globbed).map(digest(root, realRoot, _, "build", "build file")).sortBy(_.path)
+    }
+
+    /** None when both lists name the same paths with identical entries, else a description. */
+    def difference(expected: Seq[InputDigest], actual: Seq[InputDigest]): Option[String] = {
+      val e = expected.map(d => d.path -> d).toMap
+      val a = actual.map(d => d.path -> d).toMap
+      val parts = Seq(
+        "changed" -> (e.keySet & a.keySet).filter(k => e(k) != a(k)),
+        "added" -> (a.keySet -- e.keySet),
+        "removed" -> (e.keySet -- a.keySet)
+      ).collect { case (label, ps) if ps.nonEmpty => s"$label: ${ps.toSeq.sorted.mkString(", ")}" }
+      if (parts.isEmpty && expected.size == e.size && actual.size == a.size) None
+      else if (parts.isEmpty) Some("a path is listed twice")
+      else Some(parts.mkString("; "))
+    }
+
+    // ------------------------------------------------ record-time checks (exact failure messages)
+    val ReloadHint: String = "The classes are compiled with the build definition sbt loaded, not " +
+      "the files on disk. Run `reload`, then retry."
+
+    def sessionMismatch(appended: Int, raw: Int): Option[String] =
+      if (appended == 0 && raw == 0) None
+      else
+        Some(
+          s"build record: the session has settings added with set/++ that are not in the build " +
+            s"files ($appended set, $raw ++/raw); run `reload` (or `session clear-all`), then retry."
+        )
+
+    def sbtVersionMismatch(running: String, declared: Option[String]): Option[String] =
+      declared match {
+        case Some(v) if v == running => None
+        case Some(v)                 =>
+          Some(
+            s"build record: sbt $running is running but project/build.properties declares " +
+              s"sbt.version=$v; restart sbt (a reload does not change the running sbt version), " +
+              "then retry."
+          )
+        case None =>
+          Some(
+            "build record: project/build.properties declares no sbt.version; fix it and restart " +
+              "sbt, then retry."
+          )
+      }
+
+    def ledgerMismatch(loadedSha256: String, nowSha256: String): Option[String] =
+      if (loadedSha256 == nowSha256) None
+      else
+        Some(
+          s"build record: the dependency ledger changed since sbt loaded the build (loaded sha256 " +
+            s"$loadedSha256, now $nowSha256). $ReloadHint"
+        )
+
+    def buildDefinitionMismatch(atLoad: Seq[InputDigest], now: Seq[InputDigest]): Option[String] =
+      difference(atLoad, now).map { d =>
+        s"build record: the build definition changed since sbt loaded it ($d). $ReloadHint"
+      }
+
+    def inputMismatch(preCompile: Seq[InputDigest], now: Seq[InputDigest]): Option[String] =
+      difference(preCompile, now).map { d =>
+        s"build record: source or resource inputs changed while core/hadoop were compiled ($d). " +
+          "Re-run the command so that compilation and the record see the same bytes."
+      }
+
+    /** `sbt.version` from <root>/project/build.properties (None if absent or empty). */
+    def declaredSbtVersion(buildRoot: File): Option[String] = {
+      val f = buildRoot.toPath.resolve("project").resolve("build.properties")
+      if (!Files.isRegularFile(f, NoFollow)) None
+      else {
+        val props = new java.util.Properties
+        val in = Files.newInputStream(f, NoFollow)
+        try props.load(in)
+        finally in.close()
+        Option(props.getProperty("sbt.version")).map(_.trim).filter(_.nonEmpty)
+      }
+    }
+
+    /** Hidden self-test: each record-time check against its exact expected text, with synthetic
+      * stale values (and the real build-definition digests on disk for check 4). Writes nothing.
+      */
+    def selfTest(buildRoot: File, log: Logger): Unit = {
+      val z64 = "0" * 64
+      val o64 = "1" * 64
+      val reload = "The classes are compiled with the build definition sbt loaded, not the files " +
+        "on disk. Run `reload`, then retry."
+      val disk = buildDefinitionDigests(buildRoot)
+      def staleBuildSbt =
+        disk.map(d => if (d.path == "build.sbt") d.copy(sha256 = z64) else d)
+      val withoutPlugins = disk.filterNot(_.path == "project/plugins.sbt")
+      val a = InputDigest("modules/hadoop/src/main/scala/A.scala", "source", "a" * 40, "b" * 64)
+      val b = InputDigest("modules/core/src/main/scala/B.scala", "source", "c" * 40, "d" * 64)
+      val ledgerNow = loadLedger(buildRoot).sha256
+      val inputsMsg = "build record: source or resource inputs changed while core/hadoop were " +
+        "compiled ("
+      val inputsEnd = "). Re-run the command so that compilation and the record see the same bytes."
+      val cases: Seq[(String, Option[String], Option[String])] = Seq(
+        ("session clean", sessionMismatch(0, 0), None),
+        (
+          "session set",
+          sessionMismatch(1, 0),
+          Some(
+            "build record: the session has settings added with set/++ that are not in the build " +
+              "files (1 set, 0 ++/raw); run `reload` (or `session clear-all`), then retry."
+          )
+        ),
+        (
+          "session ++",
+          sessionMismatch(0, 3),
+          Some(
+            "build record: the session has settings added with set/++ that are not in the build " +
+              "files (0 set, 3 ++/raw); run `reload` (or `session clear-all`), then retry."
+          )
+        ),
+        ("sbt version equal", sbtVersionMismatch("1.13.0", Some("1.13.0")), None),
+        (
+          "sbt version differs",
+          sbtVersionMismatch("1.13.0", Some("1.13.1")),
+          Some(
+            "build record: sbt 1.13.0 is running but project/build.properties declares " +
+              "sbt.version=1.13.1; restart sbt (a reload does not change the running sbt " +
+              "version), then retry."
+          )
+        ),
+        (
+          "sbt version missing",
+          sbtVersionMismatch("1.13.0", None),
+          Some(
+            "build record: project/build.properties declares no sbt.version; fix it and restart " +
+              "sbt, then retry."
+          )
+        ),
+        ("ledger equal (disk)", ledgerMismatch(ledgerNow, loadLedger(buildRoot).sha256), None),
+        (
+          "ledger stale",
+          ledgerMismatch(z64, o64),
+          Some(
+            s"build record: the dependency ledger changed since sbt loaded the build (loaded " +
+              s"sha256 $z64, now $o64). $reload"
+          )
+        ),
+        ("build definition equal (disk)", buildDefinitionMismatch(disk, disk), None),
+        (
+          "build file changed on disk",
+          buildDefinitionMismatch(staleBuildSbt, disk),
+          Some(
+            "build record: the build definition changed since sbt loaded it (changed: build.sbt). " +
+              reload
+          )
+        ),
+        (
+          "build file added on disk",
+          buildDefinitionMismatch(withoutPlugins, disk),
+          Some(
+            "build record: the build definition changed since sbt loaded it (added: " +
+              s"project/plugins.sbt). $reload"
+          )
+        ),
+        (
+          "build file removed on disk",
+          buildDefinitionMismatch(disk, withoutPlugins),
+          Some(
+            "build record: the build definition changed since sbt loaded it (removed: " +
+              s"project/plugins.sbt). $reload"
+          )
+        ),
+        ("inputs equal", inputMismatch(Seq(a, b), Seq(b, a)), None),
+        (
+          "input changed",
+          inputMismatch(Seq(a, b), Seq(a.copy(gitBlobSha1 = "e" * 40), b)),
+          Some(inputsMsg + "changed: modules/hadoop/src/main/scala/A.scala" + inputsEnd)
+        ),
+        (
+          "input added and removed",
+          inputMismatch(Seq(a), Seq(b)),
+          Some(
+            inputsMsg + "added: modules/core/src/main/scala/B.scala; removed: " +
+              "modules/hadoop/src/main/scala/A.scala" + inputsEnd
+          )
+        ),
+        (
+          "input kind changed",
+          inputMismatch(Seq(a), Seq(a.copy(kind = "resource"))),
+          Some(inputsMsg + "changed: modules/hadoop/src/main/scala/A.scala" + inputsEnd)
+        )
+      )
+      val failures = cases.collect {
+        case (name, got, want) if got != want => s"$name: expected $want, got $got"
+      }
+      cases.foreach { case (name, got, _) =>
+        log.info(s"build record self-test: $name -> ${got.getOrElse("(no failure)")}")
+      }
+      if (failures.nonEmpty)
+        fail(("build record self-test FAILED:" +: failures.map("  - " + _)).mkString("\n"))
+      log.info(s"build record self-test: PASS (${cases.size} cases)")
+    }
+
+    private def classFiles(classDir: File, exclude: Option[String], what: String): Seq[J] = {
+      val dir = classDir.toPath.toAbsolutePath.normalize
+      if (!Files.isDirectory(dir)) fail(s"build record: $what class directory $dir is missing")
+      val real = dir.toRealPath()
+      val walk = Files.walk(real)
+      val files =
+        try {
+          walk.iterator.asScala.toVector.flatMap { p =>
+            val rel = segments(real.relativize(p))
+            if (Files.isSymbolicLink(p))
+              fail(s"build record: $what class directory contains a symbolic link: $rel")
+            else if (Files.isDirectory(p, NoFollow) || exclude.contains(rel)) None
+            else if (Files.isRegularFile(p, NoFollow)) Some(rel -> digests(p)._2)
+            else fail(s"build record: $what class directory contains a non-regular file: $rel")
+          }
+        } finally walk.close()
+      files.sortBy(_._1).map { case (rel, sha) =>
+        JObj(Seq("path" -> JStr(rel), "sha256" -> JStr(sha)))
+      }
+    }
+
+    private def classRoot(project: String, marker: String, classDir: File, files: Seq[J]): J = {
+      val m = classDir.toPath.resolve(marker)
+      if (!Files.isRegularFile(m, NoFollow))
+        fail(s"build record: marker class $marker missing from $project classes ($classDir)")
+      JObj(Seq("project" -> JStr(project), "marker" -> JStr(marker), "files" -> JArr(files)))
+    }
+
+    /** Computes the record and writes it if its bytes differ from the existing file. */
+    def write(in: Inputs, log: Logger): File = {
+      val root = in.root.toPath.toAbsolutePath.normalize
+      val target = in.hadoopClassDir.toPath.toAbsolutePath.normalize.resolve(RecordRelPath)
+
+      if (in.hadoopResourceTargets.exists(_.toPath.toAbsolutePath.normalize == target))
+        fail(s"build record: a hadoop resource is copied onto the record path $RecordRelPath")
+
+      // 1. No session settings (set, ++, other session appends).
+      sessionMismatch(in.sessionAppendCount, in.sessionRawAppendCount).foreach(fail)
+      // 2. The running sbt is the declared one.
+      sbtVersionMismatch(in.runningSbtVersion, declaredSbtVersion(in.root)).foreach(fail)
+      // 3. Ledger: a fresh read must equal the load-time ledger (as markTestRun checks).
+      ledgerMismatch(in.loadedLedgerSha256, loadLedger(in.root).sha256).foreach(fail)
+
+      // 4. Build definition: the load-time digests must equal the files on disk now.
+      val buildAtLoad = in.buildAtLoad.digests match {
+        case Right(ds) => ds
+        case Left(err) =>
+          fail(
+            s"build record: the build-definition files could not be hashed at load ($err). " +
+              "Fix the cause, run `reload`, then retry."
+          )
+      }
+      val buildNow =
+        try buildDefinitionDigests(in.root)
+        catch {
+          case e: MessageOnlyException =>
+            fail(
+              s"build record: the build definition changed since sbt loaded it " +
+                s"(${e.getMessage}). $ReloadHint"
+            )
+        }
+      buildDefinitionMismatch(buildAtLoad, buildNow).foreach(fail)
+
+      // 5. Sources and resources: the pre-compilation digests must equal the files now, hashed
+      // from the lists compilation used.
+      val inputsNow =
+        inputDigests(in.root, in.coreSources, in.coreResources, "core") ++
+          inputDigests(in.root, in.hadoopSources, in.hadoopResources, "hadoop")
+      inputMismatch(in.preCompileInputs, inputsNow).foreach(fail)
+
+      val all = in.preCompileInputs ++ buildAtLoad
+      val dups = all.groupBy(_.path).collect { case (p, xs) if xs.size > 1 => p }
+      if (dups.nonEmpty)
+        fail(s"build record: input listed twice: ${dups.toSeq.sorted.mkString(", ")}")
+
+      val inputs = all.sortBy(_.path).map { d =>
+        JObj(
+          Seq(
+            "path" -> JStr(d.path),
+            "kind" -> JStr(d.kind),
+            "gitBlobSha1" -> JStr(d.gitBlobSha1),
+            "sha256" -> JStr(d.sha256)
+          )
+        )
+      }
+
+      val managed = in.managed
+        .map { f =>
+          val p = f.toPath.toAbsolutePath.normalize
+          if (p.startsWith(root) && p != root) segments(root.relativize(p)) else p.toString
+        }
+        .distinct
+        .sorted
+
+      // Files that sbt does not treat as inputs but that lie under inputRoots (for example hidden
+      // files, or non-.scala/.java files in a scala directory) would make the run-time check fail
+      // if they are tracked in git; report them, do not fail the build.
+      val inputSet = in.preCompileInputs.map(_.path).toSet
+      InputRoots.foreach { r =>
+        val d = root.resolve(r)
+        if (Files.isDirectory(d, NoFollow)) {
+          val walk = Files.walk(d)
+          try
+            walk.iterator.asScala
+              .filter(p => !Files.isDirectory(p, NoFollow))
+              .map(p => segments(root.relativize(p)))
+              .filterNot(inputSet)
+              .foreach(rel => log.warn(s"build record: $rel is under inputRoots but not an input"))
+          finally walk.close()
+        }
+      }
+
+      val coreFiles = classFiles(in.coreClassDir, None, "core")
+      val hadoopFiles = classFiles(in.hadoopClassDir, Some(RecordRelPath), "hadoop")
+      val record = JObj(
+        Seq(
+          "schema" -> JStr(Schema),
+          "project" -> JStr(ProjectName),
+          "inputs" -> JArr(inputs),
+          "inputRoots" -> JArr(InputRoots.map(JStr)),
+          "buildPatterns" -> JObj(
+            Seq(
+              "exactFiles" -> JArr(BuildExactFiles.map(JStr)),
+              "globs" -> JArr(BuildGlobs.sorted.map { case (dir, suffix) =>
+                JObj(
+                  Seq(
+                    "directory" -> JStr(dir),
+                    "nameSuffix" -> JStr(suffix),
+                    "recursive" -> JBool(false),
+                    "glob" -> JStr(s"$dir/*$suffix")
+                  )
+                )
+              }),
+              "rule" -> JStr(BuildRule)
+            )
+          ),
+          "managedInputs" -> JArr(managed.map(JStr)),
+          "classRoots" -> JArr(
+            Seq(
+              classRoot("core", CoreMarker, in.coreClassDir, coreFiles),
+              classRoot("hadoop", HadoopMarker, in.hadoopClassDir, hadoopFiles)
+            )
+          )
+        )
+      )
+      val bytes = (render(record) + "\n").getBytes(StandardCharsets.UTF_8)
+
+      if (
+        Files.isSymbolicLink(target) || (Files.exists(target, NoFollow) &&
+          !Files.isRegularFile(target, NoFollow))
+      )
+        fail(s"build record: $target exists and is not a regular file")
+      val unchanged = Files.isRegularFile(target, NoFollow) &&
+        java.util.Arrays.equals(Files.readAllBytes(target), bytes)
+      val summary = s"${inputs.size} inputs, ${coreFiles.size} core and ${hadoopFiles.size} " +
+        s"hadoop class-directory files, ${managed.size} managed inputs; build definition " +
+        s"captured at load ${in.buildAtLoad.captureId}, unchanged on disk; inputs unchanged since " +
+        "before compilation"
+      if (unchanged) log.info(s"build record: unchanged $target ($summary)")
+      else {
+        val parent = target.getParent
+        Files.createDirectories(parent)
+        val tmp = Files.createTempFile(parent, ".build-provenance-", ".tmp")
+        try {
+          Files.write(tmp, bytes, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)
+          // createTempFile makes the file owner-only (0600); give it the usual class-file mode.
+          try
+            Files.setPosixFilePermissions(
+              tmp,
+              java.nio.file.attribute.PosixFilePermissions.fromString("rw-r--r--")
+            )
+          catch { case _: UnsupportedOperationException => () }
+          Files.move(
+            tmp,
+            target,
+            StandardCopyOption.REPLACE_EXISTING,
+            StandardCopyOption.ATOMIC_MOVE
+          )
+        } finally Files.deleteIfExists(tmp)
+        log.info(s"build record: wrote $target ($summary)")
+      }
+      target.toFile
+    }
+  }
+
   // One forked test group, so every hadoop suite runs in one JVM, serially, and the jobs' local
   // map/reduce concurrency is never multiplied across concurrently running groups.
   def requireSingleTestGroup(groups: Seq[Tests.Group]): Seq[Tests.Group] =
@@ -170,12 +964,20 @@ object ScholarchainBuild {
 
   // ---------------------------------------------------------------- entity-resolution forks
   /** Child-JVM options for entityResolution's forked tests and runMain/run (human authorization
-    * 2026-11-09): 1 GiB heap cap and exit on OutOfMemoryError, as for hadoop's test JVM. Not passed
-    * (deliberately): java.io.tmpdir (the module's tests and mains keep the JVM default, as they had
-    * in-process), and the sbt launcher's own properties (sbt.offline, user.home, sbt/ivy/coursier
-    * homes): the child resolves nothing; it only runs an already-resolved classpath.
+    * 2026-11-09): heap cap and exit on OutOfMemoryError. Not passed (deliberately): java.io.tmpdir
+    * (the module's tests and mains keep the JVM default, as they had in-process), and the sbt
+    * launcher's own properties (sbt.offline, user.home, sbt/ivy/coursier homes): the child resolves
+    * nothing; it only runs an already-resolved classpath.
+    *
+    * Heap cap 2 GiB (human authorization HA15, item 1; was 1 GiB, as for hadoop's test JVM): the
+    * opt-in real-input ER check ran out of memory at -Xmx1g while loading the real XML-route
+    * integration inputs (216,322 match candidates, 84,110 block members). This is one bounded 2 GiB
+    * attempt authorized by the human; no further increase without a new human decision. Applies to
+    * entityResolution's forked tests and run/runMain only; hadoop (-Xmx1g), sparkAnalytics
+    * (-Xmx1536m) and the sbt JVM are unchanged. Non-heap memory of this JVM is not capped by a
+    * flag.
     */
-  val ErForkJavaOptions: Seq[String] = Seq("-Xmx1g", "-XX:+ExitOnOutOfMemoryError")
+  val ErForkJavaOptions: Seq[String] = Seq("-Xmx2g", "-XX:+ExitOnOutOfMemoryError")
 
   /** entityResolution only (never ThisBuild/Global):
     *   - Test: forked; one test group (requireSingleTestGroup), suites run serially in that one
@@ -198,6 +1000,112 @@ object ScholarchainBuild {
     Compile / run / javaOptions ++= ErForkJavaOptions,
     forkInBuildRoot(Compile / run / forkOptions),
     Compile / run / connectInput := false
+  )
+
+  // ---------------------------------------------------------------- spark forks (Phase 6)
+  /** Memory bounds of every forked sparkAnalytics JVM (tests and run/runMain), human ruling D8
+    * (2026-11-11: heap <= 2 GiB per JVM, non-heap memory accounted for). Explicit caps:
+    *   - heap 1536 MiB: room for local[2] Spark SQL on small fixtures and the pinned sample, while
+    *     leaving the sbt JVM (2048 MiB heap) and OS headroom on a ~7.7 GiB machine;
+    *   - metaspace 512 MiB (includes the compressed class space): Spark SQL, Scala 2.13 and Scala 3
+    *     classes, plus Catalyst-generated classes;
+    *   - code cache 192 MiB (the JDK 17 tiered default is 240 MiB);
+    *   - direct (NIO / Netty) buffers 384 MiB;
+    *   - thread stacks 1 MiB each (explicit; the Linux x64 default); GC worker threads capped at 2.
+    * Not capped by a flag (estimate, UNVERIFIED): committed thread stacks, GC data structures and
+    * other native allocations, ~250-400 MiB. Planned worst case per JVM: ~3.0 GiB.
+    * ExitOnOutOfMemoryError ends the JVM on any OutOfMemoryError (heap, metaspace, direct).
+    */
+  val SparkForkMemoryOptions: Seq[String] = Seq(
+    "-Xmx1536m",
+    "-XX:MaxMetaspaceSize=512m",
+    "-XX:ReservedCodeCacheSize=192m",
+    "-XX:MaxDirectMemorySize=384m",
+    "-Xss1m",
+    "-XX:ParallelGCThreads=2",
+    "-XX:ConcGCThreads=1",
+    "-XX:+ExitOnOutOfMemoryError"
+  )
+
+  /** Spark local floor as JVM system properties. SparkConf (loadDefaults = true, the default for
+    * SparkSession.builder) copies every `spark.*` system property; builder options still override
+    * them. This is an EXPOSURE REDUCTION for local tests and local runs only (no UI, driver bound
+    * to loopback, small parallelism, scratch under target). It is NOT remediation of R1, and the
+    * zstd codec is NOT remediation of any advisory (R2 or other). R1-R7 remain open. spark.master
+    * is deliberately not set: fixtures and mains choose local[2] themselves. spark.checkpoint.dir:
+    * the key string is present in spark-core 4.1.1 (internal/config/package$); its start-up
+    * behaviour is UNVERIFIED (no Spark run in this change). scholarchain.spark.checkpointDir
+    * carries the same directory for code that sets the checkpoint directory explicitly.
+    */
+  def sparkLocalFloor(scratch: File): Seq[String] = {
+    val local = scratch / "spark-local"
+    val warehouse = scratch / "spark-warehouse"
+    val checkpoint = scratch / "spark-checkpoint"
+    Seq(local, warehouse, checkpoint).foreach(IO.createDirectory)
+    Seq(
+      s"-Djava.io.tmpdir=${scratch.getAbsolutePath}",
+      "-Dspark.ui.enabled=false",
+      "-Dspark.ui.showConsoleProgress=false",
+      "-Dspark.driver.bindAddress=127.0.0.1",
+      "-Dspark.driver.host=127.0.0.1",
+      "-Dspark.default.parallelism=2",
+      "-Dspark.sql.shuffle.partitions=2",
+      "-Dspark.sql.session.timeZone=UTC",
+      "-Dspark.io.compression.codec=zstd",
+      s"-Dspark.local.dir=${local.getAbsolutePath}",
+      s"-Dspark.sql.warehouse.dir=${warehouse.getAbsolutePath}",
+      s"-Dspark.checkpoint.dir=${checkpoint.getAbsolutePath}",
+      s"-Dscholarchain.spark.checkpointDir=${checkpoint.getAbsolutePath}",
+      // Bounded status-store retention, identical to scholarchain.spark.StatusRetention.Defaults.
+      // Spark retains up to 1000 SQL executions and their plan graphs even with the UI disabled;
+      // this caused an intermittent test-JVM OutOfMemoryError (-Xmx1536m). These are static
+      // SparkContext settings, so they are set here to apply to whichever harness creates the
+      // session first in the shared fork. Diagnostics retention only; no heap change (D8).
+      "-Dspark.sql.ui.retainedExecutions=50",
+      "-Dspark.ui.retainedJobs=100",
+      "-Dspark.ui.retainedStages=100",
+      "-Dspark.ui.retainedTasks=5000",
+      "-Dspark.ui.retainedDeadExecutors=10",
+      // = StatusRetention.PlanStringLimit: bounds retained plan strings (107 MB plan string OOM).
+      "-Dspark.sql.maxPlanStringLength=262144"
+    )
+  }
+
+  /** Child-JVM options for one sparkAnalytics fork kind ("test" or "run"). The scratch directory
+    * <module>/target/<kind>-tmp and its Spark subdirectories are created when the fork options are
+    * computed, before the JVM starts; existing contents are never deleted (ignored build output).
+    */
+  private def sparkJavaOptionsTask(kind: String): Def.Initialize[Task[Seq[String]]] = Def.task {
+    SparkTestJavaOptions ++ SparkForkMemoryOptions ++ sparkLocalFloor(target.value / s"$kind-tmp")
+  }
+
+  /** sparkAnalytics only (never ThisBuild/Global), mirroring erForkSettings:
+    *   - Test: forked; one test group (requireSingleTestGroup); suites run serially in that one
+    *     JVM; scratch <module>/target/test-tmp;
+    *   - Compile/run and Compile/runMain: forked with the same memory and loopback bounds; scratch
+    *     <module>/target/run-tmp; stdin not connected. Both use Compile/fullClasspath, so the
+    *     Provided spark-sql is on the local run classpath (the default Runtime classpath excludes
+    *     Provided); assembly still excludes it;
+    *   - working directory: the build root (as for entityResolution), so a local integration main
+    *     can take repository-relative paths.
+    */
+  def sparkForkSettings: Seq[Setting[_]] = Seq(
+    Test / fork := true,
+    Test / javaOptions ++= sparkJavaOptionsTask("test").value,
+    forkInBuildRoot(Test / forkOptions),
+    Test / parallelExecution := false,
+    Test / testForkedParallel := false,
+    Test / testGrouping := requireSingleTestGroup((Test / testGrouping).value),
+    Compile / run / fork := true,
+    Compile / run / javaOptions ++= sparkJavaOptionsTask("run").value,
+    forkInBuildRoot(Compile / run / forkOptions),
+    Compile / run / connectInput := false,
+    Compile / run := Defaults
+      .runTask(Compile / fullClasspath, Compile / run / mainClass, Compile / run / runner)
+      .evaluated,
+    Compile / runMain := Defaults
+      .runMainTask(Compile / fullClasspath, Compile / run / runner)
+      .evaluated
   )
 
   /** The same fork options, with the build root as the child's working directory. */

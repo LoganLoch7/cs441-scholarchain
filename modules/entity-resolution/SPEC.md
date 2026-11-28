@@ -28,8 +28,21 @@ Changing any version, list, weight, threshold, stratum, seed or cap is a match-p
 The inputs are the core-defined JSON Lines datasets of two Hadoop runs. The module never depends on the hadoop module.
 
 - **Source run:**
-  - `dblp-sparql-extract/{work, dblp-work-metadata}`;
+  - `<route>/{work, dblp-work-metadata}`, where `<route>` is the run's single DBLP extraction route (below);
   - `source-normalize/{source-work, source-person}`.
+- **DBLP extraction routes (HA14).** Two routes are supported. Both write the same core datasets with the same schemas (`work-v1`, `dblp-work-metadata-v1`, plus `author-mention` and reject/skipped datasets, which the module does not read); only the job differs:
+  - `dblp-sparql-extract` (`jobs/dblp-sparql-extract/`, the Phase 4 SPARQL route);
+  - `dblp-xml-extract` (`jobs/dblp-xml-extract/`, the Hadoop native-XML route).
+
+  The route is defined once (`io.DblpRoute`) and used by every reader and finding label. Rules (all fail closed, each finding names the source run):
+  - A run is treated as a source run when it shows any trace of a route (an export-index entry of either job, or a `jobs/<job>` entry in the run directory) or exports a `source-normalize` dataset.
+  - **Neither route present:** rejected (`no supported DBLP extraction route`).
+  - **Both routes present** (in the export index or on disk): rejected (`more than one DBLP extraction route`). No route is preferred.
+  - **Incomplete chosen route:** `work` or `dblp-work-metadata` missing from the export index under the chosen job is rejected (`DBLP route <job> is incomplete`). There is no fallback to the other route, and routes are never mixed: every DBLP dataset is read from the chosen job.
+  - The export-index path of a route dataset must be exactly `jobs/<job>/<dataset>`.
+  - A missing `source-normalize/source-work` or `source-person` is a finding too.
+  - Every check below (schema version, `_SUCCESS` of the chosen job, part files, strict records, counts, file digests, provenance run, duplicate keys) applies unchanged to the chosen route's datasets.
+  - The route changes no record, feature, score, decision, cluster or ID. It is visible in the outputs only through the recorded input file paths (`jobs/<job>/...` in the run report's and review manifest's input files) and the input-set digest computed over them. No manifest parameter or schema field was added, because a new parameter would change the manifest bytes of SPARQL-route runs.
 - **Blocking run** (its run manifest names the source run as a parent):
   - `candidate-signature/candidate-signature`;
   - `blocking-level-{1,2,3}/{candidate-block, candidate-block-member}`;
@@ -1347,7 +1360,7 @@ The files `er-resolution-v1.{p0,p0r2,p0r3,p0r4,p0r5,p0r6}.*.conf` are unchanged 
 - **Fix:** `InputChecks.uniqueKeys` counts keys WITHOUT building a keyed map and rejects every key that occurs more than once, identical or conflicting. Each finding names the dataset, the key and the count: `<dataset>: duplicate key <keyName> '<key>' (<n> records; ...)`.
 - **Where it runs:** at `ReviewInputs.load`, before any consumer exists, and again first in `VerifiedInputs.verify`, `QueueBuilder.build` and `InputChecks.signaturesMatchSources`. A rejected input therefore produces no decision, evidence, review queue or output, and no output directory is created.
 - **Keys checked:**
-  - `dblp-sparql-extract/work` and `/dblp-work-metadata`: `workId`;
+  - `dblp-sparql-extract/work` and `/dblp-work-metadata`: `workId` (since HA14 the finding names the chosen route's job, `dblp-sparql-extract` or `dblp-xml-extract`; section 1);
   - `source-normalize/source-work`: `sourceRecordId`;
   - `source-normalize/source-person`: `sourceRecordId` and `ref`;
   - `candidate-signature`: `ref`;
@@ -2138,3 +2151,178 @@ Status: PROPOSED, needs match-policy review. One narrow correction round authori
 - `EndToEndSuite` "R2 errata: the p0r12 descriptor, its digests and its files are unchanged" (above).
 
 **Behaviour that test-engineer's tests may assert the old way:** the `run-report.json` `thresholdStatus` and the first note. A test that expects "no labels exist", "not tuned on any label" or "nothing was tuned" in a run report now fails.
+
+## 28. Upstream projection into core contracts (Phase 6, human authorization HA8)
+
+Scope: a PROJECTION of existing ER outputs into the core contracts work-link-v1 and source-ref-membership-v1 (`modules/core/SPEC-P6-UPSTREAM-LINKS.md`). It reruns no entity resolution, decides no pair, re-clusters nothing, and changes no policy, threshold, feature or blocking rule. Phase 5 stays closed; no held-out evaluation is involved. The module code digest changes because new code was added; the ER decision code is unchanged.
+
+**Entry point** (forked `entityResolution/runMain`, like every ER tool):
+`scholarchain.entityresolution.upstream.ExportCoreLinks --researcher-run DIR --work-run DIR --pinned-sha256 FILE --out DIR --code-revision SHA --tree-state clean|dirty|unknown --candidate-inventory SHA256|LABEL [--run-id ID] [--created-at INSTANT]`. Every path must be absolute, and `--out` must not exist.
+
+**Verification before any row is built** (`ErRunReader`; fail closed, nothing written):
+- `--pinned-sha256` is a `sha256sum` file. Its relative paths are resolved against the common parent of the two run directories. Every file read (run report, manifest, datasets) must be listed with the same SHA-256, so the self-attested run report is anchored externally.
+- The manifest's SHA-256 must equal the report entry, and the manifest must decode through the core codec.
+- Step `entity-resolution.resolve`; the expected kind in both `er.entityKind` and the report `entityKind`; a policy version is present.
+- Each dataset is exactly the files the report lists (none missing, none extra), each with the listed digest and line count.
+- Every row has the run's run ID, provenance run ID, policy version and schema version. Decision IDs are unique.
+- The two runs are different runs with the same parent runs, the same `er.inputSetDigest` and the same code revision ("mixed runs" are refused).
+
+**Reading (Phase 6 repair, human authorization HA30):** the first projection attempt on the integration sample ended with `OutOfMemoryError: Java heap space` in the 2 GiB forked JVM. The cause is a hypothesis; there is no heap dump.
+- Evidence for that attempt (human authorization HA29; one attempt, no retry): script 2026-11-17T22:09:01Z to 22:09:46Z, forked `ExportCoreLinks` at code revision `062e0022aadb4fa0757c07217ea57d1fc61ca650` (tree clean), exit 1 with "Terminating due to java.lang.OutOfMemoryError: Java heap space"; no output directory was created.
+  - Raw log: `/home/logan/scholarchain-recovery/p6-2026-11-11-wiEM73lD/work/logs/ikdd01-m11-projection1.log` (SHA-256 `ff8a58d6bf85bb3157462a67c214b2b5a81a7792175cff3f324a7868e96814e6`; wrapper run marker `ikdd01-m11-projection1.1794953357836923220.80316`). Execution record: `work/p6-plan/55-ikdd-m11-projection-attempt.md` in the same recovery directory.
+  - Inputs: ER RESEARCHER run `run-3e56273a-65ba-4ad7-a030-793513bd89e0` (`work/runs/ikdd-01/m11-diag1/er/researcher`, run report SHA-256 `bd7938a9...48c9`) and ER WORK run `run-2518d3c6-2464-4049-bc17-42a593513922` (`work/runs/ikdd-01/m11-work1/er/work`, run report SHA-256 `8e53630c...825e`), both pinned in `work/diag/ikdd01-m11-projection-1/pinned-er-runs.sha256` (25 entries). The old reader read each dataset file whole (`Files.readAllBytes`), hashed it, decoded the whole text, kept every line in a Vector and then kept every decoded record.
+- Only the datasets listed above are read: RESEARCHER `match-decision`, `cluster-violation`, `canonical-researcher` and `researcher-cluster-member`; WORK `match-decision`, `cluster-violation` and `work-cluster`. The run report and the manifest are still read whole; they are a few KiB each. Other datasets of the run (review queue, accepted, rejected and so on) are neither read nor hashed, as before.
+- Each dataset file is streamed once through a 64 KiB buffer (`JsonLinesScan`):
+  - SHA-256 and the line count are computed incrementally;
+  - strict UTF-8 decoding with the same error text as `RunInputs.utf8`;
+  - the same line rules as `RunInputs.lines`: `\n` separated, an optional final newline, an empty file or a file of exactly `\n` has no lines, and the first empty line or carriage return is reported;
+  - each line is decoded and checked strictly as it is read: core codec or module reader, run ID, provenance run ID, policy and schema checks. No whole-file byte array, text or line collection is built.
+- What a file yields (records, decode findings and row findings) is kept only when the whole file passed every check: digest equal to the report, the pinned list, UTF-8, line structure and line count. The checks keep their order of precedence. A failing file therefore contributes exactly its first file finding, as before.
+- Lines are decoded and checked during the scan, BEFORE the file's digest verdict is known. For a file that later fails a file check, the records, decode findings and row findings built from its lines are made and then discarded. On that failure path this costs memory: up to one finding string per bad line, plus the records kept so far from the file. Findings are not capped, because a cap could change the findings compared with the whole-file reader.
+- An exception thrown by decoding or checking the content of a not yet verified file would propagate; it is not reported as a finding. None is known: `Wire.decode` and the module readers catch NonFatal and return findings. Such an exception is never mistaken for a read failure. If closing the file then fails too, that failure is added to it as suppressed.
+- Tests (`ErRunReaderStreamingSuite`) place lines that fail decoding and row checks before each late file-level failure. The failures covered are a report-digest mismatch, a pinned-digest mismatch, invalid UTF-8, an empty line, a carriage return and a line-count mismatch, plus a failing file that repeats the decision IDs of a passing file. Only the file findings may appear.
+- Cluster rows are read before the decisions, so that the reader knows which decisions a row names as `joinedBy`. Files (`inputFiles`, manifest inputs) and findings are still reported in the fixed order: per dataset `match-decision`, `cluster-violation`, then `work-cluster` or `canonical-researcher` and `researcher-cluster-member`. Within a dataset, file findings come first, then decode findings, then row findings; duplicate decision IDs come last.
+- Every decision is still decoded and validated in full. Each decision is kept only as `DecisionFacts` (ID, both endpoints, outcome); the outcome analysis needs nothing else. The full record is kept only for decisions that a cluster row names as `joinedBy` (`ErRun.joined`). Rows are built from these: path and scheme rules, confidence, and the core `checkDecision` / `checkJoinedBy`.
+- Output bytes, classification, status/confidence copying and every finding text are intended to be unchanged. Two residual differences remain:
+  - (a) for a file that cannot be opened or read, the exception class named in `cannot read (...)` can differ, because a channel is used instead of `readAllBytes`;
+  - (b) a UTF-8 error relies on the JDK decoder giving the same first error when the input arrives in chunks; this is tested for every listed malformed sequence at every offset across small buffers.
+- Still held in memory (estimated, not measured, for the integration sample). The counts below are record counts of ER RESEARCHER run `run-3e56273a-65ba-4ad7-a030-793513bd89e0`, taken from its run report `outputs` (`/home/logan/scholarchain-recovery/p6-2026-11-11-wiEM73lD/work/runs/ikdd-01/m11-diag1/er/researcher/run-report.json`, SHA-256 `bd7938a93f765d37e4d7bbc5b7df3210be593523230dae509082f332a54948c9`): `match-decision` 234,380 records, `canonical-researcher` 6,875, `researcher-cluster-member` 26,572 (dataset SHA-256 `7b52f34ca1ffa217f2a06144afa3ae2eefaa8a831e77c9966afe0925cb011f7e`, equal to the pinned list). The decision and canonical counts are also recorded in `work/p6-plan/51-ikdd-er-m11-diagnostic.md`. The memory sizes are estimates only:
+  - the `DecisionFacts` of all 234,380 RESEARCHER decisions, about 70 to 100 MB;
+  - full records only for `joinedBy` decisions, at most 26,572 (the number of member rows), up to about 100 MB;
+  - all member rows (26,572) and canonical researchers (6,875), all violations and WORK clusters, and the WORK decisions;
+  - the per-file tentative copies of the current file;
+  - one 64 KiB byte buffer and one 64 KiB char buffer, and the current line (as long as the longest line; a single unbounded line is still held whole);
+  - then the projection's own maps (decisions per reference, components, rows).
+- The projection is NOT shown to be memory-bounded. The figures above are estimates.
+- Large run (run by the orchestrator, real tool, 2 GiB heap): a synthetic RESEARCHER fixture with a 1.17 GB `match-decision` dataset.
+  - The new code finished with rc 0: maximum heap after GC 443 MiB, maximum before GC 1,103 MiB.
+  - The old code ran out of memory on the same input.
+  - The fixture adds only REJECTED decisions that no cluster row names. It therefore does not measure the retention of full `joinedBy` records at integration scale (up to 26,572 records).
+
+**Rows** (`Projection`):
+- work-link-v1: one row per SOURCE_WORK member of each `er-work-cluster-v2` cluster.
+  - `matchDecisionId` is the member's `joinedBy`.
+  - `matchPath` is the single `path:<X>` rule.
+  - `identifierScheme` applies to EXACT_ID decisions only. It comes from the single `exact-id.<S>.match` rule, mapped to the core scheme (DOI, ARXIV, OPENALEX_WORK and OPENALEX_AUTHOR -> OPENALEX, ORCID, DBLP_PID). A missing, multiple or unmapped scheme fails closed.
+  - The cluster status and confidence are copied, never promoted.
+- source-ref-membership-v1: one row per SOURCE_AUTHOR / SOURCE_PERSON row of `er-researcher-cluster-member-v2`.
+  - DBLP_MENTION rows are dropped; they are the canonical `memberMentionIds`, which must equal them.
+  - Researcher status and confidence are copied from `canonical-researcher-v1`, CONFLICT included.
+  - Rows never come from pair decisions.
+- Every row passes the core `validate`, `WorkLink.checkDecision` / `SourceRefMembership.checkJoinedBy` (owner lookup: `CounterpartLookup.of`) and `checkTable`. Any finding stops the projection.
+- Provenance: SCHOLARCHAIN, `inputRunIds` = the ER run, `supportRef` = the decision, step `entity-resolution.upstream-projection`, step version `er-upstream-projection-v1`, run = the projection run.
+
+**Outcomes:**
+- Every non-DBLP reference that the ER outputs name is classified once with `UpstreamRefOutcome.classify`. That means cluster members plus decision endpoints.
+  - `constraintBlocked` means an ACCEPTED decision naming the reference has a `cluster-violation` record.
+  - Accepted target clusters are the output clusters of the other endpoints.
+- Fail closed:
+  - a violation naming an unknown or non-ACCEPTED decision;
+  - a reference in two clusters;
+  - an output cluster that differs from the component of the applied decisions (ACCEPTED minus constraint-blocked);
+  - an anchored component (DBLP work or mention) missing from the output;
+  - a `classify` Left.
+- Source-only clusters: components of applied decisions with no DBLP anchor, which ER does not emit. Their references have no membership and zero accepted target clusters. Such a reference is UNMATCHED case (b) of core `UpstreamRefOutcome` (ACCEPTED decisions name it, but its only cluster is source-only), or CONFLICTING when a CONFLICT decision also names it (`classify` precedence). Every such reference gets a `source-only-cluster` diagnostic, which distinguishes case (b) from case (a) (no ACCEPTED or CONFLICT decision names the reference). See the open question below.
+- The report gives one core StageCount per (dataset, category), zeros included. Module diagnostics add the constraint per blocked reference, `also-blocked` for LINKED references, the decision outcomes of UNMATCHED references, a decision-level view and row breakdowns.
+
+**Outputs:**
+- `work-link/part-00000.jsonl`, `source-ref-membership/part-00000.jsonl` (core codecs).
+- `_manifest/run-manifest.json`:
+  - parents: the two ER runs;
+  - `outputSchemaVersions` exactly `UpstreamSchemas.ErProjectionOutputSchemaVersions`;
+  - inputs: every file read, with its `sha256:`;
+  - `configHash`: the SHA-256 of `Projection.Rules`;
+  - parameters: the counts and the code identity, with tree state and inventory attested by the caller.
+- `projection-report.json` (`er-upstream-projection-report-v1`, module-private, not a declared schema).
+- All are create-only and read-only.
+
+**Limits / open questions:**
+- Only references that the ER outputs name are counted. A source record that appears in no decision and no cluster is invisible to this projection, because counting it needs the Hadoop source datasets.
+- A reference in a source-only cluster is UNMATCHED case (b) although an ACCEPTED decision names it. `UpstreamRefOutcome` has no separate category for case (b); core defines it inside UNMATCHED and distinguishes it only by the producer's `source-only-cluster` diagnostic, which the projection emits for each such reference. On the integration projection run `run-1f4367c2-5dd7-4649-a341-3045bbf50ef7` (human authorization HA32, 2026-11-18; inputs the ER runs `run-3e56273a-65ba-4ad7-a030-793513bd89e0` and `run-2518d3c6-2464-4049-bc17-42a593513922`; module code digest `699312f1...fa77`) it is 0: the report's `diagnostics` contain no `source-only-cluster` and no `SOURCE_ONLY_CLUSTERS` key (diagnostics list only keys that occur). Raw result: `/home/logan/scholarchain-recovery/p6-2026-11-11-wiEM73lD/work/runs/ikdd-01/m12-projection1/projection-report.json` (SHA-256 `3973a5d075f76f92fc5b853d88b7b098c029e6ecd72b7b364138e3d22389cd60`); execution record `work/p6-plan/57-ikdd-m12-projection.md`.
+
+**Tests:** `upstream/ErRunReaderStreamingSuite` (HA30: on real ER runs, the streaming reader against `LegacyErRunReader`, a test-only verbatim copy of the whole-file reader. It checks the same verified runs, exactly the same findings in the same order for truncated, malformed, invalid-UTF-8, empty-line/CR, report-digest, pinned-digest, unlisted-pin, line-count, unlisted-file, missing-file, missing-directory, incomplete-run and multi-dataset inputs, and byte-identical outputs; nothing is written on any refusal). `upstream/JsonLinesScanSuite` (HA30: the scanner against `Hashing.sha256Hex` / `RunInputs.utf8` / `RunInputs.lines` for buffers down to 4 bytes: line structure, multi-byte and astral characters at every offset, long lines, malformed sequences at every offset, error precedence, callback and read failures). `upstream/ExportCoreLinksSuite` (real ER runs on the fixtures; end to end and fail-closed), `upstream/ProjectionSuite` (hand-built outputs: categories, constraint blocking, source-only clusters, consistency failures, a 200000-link chain in both link orders) and `upstream/ComponentsSuite` (the stack-safe component computation: long chains on a 1 MiB thread stack; on random inputs, the same component keys, members and lookups as the earlier recursive implementation, and the same map order except among keys with equal `String.hashCode`, which are now in code-point order).
+
+## 29. Streaming output writing (Phase 6 repair, human authorization HA21)
+
+Scope: only how an ER run serializes and writes its outputs changed (`resolve/OutputWriter.scala`, `RunOutputs.plan` / `write` / `writeTo`, `RunResolution.run`). No policy, threshold, feature, blocking rule, decision or cluster changed.
+- Inputs, decisions, review items and clustering structures stay in memory as before. The resolver is NOT memory-bounded, and nothing here claims final-scale capability.
+- What changed is that no dataset is held serialized as a whole. The bounded-heap tests below measure the writer only.
+- "The pre-HA21 writer" below means the output writer as it was before HA21.
+
+**Validation before anything is written** (fail closed; a refusal writes nothing and does not create `--out`):
+- `RunOutputs.validateAll`: every decision passes the core `MatchDecision.validate` (in `RunResolution.prepare`, before clustering).
+- `RunOutputs.plan` runs its pre-checks (cluster findings, LLM provenance, adjudicator and code identity), then a validation-only pre-pass (`OutputWriter.validate`). Every record is encoded and discarded (nothing retained), in the order of the pre-HA21 writer:
+  1. the core-codec datasets match-decision, accepted, rejected, unresolved, conflict, canonical-researcher, identity-link (the last two for every kind, as in the pre-HA21 writer);
+  2. the run manifest (core codec);
+  3. the module JSON Lines datasets (their encoder can fail only by an exception).
+- The findings of the first failing dataset are returned: every finding of its records; an encoder exception ends that dataset's pass.
+- Interrupt: `RunResolution.run` checks the thread's interrupt flag before parsing and again after `prepare`, and `RunOutputs.write` checks it once more before preparing the target. Each refuses with "the run was interrupted; no output was written".
+- `OutputSink.prepare` then checks the target (create-only rules below). Its refusal also writes nothing.
+
+**Incremental serialization** (`OutputWriter.writeFile`, one writer for both sinks):
+- `OutputDataset.records` yields one encoded line per record; every call starts a new pass.
+- Each line is UTF-8 encoded with "\n" appended and written through a `BufferedOutputStream` of `BufferBytes` = 65536 bytes. Only then are the same bytes added to the file's SHA-256 and record count.
+- The `OutputFile` of a file (name, SHA-256 hex, records) therefore describes exactly the bytes handed to the sink: the SHA-256 of the file bytes and the number of "\n"-terminated lines.
+- The output is byte-identical to that of the pre-HA21 writer:
+  - the same file names (`<dataset>/part-00000.jsonl`, `_manifest/run-manifest.json`, `run-report.json`) and dataset order;
+  - the same encoders (core `Wire.encode` for core records, `ScholarJson.write` for module records, the report indented by 2 as one record);
+  - UTF-8 and one "\n" per record;
+  - empty datasets as zero-byte files (SHA-256 of empty input, 0 records);
+  - report `outputs` in the order of the pre-HA21 writer: the run manifest first, then the datasets in output order (the report does not list itself).
+- The production run (`RunResolution.run` -> `RunOutputs.writeTo`) returns only the run report and the paths in output order. It never retains or re-reads file contents.
+- `MemorySink` (`RunOutputs.inMemory` / `assemble`, `RunResolution.resolve`) is the in-memory test seam. It runs the same writer but holds whole files, so it is not bounded.
+
+**Create-only rules and write order** (`FileSink`, `RunOutputs.write`):
+- First every output name, the temporary report name included, is checked: none may escape `--out`, none may repeat.
+- `--out` must be absent (it is then created) or an existing EMPTY directory (a hidden file counts). A non-directory or a non-empty directory is refused.
+- Every file is opened `CREATE_NEW` (never truncating or overwriting); parent directories are created as needed.
+- Order:
+  1. every dataset part, in output order;
+  2. `_manifest/run-manifest.json`;
+  3. the run report, written as `.run-report.json.incomplete`, closed and sealed (read-only, see the residual below);
+  4. that file moved create-only to `run-report.json` (`Files.move` without `REPLACE_EXISTING` or `ATOMIC_MOVE`: it fails, and replaces nothing, when `run-report.json` already exists, except in the race described under the residuals below).
+- A file is sealed (`setWritable(false, false)`) only after it was completely written and closed successfully.
+- Residual (seal): `FileSink.seal` ignores the boolean result of `setWritable(false, false)`, as `BuildReviewQueue.writeFiles` of the pre-HA21 writer did. If the filesystem refuses or does not support the change (for example WSL drvfs `/mnt/c` without metadata, or a non-POSIX filesystem), the file silently stays writable, no finding is produced and the run still succeeds. Only an exception from the seal is a failure. "Read-only" below means "sealed", subject to this residual.
+
+**Completion:** a run is complete only when `run-report.json` exists. The manifest is not staged; alone it does not mark completion. `ErRunReader` reads `run-report.json` and requires `_manifest/run-manifest.json` with it (listed in the report with the same SHA-256), so a directory without `run-report.json` is refused.
+
+**Failure and interruption while writing:**
+- Detected:
+  - an interrupt, checked before every file, before every record and before closing;
+  - an IO failure at create, write, flush or close, and at the publish move;
+  - for a plan not built by `plan`: an encoder failure (a `Left` record or an exception). The remaining records of that dataset are still encoded, not written, so that every finding is reported.
+- An IO exception while the thread is interrupted is reported as an interrupt. After a `ClosedByInterruptException` the flag is set again.
+- Writing stops at the first failure. No later file is written; in particular there is no run manifest or run report after a failed dataset. The failed file is closed but not made read-only.
+- Nothing is ever deleted. The interrupt flag is never cleared.
+- The findings end with the INCOMPLETE finding: "output directory <out> is INCOMPLETE and must not be used: the run did not finish writing its outputs and has no run-report.json (a run is complete only when both the run manifest and the run report exist); the partial files are left in place for inspection and nothing was deleted". Refusals before writing carry no INCOMPLETE finding.
+- What can remain in an INCOMPLETE `--out` (this run never leaves a `run-report.json`):
+  - an empty `--out`, when an interrupt is set after the target was prepared and before the first file (finding "the run was interrupted before <first part> was written", then the INCOMPLETE finding);
+  - empty parent directories (`<dataset>/`, `_manifest/`), when `CREATE_NEW` fails after the parent directory was created;
+  - the dataset parts written before the failure, complete and sealed (read-only, subject to the seal residual);
+  - the failing file (a dataset part, the manifest or `.run-report.json.incomplete`), writable. It may be partial, and may be SHORTER than the records counted, because bytes still in the buffer are lost when the final flush fails. It may also be complete but writable (an interrupt after its last record, or a failed seal). It is absent when its create failed or the interrupt check before it fired;
+  - once the datasets are done, the manifest: complete and sealed, or the failing file;
+  - after a failed publish: every part, the manifest and `.run-report.json.incomplete`, all complete and sealed.
+- No interrupt check follows the sealed temporary report: an interrupt set after it is sealed does not stop the publish. The run then completes (with `run-report.json`) and the interrupt flag stays set.
+- Residual (publish race): the create-only move is not atomic. On Unix the JDK's `Files.move` without `REPLACE_EXISTING` checks that `run-report.json` does not exist and then calls rename(2), which overwrites an existing target. A `run-report.json` created by another process between the check and the rename is therefore not detected, AND it is replaced by this run's report. A `run-report.json` that exists before the move starts is never replaced (tested).
+
+**Reviewed minor findings NOT applied** (documented residuals of this repair):
+- (a) The pre-pass also validates the four outcome tables (accepted, rejected, unresolved, conflict), which are filters of match-decision. This is redundant and costs CPU only.
+- (b) An interrupt already set when `plan` runs its pre-pass is reported as "the run was interrupted while checking match-decision at record 1; later encoder findings of match-decision are not reported", not as "the run was interrupted; no output was written". Nothing is written either way.
+- (c) An exception thrown by `records.hasNext` of a hand-built (not plan-built) plan while writing is labelled "<name>: write failed after N record(s) (...)", not as an encoder failure.
+
+**Tests:**
+- `resolve/OutputWriterSuite` (module):
+  - file writer equals the in-memory seam (bytes, names, order; RESEARCHER and WORK);
+  - report outputs equal an independent hash and count; files are read-only;
+  - every dataset equals the pre-HA21 writer's formula `xs.map(encode + "\n").mkString`;
+  - a non-empty directory and a regular file are refused;
+  - decision and canonical-researcher encoder failures are refused by `plan` with nothing written, in the finding order of the pre-HA21 writer; the identity-link case runs only when the fixture has identity links;
+  - a hand-built plan's encoder `Left`; an interrupt before writing and between records (flag kept);
+  - IO failures at create and write; a report close failure; publish never replaces a `run-report.json` that exists before the move;
+  - a ~400 MB generated dataset with heap growth below 64 MiB.
+- `StreamingOutputAdversarialSuite` (`tests/entity-resolution`, test-engineer):
+  - an independent fixture with non-ASCII text and all four outcomes for both kinds; disk equals memory byte for byte; the outcome tables are re-derived from disk;
+  - re-hash and re-count from disk, strict UTF-8, zero-byte empty datasets, U+2028 / U+0085 inside records;
+  - failures in later datasets, close and flush failures of the last dataset, interrupts after the last dataset (flag function and real thread flag), a report temp close failure, a publish failure and a `run-report.json` created just before the publish call (not inside the move's check-then-rename window). Each checks the exact remaining file set, which files are read-only, and that sibling paths are unchanged;
+  - refusal of a non-empty directory, a regular file and a directory holding only a hidden file;
+  - >= 300 MB streamed with bounded heap, with a `MemorySink` negative control.

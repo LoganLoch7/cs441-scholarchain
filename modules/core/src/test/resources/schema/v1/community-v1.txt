@@ -1,0 +1,15 @@
+communityId:STRING
+windowKey:STRING
+algorithmVersion:STRING
+parametersDigest:STRING
+minimumMember:STRING
+size:LONG
+internalEdgeCount:LONG
+internalWeight:LONG
+status:STRING
+iterations:INT
+iterationCap:INT
+cycleLookback:INT
+assignmentSource:STRING
+graphCompleteness:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

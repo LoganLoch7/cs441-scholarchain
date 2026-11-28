@@ -1,14 +1,14 @@
 {
   "manifest_format": "JSON-compatible subset of YAML 1.2 (every JSON document is valid YAML); parse with json.load. Validator: datasets/scripts/validate_manifest.py",
-  "manifest_version": "0.8.0",
-  "status": "candidate for manifest review; DBLP, OpenAlex, Crossref and ORCID bounded subsets acquired; all bulk routes not acquired; derived review queue er-review-v1 packaged (unlabelled)",
+  "manifest_version": "0.10.0",
+  "status": "candidate for manifest review; DBLP, OpenAlex, Crossref and ORCID bounded subsets acquired; all bulk routes not acquired; derived review queue er-review-v1 packaged (unlabelled); integration-kdd-2021-2023 inputs (DBLP XML release selection, OpenAlex and Crossref enrichment) ACQUIRED by the human on 2026-11-15 and recorded from verified evidence in 0.10.0 (integration sample only, not the course's final scale)",
   "owner_agent": "dataset-engineer",
   "prepared_utc": "2026-11-09T12:00:00Z",
   "validation": {
     "structural": "python3 -I datasets/scripts/validate_manifest.py --mode structural [--evidence-root DIR]",
-    "strict": "python3 -I datasets/scripts/validate_manifest.py --mode strict --evidence-root main=DIR --evidence-root orcid=/home/logan/scholarchain-evidence  (or one bare --evidence-root DIR once all evidence is under one directory; acquired-input completeness incl. ORCID raw evidence and byte-for-byte re-minimisation, explicit acquisition states, terms evidence)",
+    "strict": "python3 -I datasets/scripts/validate_manifest.py --mode strict --evidence-root main=DIR --evidence-root orcid=/home/logan/scholarchain-evidence --evidence-root integration=/home/logan/scholarchain-evidence  (or one bare --evidence-root DIR once all evidence is under one directory; acquired-input completeness incl. ORCID raw evidence and byte-for-byte re-minimisation, explicit acquisition states, terms evidence; since 0.10.0 also the integration inputs: backup SHA256SUMS, frozen inventory == evidence directory, ledgers and counts)",
     "deployment": "python3 -I datasets/scripts/validate_manifest.py --mode deployment (same --evidence-root arguments)  (strict plus resolved infrastructure values, e.g. the raw bucket)",
-    "self_tests": "python3 -I datasets/scripts/test_validators.py --work-dir DIR_OUTSIDE_REPO --evidence-root main=DIR --evidence-root orcid=/home/logan/scholarchain-evidence",
+    "self_tests": "python3 -I datasets/scripts/test_validators.py --work-dir DIR_OUTSIDE_REPO --evidence-root main=DIR --evidence-root orcid=/home/logan/scholarchain-evidence --evidence-root integration=/home/logan/scholarchain-evidence",
     "samples": "python3 -I datasets/scripts/validate_samples.py",
     "scripts": "bash datasets/scripts/check_scripts.sh",
     "checksums": "(cd datasets && sha256sum -c checksums/SHA256SUMS)",
@@ -234,7 +234,8 @@
         "dblp disambiguates homonyms with numeric suffixes (e.g. '0001'); disambiguation errors exist.",
         "Coverage is computer science only; venue coverage and DOI availability vary.",
         "The acquired subset is ordered by dblp key, which favours keys beginning with digits (first-author homonym numbers such as 0001); it is not representative.",
-        "The acquired subset is SPARQL JSON (RDF), not native dblp XML. It is NOT evidence that native DBLP XML parsing has been tested."
+        "The acquired subset is SPARQL JSON (RDF), not native dblp XML. It is NOT evidence that native DBLP XML parsing has been tested.",
+        "(0.10.0) The integration input dblp-xml-integration-kdd-2021-2023 IS native dblp XML (1,580 records selected from the pinned 2026-11-01 release); it was consumed by Hadoop ingest run run-bbfdae08-d9f6-4f13-863a-3ad75a25e919. It is an integration sample only (conf/kdd/ key prefix, 2021-2023), not representative and not the course's final scale."
       ],
       "validation_commands": [
         "python3 -I datasets/scripts/validate_samples.py",
@@ -279,7 +280,7 @@
           "id": "dblp-native-xml-sample",
           "role": "native_format_sample",
           "acquisition_state": "not_acquired",
-          "reason": "Native dblp XML could not be retrieved by script: dblp.org/rec/<key>.xml answered scripted GETs with a bot challenge, and the release dump is a human-run 1.03 GB download.",
+          "reason": "Native dblp XML could not be retrieved by script: dblp.org/rec/<key>.xml answered scripted GETs with a bot challenge, and the release dump is a human-run 1.03 GB download. Note (0.10.0): the 15-key extraction of this route was not run; native XML of the pinned release is held only as the integration input dblp-xml-integration-kdd-2021-2023.",
           "route": "pinned monthly release plus deterministic key-list extraction (smallest reproducible official route)",
           "human_command_block": "bash <<'HUMAN_RUN'\nREPO=/home/logan/projects/cs441-scholarchain\nset -euo pipefail\ntest -d \"$REPO/datasets/scripts\" || { echo \"apply the Phase 3 candidate to the repository first\" >&2; exit 1; }\nDEST=/home/logan/scholarchain-evidence/dblp-release\nbash \"$REPO/datasets/scripts/fetch-dblp-release.sh\" --execute --dest \"$DEST\" --max-bytes 1200000000\ncd \"$DEST\" || exit 1\n# Publisher checksum (MD5 is the only checksum dblp/DROPS publishes). Use only the first 32 characters of the\n# .md5 file and pair them with the dated file name, so the file name written inside .md5 does not matter.\ntest \"$(cut -c1-32 dblp-2026-11-01.xml.gz.md5)\" = 18ad5db59592406ec74289975c4b44cb\necho \"$(cut -c1-32 dblp-2026-11-01.xml.gz.md5)  dblp-2026-11-01.xml.gz\" | md5sum -c -\n# Local record only: the .sha256 was written by fetch-dblp-release.sh from the downloaded bytes.\n# It proves only that the file is unchanged since download; it is not a publisher checksum.\nsha256sum -c dblp-2026-11-01.xml.gz.sha256\n# Bounded extraction: the 15 keys of the acquired SPARQL subset, at most 15 records and 1,000,000 output bytes.\ngzip -dc dblp-2026-11-01.xml.gz | python3 -I \"$REPO/datasets/scripts/extract_dblp_sample.py\" --dtd \"$DEST/dblp.dtd\" --keys-from-sparql \"$REPO/datasets/samples/dblp/dblp-kdd2023-works.sparql.json\" --max-records 15 --max-output-bytes 1000000 --out \"$DEST/dblp-kdd2023-native.xml\"\nsha256sum dblp-kdd2023-native.xml\nHUMAN_RUN",
           "human_command_notes": [
@@ -298,7 +299,7 @@
           "id": "dblp-release-2026-11-01",
           "role": "bulk_snapshot",
           "acquisition_state": "not_acquired",
-          "reason": "Optional full release; a human-run download. Not a prerequisite for accepting the subset.",
+          "reason": "Optional full release; a human-run download. Not a prerequisite for accepting the subset. Note (0.10.0): the same file (MD5 18ad5db59592406ec74289975c4b44cb) was downloaded on 2026-11-15 as part of dblp-xml-integration-kdd-2021-2023 and is recorded there (it stays in that evidence directory); this entry remains the documented full-release route, and no full-release ingestion has been performed.",
           "route": "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2026/dblp-2026-11-01.xml.gz",
           "acquisition_command": "bash datasets/scripts/fetch-dblp-release.sh --execute --dest DIR_OUTSIDE_REPO (HUMAN-RUN; dry-run by default)",
           "publisher_reported": {
@@ -313,6 +314,132 @@
             "schema_doi": "10.4230/dblp.xml.dtd.2023-06-28",
             "evidence": ["dblp-release-2026-11-01", "dblp-release-index"],
             "rolling_dump_listing": "https://dblp.org/xml/dblp.xml.gz listed 2026-11-05 23:36, 1.0G, MD5 643ee4f925705373fea4209ec9275af2 (evidence dblp-xml-index, dblp-md5); a rolling daily dump, not the pinned release"
+          }
+        },
+        {
+          "id": "dblp-xml-integration-kdd-2021-2023",
+          "role": "integration_subset",
+          "acquisition_state": "acquired",
+          "acquisition_record": "Recorded in manifest 0.10.0 (Phase 6 corrective repair-01, code-review finding M4) from the evidence, re-verified by dataset-engineer on 2026-11-24 (backup SHA256SUMS full check, live directory == frozen inventory, release SHA-256 and MD5 recomputed, read-only gate re-run byte-identical to the backed-up gate log). Manifest 0.9.0 still said not_acquired; that state was stale since the human run of 2026-11-15.",
+          "integration_only": "INTEGRATION SAMPLE ONLY: not a scale rung (not size_10k / size_100k) and not the course's final scale (>= 100,000 DBLP works, >= 1,000,000 edges).",
+          "route": "pinned release https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2026/dblp-2026-11-01.xml.gz with its DTD https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2023/dblp-2023-06-28.dtd (the SPARQL route is not implemented, HA10)",
+          "acquisition_command": "python3 -I datasets/scripts/acquire_dblp_release.py --execute --evidence-root /home/logan/scholarchain-evidence --date YYYYMMDD, then python3 -I datasets/scripts/derive_dblp_selection.py --evidence-dir EVIDENCE_DIR --execute (HUMAN-RUN; both dry-run by default)",
+          "retrieval": {
+            "retrieved_utc": "2026-11-15T17:58:39Z",
+            "last_request_utc": "2026-11-15T17:58:41Z",
+            "completed_utc": "2026-11-15T18:00:35Z",
+            "selection_created_utc": "2026-11-15T18:10:33Z",
+            "endpoint": "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/",
+            "method": "4 serial HTTPS GETs (2 .md5 files, DTD, release), no redirects followed, byte caps; publisher MD5 of the downloaded bytes enforced before the local SHA-256 was recorded (release/release-provenance.json, release/PROVENANCE.tsv); no credentials",
+            "script": "acquire_dblp_release.py --execute --date 20261115, then derive_dblp_selection.py --execute (handoff steps 1-2)",
+            "run_by": "the human, in their own terminal, 2026-11-15 (the scripts refuse --execute in agent sessions). Source: the human-run results verified read-only by the orchestrator under HA11 (recovery record p6-plan/41-successor-candidate-c7.md, section 'HA11 (2026-11-15): human-run results verified read-only'); the evidence directory itself is the primary record.",
+            "tool_sha256": {
+              "scripts/acquire_dblp_release.py": "93ed04cd2185a0652cf7c95d4680b791ea236bb5fbf7f5daf324af3068f5ab19",
+              "scripts/derive_dblp_selection.py": "9969a83cd15e079959edda7d4a240d24d22c8d1dfb7fa674c2a489a5b2b650fa",
+              "scripts/lib/integration_common.py": "4567008c2bc141ae7fae3c31decbf859ce157aae514adf51b86042c0e265842e",
+              "note": "as recorded in release-provenance.json / selection-provenance.json (python 3.10.12, expat 2.4.7). acquire_dblp_release.py was changed in manifest 0.10.0 (finding m2: no personal default for --evidence-root; behaviour with --evidence-root unchanged), so its current SHA-256 differs from the acquiring version; the acquiring version is the blob in candidate commit 59df25f."
+            },
+            "selection_parameters": {
+              "rule": "selection_rule of this entry: conf/kdd/ key prefix, <inproceedings>, no publtype, exactly one year 2021..2023, at least one DOI <ee> normalizing under the core rule",
+              "years": [2021, 2022, 2023],
+              "span_decision": "2021-2023 (fallback to 2022-2023 not applied: actual xml + dtd + orcid 1,022,159 bytes at selection; final gate 14,038,761 of 16,777,216 bytes)",
+              "selection_report": "dblp/selection-report.json (sha256 f653e0969e2f631fd60b783af5d718eb3bf7f0249f96dbb8e825ea73e936d7dd)"
+            }
+          },
+          "observed": {
+            "bytes": 1116155952,
+            "bytes_note": "sum of the 4 downloaded files (release 1,116,142,729 + DTD 13,134 + 57 + 32)",
+            "record_count": 1580,
+            "record_unit": "selected dblp records (works): 482 (2021) + 534 (2022) + 564 (2023)",
+            "additional_counts": {
+              "release_records_seen_total": 13073341,
+              "release_decompressed_bytes": 5388599889,
+              "release_decompressed_sha256": "c732ecd43ec2782f7bab9c22921cdae7b908f38db871ed49517020b89cf99412",
+              "in_scope_records_conf_kdd": 9575,
+              "excluded_total": 7995,
+              "excluded_by_reason": {"year_out_of_range": 7971, "doi_none": 18, "element_proceedings": 6},
+              "selected_by_year": {"2021": 482, "2022": 534, "2023": 564},
+              "distinct_seed_dois": 1580,
+              "selected_xml_bytes": 997567,
+              "dtd_general_entities": 65
+            }
+          },
+          "provenance_file": "release/PROVENANCE.tsv",
+          "downloads": [
+            {"path": "release/dblp-2026-11-01.xml.gz.md5", "request_url": "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2026/dblp-2026-11-01.xml.gz.md5", "retrieved_utc": "2026-11-15T17:58:39Z", "http_status": 200, "bytes": 57, "md5": "3411744733a88f149e8ce0895650fe60", "sha256": "279fefd10bc56968410ee2981eee33ad3d475f636a380a8096911f53bed5c965"},
+            {"path": "release/dblp-2023-06-28.dtd.md5", "request_url": "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2023/dblp-2023-06-28.dtd.md5", "retrieved_utc": "2026-11-15T17:58:39Z", "http_status": 200, "bytes": 32, "md5": "9a9d4ddc026628ca239258cf6305ffca", "sha256": "d0627bfe2aff5f688d2eb3924b79522ea7642eff1dc52ef361318ffa997bbf53"},
+            {"path": "release/dblp-2023-06-28.dtd", "request_url": "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2023/dblp-2023-06-28.dtd", "retrieved_utc": "2026-11-15T17:58:40Z", "http_status": 200, "bytes": 13134, "md5": "96e4283e71886dec2173718957293648", "sha256": "03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d"},
+            {"path": "release/dblp-2026-11-01.xml.gz", "request_url": "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2026/dblp-2026-11-01.xml.gz", "retrieved_utc": "2026-11-15T17:58:41Z", "http_status": 200, "bytes": 1116142729, "md5": "18ad5db59592406ec74289975c4b44cb", "sha256": "0376ad019b216553faff0a14e1757b2d4c7a3b84c1beacf0511ef83695211b18"}
+          ],
+          "publisher_checksum_match": "release MD5 18ad5db59592406ec74289975c4b44cb and DTD MD5 96e4283e71886dec2173718957293648 equal the pinned publisher values and the served .md5 files (recomputed with md5sum on 2026-11-24)",
+          "derived_files": [
+            {"path": "dblp/dblp-kdd-2021-p001.xml", "bytes": 276798, "records": 482, "sha256": "f6a9dccb63d1e242597676a045394caa07c40b62a9cab875c1c3aed08aaef013"},
+            {"path": "dblp/dblp-kdd-2022-p001.xml", "bytes": 310090, "records": 534, "sha256": "36c5563d2652961029d27178e49cfa200d255b6ce1be6f842d9f9bc9a9ee5a23"},
+            {"path": "dblp/dblp-kdd-2023-p001.xml", "bytes": 410679, "records": 564, "sha256": "9335c1393031359dc9cef39a8545b178ecb53989539cacfe27f0e5e1872f87da"},
+            {"path": "dblp/dblp-2023-06-28.dtd", "bytes": 13134, "sha256": "03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d"},
+            {"path": "dblp/selected-records.tsv", "bytes": 241575, "sha256": "9a6e9b48d0d47e9e86d2fc21cde1e0ce26c1620bc454e43e78b8f767437a908f"},
+            {"path": "dblp/selection-exclusions.tsv", "bytes": 466716, "sha256": "b84b3b6d69da7b1dd7f92b4219f574e1e31354c6ecc9103c8985578f760bc977"},
+            {"path": "dblp/selection-report.json", "bytes": 14346, "sha256": "f653e0969e2f631fd60b783af5d718eb3bf7f0249f96dbb8e825ea73e936d7dd"},
+            {"path": "dblp/selection-provenance.json", "bytes": 1641, "sha256": "1494dbcd6214e4aa99d78b9004654174a13a538b35e608b9920eddb7d2dd9c39"},
+            {"path": "seeds/seed-dois.tsv", "bytes": 81920, "sha256": "f6b3fc71db9ed9ee4b4af103abcae80f17e4eeb93e8309f69acd1d17d599c341"},
+            {"path": "seeds/request-dois.tsv", "bytes": 78763, "sha256": "effb8ca56075d7d0fcc67bab0ded22488f64ceb0f7d0289fd83352c790d3fdda"},
+            {"path": "release/release-provenance.json", "bytes": 6194, "sha256": "f0d4b876e1fbd3bfa17acd09c16cd5f6558897c4f18f2c8c0341bd9213482117"},
+            {"path": "hadoop-input-2021-2023/gate-report.json", "bytes": 1394451, "sha256": "957061b6781009d30f6323701789fe86ea6366a7fd1bdbf7b0c0f295570355cc"},
+            {"path": "hadoop-input-2021-2023/run.conf", "bytes": 5478, "sha256": "9515eec5530d9426614639cfb801cd9d541e23e3d694c38b8691f0d43e6eac8d"},
+            {"path": "hadoop-input-2021-2023/input-files.tsv", "bytes": 5791, "sha256": "f953e7feb0a033b74c76b0713afdbef156f3213a60044bbb73e3bd5a148f5910"}
+          ],
+          "count_source": {"path": "dblp/selection-report.json", "json_path": ["counts", "selected_total"]},
+          "external_evidence": {
+            "root": "integration",
+            "dir": "integration-kdd-2021-2023-20261115",
+            "absolute_dir_at_recording": "/home/logan/scholarchain-evidence/integration-kdd-2021-2023-20261115",
+            "file_count": 3254,
+            "backup_dir": "integration-kdd-2021-2023-20261115-backup",
+            "sha256sums_sha256": "e49b1517ac170ca164831ab92c6effaa25cb4d390a17fed26156e36b2085e3d2",
+            "inventory": {"path": "manifests/frozen-inventory.sha256", "sha256": "ae21c49f1dbfb7ed1e2b0f5028576f132476998137356a3f5916b425865c480a"},
+            "backup_content": "evidence.tar (1,170,114,560 bytes, sha256 cc63688e5830d949e271f76ef43667d1a6a10dfaee3248a06763639b5254b63d) plus manifests/ (frozen inventory, modes, before/after/final source lists, companion gate log 9ad0aa50...9031, verification JSON a7c41a0f...e4ee, ikdd_verify.py); read-only; made by the human with work/bin/backup-ikdd-20261115.sh (sha256 45a3ac6d...0cd98 per plan 42)",
+            "shared_with": ["openalex/openalex-api-integration-kdd-2021-2023", "crossref/crossref-api-integration-kdd-2021-2023"],
+            "verification_2026_11_24": "dataset-engineer, read-only: sha256sum -c of the backup SHA256SUMS: 18/18 OK; live directory: 3254 files, sha256sum -c of the frozen inventory: 0 failures, no extra file, no symlink; validate_integration_evidence.py dry run (candidate tooling): GATE PASS, output byte-identical to manifests/companion-d91-ikdd-gate-readonly.log; directory unchanged before/after."
+          },
+          "license_evidence": ["dblp-readme", "dblp-release-2026-11-01"],
+          "license_note": "CC0 1.0 (release-provenance.json records licence 'CC0 1.0'; datasets.dblp.license). Redistribution permitted; the release and selection files are kept outside Git because of size, not licence.",
+          "samples_note": "No committed sample: the release (1.1 GB) and the selected XML stay in the evidence directory; the Phase 3 committed DBLP sample (samples/dblp) is unchanged and is not this input.",
+          "downstream_runs": [
+            {"run_id": "run-bbfdae08-d9f6-4f13-863a-3ad75a25e919", "step": "hadoop.ingest", "code_revision": "f43785e345a86c77c5b63f03dbae86e879c5fbab", "input_check": "its run-manifest.json names 43 inputs (4 DBLP, 33 OpenAlex, 5 Crossref, 1 ORCID); all 43 checksums equal the frozen inventory (checked 2026-11-24)"},
+            {"run_id": "run-edec792d-501d-4066-a575-49ec3d250b0b", "step": "hadoop.derive", "parent": "run-bbfdae08-d9f6-4f13-863a-3ad75a25e919"}
+          ],
+          "downstream_runs_custody": "run outputs under the recovery work directory runs/ikdd-01/hadoop/ (136 files == review/ikdd-01-hadoop-before-c8tests.sha256, sha256 c30686f3...1a73, sha256sum -c OK on 2026-11-24); informational, not validated by this manifest",
+          "selection_rule": {
+            "scope": "top-level records whose key attribute starts with conf/kdd/ (dblp key prefix); equivalence with dblp stream conf/kdd or any SPARQL result is NOT claimed",
+            "selected_iff": ["exactly one <year>, 4 ASCII digits, 2021..2023 (dblp publication year)", "element <inproceedings>", "key conf/kdd/<id> (3 segments)", "no publtype attribute", "at least one <ee> with a doi.org / dx.doi.org resolver prefix whose DOI normalizes under the core rule"],
+            "exclusion_reasons_in_order": ["year_missing", "year_multiple", "year_malformed", "year_out_of_range", "element_<name>", "key_shape", "publtype_<value>", "doi_none", "doi_malformed_only"],
+            "research_paper_meaning": "an <inproceedings> record without publtype under conf/kdd/; keynote abstracts, tutorials or workshop papers filed that way are not distinguishable in dblp XML and are kept (counts per crossref volume and page-count class reported)",
+            "several_dois": "record kept once; every valid DOI is a seed; malformed extra DOI links listed",
+            "fallback": "complete 2022-2023 set only if the ACTUAL bytes of 2021-2023 do not fit the 16 MiB aggregate limit (derivation: xml + dtd + orcid; final gate: every selected file); otherwise stop. No count truncation, no sampling, no 2020 expansion, no hidden exclusions."
+          },
+          "limits": {
+            "hadoop_max_input_bytes_total": 16777216,
+            "hadoop_max_envelope_bytes_per_file": 1048576,
+            "hadoop_max_record_bytes": 1048576,
+            "hadoop_max_prolog_bytes": 65536,
+            "hadoop_max_dtd_bytes": 1048576,
+            "xml_max_decompressed_bytes_read": 10000000000,
+            "xml_max_any_record_bytes": 16777216,
+            "xml_max_element_depth": 32,
+            "dtd_entity_rule": "every general entity a single character reference; external entities and an internal DTD subset refused; undeclared entities stop the run",
+            "download_caps": "release 1,150,000,000 B; DTD 65,536 B; each .md5 4,096 B"
+          },
+          "evidence_dir_planned": "/home/logan/scholarchain-evidence/integration-kdd-2021-2023-YYYYMMDD[-N]/ (-N, N >= 2, only for a repeated download on the same day; release/, dblp/, seeds/; outside Git; never overwritten). Actual: integration-kdd-2021-2023-20261115 (external_evidence).",
+          "validation_command": "python3 -I datasets/scripts/validate_integration_evidence.py --evidence-dir EVIDENCE_DIR [--execute]",
+          "test_command": "python3 -I datasets/scripts/test_integration_tooling.py --work-dir DIR_OUTSIDE_REPO",
+          "publisher_reported": {
+            "release_ref": "dblp-release-2026-11-01 (this list)",
+            "dtd_doi": "10.4230/dblp.xml.dtd.2023-06-28",
+            "dtd_file": "dblp-2023-06-28.dtd",
+            "dtd_filesize_text": "12 kB",
+            "dtd_md5": "96e4283e71886dec2173718957293648",
+            "dtd_md5_url_assumed": "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2023/dblp-2023-06-28.dtd.md5 (beside the file, like the release .md5; not observed at preparation time). Observed at acquisition: served with HTTP 200, 32 bytes, content = the pinned DTD MD5 without a file name (downloads, this entry).",
+            "source": "orchestrator documentation check 2026-11-15 (documentation pages only); not yet saved under terms_evidence (open item integration-dtd-evidence)"
           }
         }
       ],
@@ -412,6 +539,64 @@
             "release_cadence": "quarterly; each release replaces the bucket contents in place",
             "evidence": ["openalex-release-notes", "openalex-works-manifest", "openalex-sync", "openalex-snapshot"]
           }
+        },
+        {
+          "id": "openalex-api-integration-kdd-2021-2023",
+          "role": "integration_subset",
+          "acquisition_state": "acquired",
+          "acquisition_record": "Recorded in manifest 0.10.0 (Phase 6 corrective repair-01, finding M4) from the evidence ledger openalex/requests.jsonl, re-verified 2026-11-24 (every body SHA-256 and size against the ledger and the frozen inventory). Manifest 0.9.0 said not_acquired; that state was stale.",
+          "integration_only": "INTEGRATION SAMPLE ONLY: not a scale rung and not the course's final scale.",
+          "retrieval": {
+            "retrieved_utc": "2026-11-15T18:12:13Z",
+            "last_request_utc": "2026-11-15T18:12:45Z",
+            "endpoint": "https://api.openalex.org/works",
+            "method": "keyless HTTP GET, single page per DOI batch (no api_key, no mailto), concurrency 1; request headers Accept: application/json and a generic course-project User-Agent",
+            "script": "enrich_openalex.py --evidence-dir EV --execute (handoff step 3a)",
+            "run_by": "the human, in their own terminal, 2026-11-15 (enrich_openalex.py refuses --execute in agent sessions); verified read-only by the orchestrator under HA11 (p6-plan/41-successor-candidate-c7.md section HA11)",
+            "selection_parameters": {
+              "rule": "every distinct seed DOI of dblp-xml-integration-kdd-2021-2023 (seeds/request-dois.tsv, 1,580 DOIs, sha256 effb8ca56075d7d0fcc67bab0ded22488f64ceb0f7d0289fd83352c790d3fdda), batches of at most 50 per owner year; filter=doi:<d1>|...|<dn>&per_page=100&select=id,doi,display_name,publication_year,type,ids,authorships,primary_location",
+              "batches": 33,
+              "span_years": [2021, 2022, 2023]
+            }
+          },
+          "observed": {
+            "bytes": 9603670,
+            "bytes_note": "sum of the 33 accepted response bodies (= ledger body bytes)",
+            "record_count": 1575,
+            "record_unit": "OpenAlex works found (one per found DOI; duplicates 0)",
+            "requests": 33,
+            "accepted": 33,
+            "doi_not_found": 5,
+            "doi_not_found_list": ["10.1145/3580305.3599331", "10.1145/3580305.3599416", "10.1145/3580305.3599526", "10.1145/3580305.3599541", "10.1145/3580305.3599951"],
+            "outcomes": "33 x HTTP 200 accepted, first attempt each; 0 quarantined, 0 retries, 0 transport errors, 0 truncated bodies, no recovery events",
+            "snapshot_label": "openalex-api-by-dblp-doi-20261115"
+          },
+          "ledger": {"path": "openalex/requests.jsonl", "bytes": 317652, "sha256": "877d5fd14ad852fa79c1be6b2921bc569f60ef840992e7e9eca09e3ab8188b86", "allowed_outcomes": [["accepted", 200]], "bodies": "openalex/accepted/<unit>-a01.json (+ .meta.json), 33 bodies, each SHA-256 recorded in the ledger and in the frozen inventory"},
+          "count_source": {"path": "hadoop-input-2021-2023/gate-report.json", "json_path": ["openalex", "found"]},
+          "external_evidence": {
+            "root": "integration",
+            "dir": "integration-kdd-2021-2023-20261115",
+            "absolute_dir_at_recording": "/home/logan/scholarchain-evidence/integration-kdd-2021-2023-20261115",
+            "file_count": 3254,
+            "backup_dir": "integration-kdd-2021-2023-20261115-backup",
+            "sha256sums_sha256": "e49b1517ac170ca164831ab92c6effaa25cb4d390a17fed26156e36b2085e3d2",
+            "inventory": {"path": "manifests/frozen-inventory.sha256", "sha256": "ae21c49f1dbfb7ed1e2b0f5028576f132476998137356a3f5916b425865c480a"},
+            "shared_with": ["dblp/dblp-xml-integration-kdd-2021-2023", "crossref/crossref-api-integration-kdd-2021-2023"]
+          },
+          "license_evidence": ["openalex-license", "openalex-pricing"],
+          "license_note": "CC0 1.0 (datasets.openalex.license). Raw bodies kept outside Git (sample custody), not for licence reasons.",
+          "samples_note": "No committed sample: the 33 raw bodies stay in the evidence directory and enter Hadoop from there (run.conf); the Phase 3 committed OpenAlex sample is unchanged and is not this input.",
+          "downstream_runs": [{"run_id": "run-bbfdae08-d9f6-4f13-863a-3ad75a25e919", "step": "hadoop.ingest", "input_check": "33 OPENALEX run-manifest inputs equal the inventory"}],
+          "reason_0_9_0": "PREPARED ONLY (HA10 items 3-4) - superseded by the acquisition record above.",
+          "route": "GET https://api.openalex.org/works?filter=doi:<d1>|...|<dn>&per_page=100&select=id,doi,display_name,publication_year,type,ids,authorships,primary_location (keyless; no api_key, no mailto)",
+          "acquisition_command": "python3 -I datasets/scripts/enrich_openalex.py --evidence-dir EVIDENCE_DIR --execute (HUMAN-RUN; dry-run by default; resumable)",
+          "request_rules": {
+            "batch": "at most 50 DOIs (documented maximum 100 values per filter), cut per owner year in (owner_year, first_key, doi) order; layout only",
+            "completeness": "accepted only if meta.count <= 100, len(results) == meta.count, every result DOI in the batch, body <= 1 MiB; otherwise the response is quarantined and the batch split in halves (one-DOI batch: stop); unexpected DOI, invalid JSON or shape: stop",
+            "pacing": ">= 1 s between request starts, concurrency 1; stop when X-RateLimit-Remaining <= 0; 429 honours Retry-After (<= 600 s), 5xx/transport 30/60/120 s, at most 3 retries",
+            "caps": "cumulative 300 requests, 134,217,728 bytes; 4,194,304 bytes per response"
+          },
+          "evidence_dir_planned": "EVIDENCE_DIR/openalex/ (requests.jsonl, accepted/, quarantine/; raw bodies verbatim; outside Git)"
         }
       ],
       "owner_agent": "dataset-engineer"
@@ -512,6 +697,65 @@
             "record_count_text": "nearly 180 million records",
             "evidence": ["crossref-pdf", "crossref-pdf-2026-notes", "crossref-pdf-2026-landing"]
           }
+        },
+        {
+          "id": "crossref-api-integration-kdd-2021-2023",
+          "role": "integration_subset",
+          "acquisition_state": "acquired",
+          "acquisition_record": "Recorded in manifest 0.10.0 (Phase 6 corrective repair-01, finding M4) from the evidence ledger crossref/requests.jsonl, re-verified 2026-11-24 (every body SHA-256 and size against the ledger and the frozen inventory). Manifest 0.9.0 said not_acquired; that state was stale.",
+          "integration_only": "INTEGRATION SAMPLE ONLY: not a scale rung and not the course's final scale.",
+          "retrieval": {
+            "retrieved_utc": "2026-11-15T18:13:45Z",
+            "last_request_utc": "2026-11-15T18:40:05Z",
+            "endpoint": "https://api.crossref.org/works/",
+            "method": "HTTP GET per DOI, public pool (response header x-api-pool public-single), no mailto, no token, concurrency 1; request headers Accept: application/json and a generic course-project User-Agent",
+            "script": "enrich_crossref.py --evidence-dir EV --execute (handoff step 3b)",
+            "run_by": "the human, in their own terminal, 2026-11-15 (enrich_crossref.py refuses --execute in agent sessions); verified read-only by the orchestrator under HA11 (p6-plan/41-successor-candidate-c7.md section HA11)",
+            "selection_parameters": {
+              "rule": "one GET https://api.crossref.org/works/<doi> per distinct seed DOI of dblp-xml-integration-kdd-2021-2023 (seeds/request-dois.tsv, 1,580 DOIs, sha256 effb8ca56075d7d0fcc67bab0ded22488f64ceb0f7d0289fd83352c790d3fdda)",
+              "span_years": [2021, 2022, 2023]
+            }
+          },
+          "observed": {
+            "bytes": 25643864,
+            "bytes_note": "sum of the 1,580 response bodies (1,574 accepted + 6 not-found) = ledger body bytes",
+            "record_count": 1574,
+            "record_unit": "Crossref works accepted (HTTP 200, message-type work, DOI equal to the request)",
+            "requests": 1580,
+            "accepted": 1574,
+            "not_found": 6,
+            "doi_not_found_list": ["10.1145/3580305.3599331", "10.1145/3580305.3599416", "10.1145/3580305.3599498", "10.1145/3580305.3599526", "10.1145/3580305.3599541", "10.1145/3580305.3599951"],
+            "outcomes": "1,574 x HTTP 200 accepted and 6 x HTTP 404 not found, first attempt each; 0 quarantined, 0 retries, 0 transport errors, 0 truncated bodies, no recovery events",
+            "missing_source_records": "6 DBLP works (all 2023) lack a Crossref record; 5 of them also lack an OpenAlex record (OpenAlex-missing is a subset of Crossref-missing); the DBLP works are retained",
+            "hadoop_envelopes": "5 envelope files hadoop-input-2021-2023/crossref/crossref-works-<year>-eNNN.json built by the gate (Phase 3 field list, no abstracts or references), listed in hadoop-input-2021-2023/input-files.tsv",
+            "snapshot_label": "crossref-api-by-dblp-doi-20261115"
+          },
+          "ledger": {"path": "crossref/requests.jsonl", "bytes": 2421225, "sha256": "01288d7cbda97a8a654815e48dd331a279d11ed015829c185ec6f25bc51fa5ba", "allowed_outcomes": [["accepted", 200], ["notfound", 404]], "bodies": "crossref/accepted/<unit>-a01.json and crossref/notfound/<unit>-a01.json (+ .meta.json), 1,580 bodies, each SHA-256 recorded in the ledger and in the frozen inventory"},
+          "count_source": {"path": "hadoop-input-2021-2023/gate-report.json", "json_path": ["crossref", "accepted"]},
+          "external_evidence": {
+            "root": "integration",
+            "dir": "integration-kdd-2021-2023-20261115",
+            "absolute_dir_at_recording": "/home/logan/scholarchain-evidence/integration-kdd-2021-2023-20261115",
+            "file_count": 3254,
+            "backup_dir": "integration-kdd-2021-2023-20261115-backup",
+            "sha256sums_sha256": "e49b1517ac170ca164831ab92c6effaa25cb4d390a17fed26156e36b2085e3d2",
+            "inventory": {"path": "manifests/frozen-inventory.sha256", "sha256": "ae21c49f1dbfb7ed1e2b0f5028576f132476998137356a3f5916b425865c480a"},
+            "shared_with": ["dblp/dblp-xml-integration-kdd-2021-2023", "openalex/openalex-api-integration-kdd-2021-2023"]
+          },
+          "license_evidence": ["crossref-retrieve-metadata", "crossref-rest"],
+          "license_note": "Facts, treated as public domain, abstracts excepted (datasets.crossref.license). The raw bodies are verbatim and may contain abstracts: they stay outside Git and are not redistributed; the Hadoop envelopes exclude abstracts.",
+          "samples_note": "No committed sample: the raw bodies stay in the evidence directory; Hadoop reads the gate-built envelopes from there; the Phase 3 committed Crossref sample is unchanged and is not this input.",
+          "downstream_runs": [{"run_id": "run-bbfdae08-d9f6-4f13-863a-3ad75a25e919", "step": "hadoop.ingest", "input_check": "5 CROSSREF envelope inputs of the run manifest equal the inventory"}],
+          "reason_0_9_0": "PREPARED ONLY (HA10 items 3-4) - superseded by the acquisition record above.",
+          "route": "GET https://api.crossref.org/works/<doi> (public pool; no mailto, no token); multi-DOI filter OR semantics are not documented, so no batches",
+          "acquisition_command": "python3 -I datasets/scripts/enrich_crossref.py --evidence-dir EVIDENCE_DIR --execute (HUMAN-RUN; dry-run by default; resumable)",
+          "request_rules": {
+            "accepted": "HTTP 200, status ok, message-type work, message.DOI normalizes to the requested DOI; 404 recorded as not found",
+            "pacing": "max(1 s, x-rate-limit-interval / x-rate-limit-limit) read at run time; interval must parse as <integer><ms|s|m>, otherwise stop; every HTTP 200 must carry both headers (else stop); a 404/429/5xx without them keeps the current spacing (initially 1 s); 403 stops at once; 429 honours Retry-After",
+            "caps": "cumulative 3,000 requests, 268,435,456 bytes; 2,097,152 bytes per response",
+            "envelopes": "the final gate builds hadoop crossref envelopes (message.items) with the Phase 3 field list only (abstracts and reference lists excluded), packed <= 1 MiB without splitting an item; raw bodies stay verbatim outside Git"
+          },
+          "evidence_dir_planned": "EVIDENCE_DIR/crossref/ (requests.jsonl, accepted/, notfound/, quarantine/; outside Git)"
         }
       ],
       "owner_agent": "dataset-engineer"
@@ -794,7 +1038,7 @@
   "open_items": [
     {"id": "orcid-api-terms", "owner": "human", "blocks_strict": false, "text": "RESOLVED 2026-11-08: the human accepted the ORCID Public APIs Terms of Service for this non-commercial course project and ran the bounded 10-iD retrieval."},
     {"id": "orcid-raw-evidence-custody", "owner": "human", "blocks_strict": false, "text": "Keep /home/logan/scholarchain-evidence/orcid-raw (30 raw responses, personal data) outside the repository and include it in the evidence backup; strict validation needs it as evidence root 'orcid'."},
-    {"id": "dblp-native-xml", "owner": "human", "blocks_strict": false, "text": "Run the human commands of datasets.dblp.inputs[dblp-native-xml-sample] if a native XML sample is wanted."},
+    {"id": "dblp-native-xml", "owner": "human", "blocks_strict": false, "text": "Run the human commands of datasets.dblp.inputs[dblp-native-xml-sample] if a native XML sample of the 15 Phase 3 SPARQL keys is wanted. Note (0.10.0): native dblp XML of the pinned 2026-11-01 release is now held as the integration input dblp-xml-integration-kdd-2021-2023 (1,580 conf/kdd records, 2021-2023); the 15-key extraction itself was not run."},
     {"id": "raw-bucket", "owner": "infra-engineer", "blocks_strict": false, "blocks_deployment": true, "text": "Resolve storage.rawBucket / RAW_BUCKET from Terraform outputs."},
     {"id": "evidence-backup", "owner": "human", "blocks_strict": false, "text": "Back up the evidence root (command prepared by the orchestrator; target /home/logan/scholarchain-evidence)."},
     {"id": "dblp-html-terms", "owner": "human", "blocks_strict": false, "text": "Optionally confirm in a browser that https://dblp.org/db/about/copyright.html matches the verified README.txt legal text."},
@@ -805,6 +1049,8 @@
     {"id": "er-review-heldout-seal", "owner": "human", "blocks_strict": false, "text": "Standing human rule (ruling 2026-11-09): er-review-v1 held-out labels stay in /home/logan/scholarchain-evidence/er-review-v1-labels/, are never committed or exposed during policy development, and are read only after Evaluation.verifyFreeze accepts an er-policy-freeze-v3 freeze (p0r6 configs, --adjudicator-model none-unavailable (required, SPEC 25.5), --calibration-labels, --calibration-report, freeze file in its original directory next to held-out-evaluations.jsonl). One freeze per queue version and one held-out evaluation per freeze remain human rules (SPEC 22.3)."},
     {"id": "er-review-labels-cli", "owner": "entity-resolution-engineer", "blocks_strict": false, "text": "RESOLVED 2026-11-08 (CLI review.ValidateLabels exists); description updated 2026-11-09 for ER-5, ER-5b, ER-6 and ER-7 (p0r6 configs; er-code-digest-v3; held-out readHeldOut returns completeness only; VerifiedFreeze only via Evaluation.verifyFreeze, held-out findings as aggregate counts by type, VERSION: rule removed). Still to re-check against SPEC 13.6 when the module is committed."},
     {"id": "er-review-queue-size", "owner": "human", "blocks_strict": false, "text": "RESOLVED by human ruling 2026-11-09: review-queue.jsonl (1,057,954 bytes) is accepted whole; no truncation or splitting."},
+    {"id": "integration-kdd-acquisition", "owner": "human", "blocks_strict": false, "text": "RESOLVED (recorded in 0.10.0): the human ran handoff steps 1-4 on 2026-11-15 (evidence /home/logan/scholarchain-evidence/integration-kdd-2021-2023-20261115, backup -backup with SHA256SUMS e49b1517...e3d2); dataset-engineer recorded counts, bytes and SHA-256 from the verified evidence (finding M4). Integration sample only."},
+    {"id": "integration-dtd-evidence", "owner": "human", "blocks_strict": false, "text": "PARTLY RESOLVED in 0.10.0: the DTD .md5 file IS served beside the DTD (observed at acquisition 2026-11-15: HTTP 200, 32 bytes, the pinned MD5 96e4283e71886dec2173718957293648); the DTD bytes match that MD5. Still open: save the DTD landing page (DOI 10.4230/dblp.xml.dtd.2023-06-28) under terms_evidence."},
     {"id": "er-review-orcid-reuse", "owner": "human", "blocks_strict": false, "text": "RESOLVED by human ruling 2026-11-09: local reuse of the already approved minimised ORCID sample authorised for this review exercise (8 ORCID person sides from 6 records; names, 5 sides with employment organisation names, 2 sides with claimed work DOIs; ORCID iDs asserted by DBLP 230 / OpenAlex 105 / Crossref 87 sides are source assertions); no new acquisition, no extra personal-data fields, no broader public redistribution; raw ORCID evidence stays outside Git. Inventory: README section 5.1."}
   ],
   "change_log": [
@@ -813,6 +1059,8 @@
     {"version": "0.2.0", "date": "2026-11-08", "text": "Process note (accurate record, ruling A): in the 0.2.0 pass guard-dangerous.sh blocked an inline-python Bash edit of datasets/schemas/openalex.md (crossref.md and dblp.md were part of the same edit). dataset-engineer then applied the same corrections with the Edit tool. That switch to a different tool after a hook block was NOT authorised at the time. The human's 2026-11-08 authorisation covers only the later manifest edit and does not make the earlier switch retroactively compliant. The openalex.md correction is kept for content review."},
     {"version": "0.2.1", "date": "2026-11-08", "text": "Re-review R3/R4 in scripts. The R5 manifest edit was blocked by a hook (inline-python Bash) and was not re-applied by another tool in that pass."},
     {"version": "0.4.0", "date": "2026-11-08", "text": "ORCID acquired (Edit tool; no agent contact with ORCID). The human ran sample-orcid.sh: 30 GETs, all HTTP 200, 2026-11-08T17:59:04Z to 17:59:44Z (the relayed summary said 17:59:05Z; the retrieval log shows 17:59:04Z for the first request), 1,066,945 raw bytes in /home/logan/scholarchain-evidence/orcid-raw. dataset-engineer verified all 30 raw SHA-256/sizes/URLs/statuses against the retrieval log (identical to the raw PROVENANCE.tsv), recomputed the selection, and re-minimised the raw responses to a byte-identical orcid-minimised.json (10 records, sha256 efb123d1...). Review O3: named evidence roots (main, orcid) and validator support for acquired inputs with raw evidence plus a derived sample (hashes, log, selection, terms record, record count, byte-for-byte re-minimisation)."},
+    {"version": "0.10.0", "date": "2026-11-24", "text": "Phase 6 corrective repair-01 (human-authorized corrective scope; not phase acceptance). Finding M4: the three integration inputs dblp-xml-integration-kdd-2021-2023, openalex-api-integration-kdd-2021-2023 and crossref-api-integration-kdd-2021-2023 changed from not_acquired to acquired, recorded only from evidence verified on 2026-11-24: the human run of 2026-11-15 (release downloads 17:58:39Z-18:00:35Z, selection 18:10:33Z, OpenAlex 33 requests 18:12:13Z-18:12:45Z, Crossref 1,580 requests 18:13:45Z-18:40:05Z, gate 18:41:19Z), evidence directory /home/logan/scholarchain-evidence/integration-kdd-2021-2023-20261115 (3,254 files == frozen inventory ae21c49f...480a), read-only backup -backup (SHA256SUMS e49b1517...e3d2, sha256sum -c 18/18 OK); release 1,116,142,729 bytes SHA-256 0376ad01...1b18, publisher MD5 match; 1,580 selected works; OpenAlex 1,575 found / 5 not found; Crossref 1,574 accepted / 6 not found; read-only gate re-run PASS, log byte-identical to the backed-up gate log. New evidence root integration; new validator branch check_acquired_external (validate_manifest.py) with self-tests (test_validators.py X0-X14) and m2 CLI tests (test_integration_tooling.py, 194 checks). Open items integration-kdd-acquisition RESOLVED, integration-dtd-evidence partly resolved, dblp-native-xml note. Minor m1: datasets/handoff/integration-kdd-2021-2023.md and .draft.json added to checksums/SHA256SUMS (and their status lines updated to ACQUIRED). Minor m2: acquire_dblp_release.py --evidence-root has no personal default (flag or SCHOLARCHAIN_EVIDENCE_ROOT, else exit 2; tests added); validate_manifest.py docstring example path generalised. Integration sample only, not the course's final scale."},
+    {"version": "0.9.0", "date": "2026-11-15", "text": "HA10 items 3-4 (acquisition PREPARATION only; Write/Edit tools; nothing downloaded, requested or counted): not_acquired inputs dblp-xml-integration-kdd-2021-2023, openalex-api-integration-kdd-2021-2023 and crossref-api-integration-kdd-2021-2023 with the precise XML key-prefix selection rule, request rules and limits; new human-run tools acquire_dblp_release.py, derive_dblp_selection.py, enrich_openalex.py, enrich_crossref.py, validate_integration_evidence.py (lib/integration_common.py, lib/enrichment.py), offline tests test_integration_tooling.py wired into check_scripts.sh; handoff document and draft profile rewritten; open items integration-kdd-acquisition and integration-dtd-evidence. ORCID sidecar unchanged. Integration sample only, not the course's final scale. Code review round 1 applied within 0.9.0 (not yet released): crash-safe ledger (intent lines; torn-tail and orphan recovery recorded visibly; attempt numbers from ledger and disk), http.client errors and short bodies retried as transport errors, corrected OpenAlex duplicate-work statement, empty source role fails the gate, DTD read in its own or the document's declared encoding, Java-trim year rule, first-DOI-link-malformed count, same-day retry directories -N, snapshot labels from actual retrieval days, Crossref rate headers required on every HTTP 200."},
     {"version": "0.8.0", "date": "2026-11-09", "text": "ER-7 (SPEC 25): current resolver threshold set p0r6, PROVISIONAL and not ratified (er-resolution-v1.p0r6.researcher.conf 3df703b6330ff5d92212ac78e48e509420b966226e282906865564e5beebf4ee, er-resolution-v1.p0r6.work.conf 27fb48bc0df73f198851d0b532a37193f636e13c96ea1a57d5a766298ce81b85; verified by dataset-engineer); p0..p0r5 retired in any casing, files byte-identical history; code identity er-code-digest-v3; held-out evaluation requires adjudicator none-unavailable (Adjudicator$Unavailable$). labels.reader / labels.cli, limitations and open items updated; README sections 2, 4, 7.2 (p0r6 wording only), 7.4, 7.5 updated; README section 4 now describes resolver behaviour only as provisional resolver behaviour, without restating resolver rules. er7 queue rebuild re-hashed identical. Queue files unchanged."},
     {"version": "0.7.1", "date": "2026-11-09", "text": "Human labelling ruling 2026-11-09 (second) recorded in human_rulings.review_labelling_ruling_2026_11_09_second; labels.format and README section 7.2 state it exactly; the ER-6 instruction deriving DIFFERENT from the resolver's preprint-only classification is removed; README 7.2 states that the resolver policy (p0r5 now, p0r6 in development) is PROVISIONAL and labels reflect the human's judgement only. Queue files unchanged."},
     {"version": "0.7.0", "date": "2026-11-09", "text": "ER-6 (SPEC 24.11): current threshold set p0r5 (er-resolution-v1.p0r5.researcher.conf 3133d5697f3c3bb6b0ddc1600672a0bb9f73de19d38b09e68327bbdde7e992d3, er-resolution-v1.p0r5.work.conf 0349097a5e228612eecc169aa76fbef82c5080f181b312e21d07800a18a57e47; verified by dataset-engineer); p0, p0r2, p0r3, p0r4 retired in any casing, files byte-identical history. Labelling guidance (labels.format, README 7.2): preprint-only vs publisher-DOI record -> DIFFERENT whatever the titles; two different publisher DOIs -> label what the evidence shows and note it; year or venue differences alone do not make records distinct (reading PENDING human confirmation, SPEC 20). Held-out: readHeldOut returns completeness only; full labels only inside the logged Evaluation.evaluateHeldOut; ValidateLabels held-out output unchanged. Uncommitted module hashes refreshed; er6 queue rebuild re-hashed identical. Queue files unchanged."},
@@ -830,7 +1078,8 @@
     "description": "Every evidence file is referenced as (root name, path relative to that root). The validator binds roots with --evidence-root NAME=DIR, or with a bare --evidence-root DIR that binds every root not named explicitly. Retrieved DBLP/OpenAlex/Crossref responses are committed verbatim under datasets/samples and referenced from datasets/.",
     "roots": {
       "main": {"layout": {"terms/": "saved official terms, documentation and release-listing pages", "raw/": "raw probe responses (bot-challenge pages, SPARQL service home page)"}, "used_by": "terms_evidence.items (default root)"},
-      "orcid": {"layout": {"orcid-raw/": "raw ORCID API v3.0 responses (personal data; never committed)"}, "used_by": "datasets.orcid.inputs[orcid-api-candidates].raw_evidence"}
+      "orcid": {"layout": {"orcid-raw/": "raw ORCID API v3.0 responses (personal data; never committed)"}, "used_by": "datasets.orcid.inputs[orcid-api-candidates].raw_evidence"},
+      "integration": {"layout": {"integration-kdd-2021-2023-20261115/": "acquired integration evidence (release/, dblp/, seeds/, openalex/, crossref/, hadoop-input-2021-2023/; 3,254 files; outside Git)", "integration-kdd-2021-2023-20261115-backup/": "read-only human backup: SHA256SUMS, evidence.tar, manifests/frozen-inventory.sha256"}, "used_by": "external_evidence of datasets.dblp.inputs[dblp-xml-integration-kdd-2021-2023], datasets.openalex.inputs[openalex-api-integration-kdd-2021-2023], datasets.crossref.inputs[crossref-api-integration-kdd-2021-2023] (0.10.0); at recording the human's evidence directory /home/logan/scholarchain-evidence"}
     },
     "design": "Named roots, because the evidence currently lives in two places (the terms evidence in the agent scratch area, the ORCID raw responses in the human's evidence directory). Once the human backup places terms/, raw/ and orcid-raw/ under one directory, a single bare --evidence-root DIR validates everything.",
     "custody": "Held outside the repository by the human; the ORCID raw responses are under the human's evidence directory (orcid-raw/); backup of the remaining evidence prepared by the orchestrator (open item evidence-backup). The manifest does not depend on any session path."

@@ -273,6 +273,12 @@ out="$(python3 -I "$HERE/test_minimise_orcid.py" --work-dir "$STUB/orcid-synthet
 if [[ $rc -eq 0 ]] && grep -q '^RESULT: PASS' <<<"$out"; then pass "minimise_orcid.py synthetic v3.0 fixture test: $(grep -c '^PASS' <<<"$out") checks passed"
 else fail "minimise_orcid.py synthetic fixture test (exit $rc): $(printf '%s' "$out" | grep -v '^PASS' | tail -n 3)"; fi
 
+# HA10: integration-kdd-2021-2023 tooling (acquire / derive / enrich / gate) against SYNTHETIC
+# fixtures and fake HTTP transports in the temporary $STUB directory; never the network.
+out="$(python3 -I "$HERE/test_integration_tooling.py" --work-dir "$STUB/integration-tooling" 2>&1)"; rc=$?
+if [[ $rc -eq 0 ]] && grep -q '^RESULT: PASS' <<<"$out"; then pass "integration tooling offline tests: $(grep -c '^PASS' <<<"$out") checks passed"
+else fail "integration tooling offline tests (exit $rc): $(printf '%s' "$out" | grep -v '^PASS' | tail -n 3)"; fi
+
 # ORCID selection and caps (human ruling 2026-11-08: at most 10 iDs). Dry-run only; the
 # acceptance flag is never set by this script.
 rm -f "$STUB/invoked.log"

@@ -1,0 +1,12 @@
+membershipId:STRING
+researcherId:STRING
+ref:STRING
+refKind:STRING
+sourceRecordId:STRING
+position?:INT
+joinedBy:STRING
+researcherIdentityStatus:STRING
+researcherIdentityConfidence:DOUBLE
+policyVersion:STRING
+erRunId:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "00fakejob0000001",
+    "applicationId": "00fakeapp0000001",
+    "name": "p6emr-20261101T100000Z-0000aaa1",
+    "state": "SUCCESS"
+  },
+  {
+    "id": "00fakejob0000002",
+    "applicationId": "00fakeapp0000001",
+    "name": "p6emr-20261101T110000Z-0000bbb2",
+    "state": "FAILED"
+  }
+]

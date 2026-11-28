@@ -8,7 +8,7 @@ import scholarchain.core.id.{CodePointOrder, Hashing, StableRef}
 import scholarchain.core.json.ScholarJson
 import scholarchain.core.model.*
 import scholarchain.core.validation.SourceText
-import scholarchain.entityresolution.io.{Loaded, Origin}
+import scholarchain.entityresolution.io.{DblpRoute, Loaded, Origin}
 
 /** The bytes of every output file of one queue build, in writing order. */
 final case class QueueOutput(files: Vector[(String, Array[Byte])], manifest: QueueManifest)
@@ -433,11 +433,12 @@ object SplitUnits:
 final class Contexts(in: ReviewInputs):
   // p0r7 (ER-8, m1): keys are unique (InputChecks.uniqueKeys ran before any Contexts is built);
   // uniqueMap throws rather than silently keeping one of duplicate rows
-  private val works = InputChecks.uniqueMap("dblp-sparql-extract/work", "workId", in.works)(
-    _.value.workId.value
-  )(identity)
+  private val works =
+    InputChecks.uniqueMap(in.dblpRoute.label(DblpRoute.Work), "workId", in.works)(
+      _.value.workId.value
+    )(identity)
   private val meta =
-    InputChecks.uniqueMap("dblp-sparql-extract/dblp-work-metadata", "workId", in.metadata)(
+    InputChecks.uniqueMap(in.dblpRoute.label(DblpRoute.Metadata), "workId", in.metadata)(
       _.value.workId.value
     )(identity)
   private val sourceWorks =

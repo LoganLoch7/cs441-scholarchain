@@ -132,6 +132,47 @@ object Scorer:
     )
   )
 
+  // HA18: every contribution er-score-v1 can fire is an immutable policy constant, built ONCE here
+  // (rule string and points, exactly as the per-call construction built them before) and reused
+  // by `score` for every decision, instead of a new rule string per decision. Weights, bins, bin
+  // selection (first containing bin) and order are unchanged. These vals must stay after every
+  // weight val above (object initialization order).
+  private type Fired = Vector[(FeatureRule, Vector[(Bin, Contribution)])]
+
+  // the contribution of bin `b` of `rule`: rule ID `w:<rule>:<bin label>:<signed points>`
+  private def weight(rule: String, b: Bin): Contribution =
+    Contribution(s"w:$rule:${b.label}:${sign(b.points)}", b.points)
+
+  private def fired(rules: Vector[FeatureRule]): Fired =
+    rules.map(r => r -> r.bins.map(b => b -> weight(r.feature, b)))
+
+  private val ResearcherFired: Fired = fired(Researcher)
+  private val AffiliationFired: Fired = fired(Vector(Affiliation))
+  private val WorkFired: Fired = fired(Work)
+
+  // coauthor.jaccard bins, the rule ID suffixed with the coauthor.shared tag
+  private def tagged(bins: Vector[Bin], tag: String): Vector[(Bin, Contribution)] =
+    bins.map(b => b -> Contribution(s"${weight("coauthor.jaccard", b).rule}:$tag", b.points))
+
+  private val CoauthorFired = tagged(Coauthor, s"shared>=$CoauthorSharedMin")
+  private val CoauthorSmallFired = tagged(CoauthorSmall, s"shared<$CoauthorSharedMin")
+
+  private val SameWorkRule = "work.doiEqual=1&position.absDiff"
+
+  // the same-work bonus withheld for a DUPLICATE DOI group (the bin is recorded with +0.0)
+  private def withheld(b: Bin): Contribution =
+    Contribution(s"w:$SameWorkRule:${b.label}:+0.0:doi-group-duplicate", 0.0)
+
+  // per same-work bin: the regular contribution and the withheld-bonus form
+  private val SameWorkFired: Vector[(Bin, Contribution, Contribution)] =
+    SameWorkPosition.map(b => (b, weight(SameWorkRule, b), withheld(b)))
+
+  // every constant contribution (tests: equal to the per-call formula)
+  private[resolve] def constantContributions: Vector[Contribution] =
+    val weights = (ResearcherFired ++ AffiliationFired ++ WorkFired).flatMap(_._2.map(_._2))
+    val coauthor = (CoauthorFired ++ CoauthorSmallFired).map(_._2)
+    weights ++ coauthor ++ SameWorkFired.flatMap((_, c, d) => Vector(c, d))
+
   private def render(rules: Vector[FeatureRule]): Vector[String] =
     rules.flatMap(r => r.bins.map(b => s"${r.feature}:${b.label}:${b.points}"))
 
@@ -165,46 +206,29 @@ object Scorer:
       doiGroupDuplicate: Boolean = false
   ): Score =
     val contributions = Vector.newBuilder[Contribution]
-    def apply(rules: Vector[FeatureRule]): Unit =
-      rules.foreach { r =>
+    def apply(rules: Fired): Unit =
+      rules.foreach { (r, bins) =>
         f.get(r.feature).foreach { v =>
-          r.bins.find(_.contains(v)).foreach { b =>
-            contributions += Contribution(s"w:${r.feature}:${b.label}:${sign(b.points)}", b.points)
-          }
+          bins.find(_._1.contains(v)).foreach((_, c) => contributions += c)
         }
       }
     kind match
       case CandidateEntityKind.RESEARCHER =>
-        apply(Researcher)
-        apply(Vector(Affiliation))
+        apply(ResearcherFired)
+        apply(AffiliationFired)
         f.get("coauthor.jaccard").foreach { v =>
           val big = f.get("coauthor.shared").exists(_ >= CoauthorSharedMin)
-          val (bins, tag) =
-            if big then (Coauthor, s"shared>=$CoauthorSharedMin")
-            else (CoauthorSmall, s"shared<$CoauthorSharedMin")
-          bins.find(_.contains(v)).foreach { b =>
-            contributions += Contribution(
-              s"w:coauthor.jaccard:${b.label}:${sign(b.points)}:$tag",
-              b.points
-            )
-          }
+          val bins = if big then CoauthorFired else CoauthorSmallFired
+          bins.find(_._1.contains(v)).foreach((_, c) => contributions += c)
         }
         if f.get("work.doiEqual").contains(1.0) then
           f.get("position.absDiff").foreach { d =>
-            SameWorkPosition.find(_.contains(d)).foreach { b =>
-              if doiGroupDuplicate && b.points > 0 then
-                contributions += Contribution(
-                  s"w:work.doiEqual=1&position.absDiff:${b.label}:+0.0:doi-group-duplicate",
-                  0.0
-                )
-              else
-                contributions += Contribution(
-                  s"w:work.doiEqual=1&position.absDiff:${b.label}:${sign(b.points)}",
-                  b.points
-                )
+            SameWorkFired.find(_._1.contains(d)).foreach { (b, regular, held) =>
+              if doiGroupDuplicate && b.points > 0 then contributions += held
+              else contributions += regular
             }
           }
-      case CandidateEntityKind.WORK => apply(Work)
+      case CandidateEntityKind.WORK => apply(WorkFired)
     val cs = contributions.result()
     val raw = Similarity.round6(Base + cs.map(_.points).sum)
     Score(raw, sigmoid(raw), cs)

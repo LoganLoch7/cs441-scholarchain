@@ -1,0 +1,8 @@
+window:STRUCT<windowKey:STRING,startYear:INT,endYear:INT,inclusionRule:STRING,label:STRING>
+canonicalWorks:LONG
+worksInWindow:LONG
+excludedUnknownYear:LONG
+worksOutsideWindow:LONG
+duplicateWorkLinesRemoved:LONG
+dataScope:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

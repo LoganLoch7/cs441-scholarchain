@@ -19,10 +19,17 @@ def module(id: String, dir: String): Project =
 // Module graph (CLAUDE.md): core <- hadoop, entity-resolution, spark, storage, rag;
 // core, storage, rag <- services. graphCheck enforces exactly these edges.
 //
-// Assembly (hadoop, sparkAnalytics): local packaging policy only. Provided Spark/Hadoop classes
-// are excluded and the Scala libraries (scala3-library, scala-library) are bundled. Whether a
-// Spark/EMR runtime should receive the bundled scala-library is deferred, as are GraphX and any
-// deployment-specific assembly policy; no deployment target is selected.
+// Assembly (hadoop, sparkAnalytics): `assembly` and `packageJobs` remain the LOCAL packaging
+// policy, unchanged: Provided Spark/Hadoop classes are excluded and the Scala libraries
+// (scala3-library, scala-library) are bundled.
+// sparkAnalytics also has a separate EMR deployment jar (human authorization HA63; target EMR
+// Serverless emr-spark-8.1.0: Spark 4.1.1-amzn-0, Scala 2.13.17, Java 17 selected at job level):
+// `sparkAnalytics/emrAssembly` excludes scala-library (the cluster provides it), keeps
+// scala3-library and sets Main-Class scholarchain.spark.RunCollaborationAnalysis.
+// `sparkAnalytics/emrAssemblyCheck` inspects that jar and writes
+// modules/spark/target/emr-assembly-check.txt; it is a mandatory checkpoint/release validation
+// run separately from `check` (not part of markTestRun). The jar has NOT been run on EMR; GraphX
+// remains deferred; hadoop has no deployment assembly. See project/EmrAssembly.scala.
 //
 // core carries the project-wide JSON library (uPickle) and the configuration library (Typesafe
 // Config) in Compile scope (human ruling, Phase 3); the other modules receive them only through
@@ -32,7 +39,14 @@ lazy val core = module("core", "core")
     libraryDependencies ++= {
       val l = (ThisBuild / scholarchainLedger).value
       Seq(Deps.upickle(l), Deps.typesafeConfig(l))
-    }
+    },
+    // hadoop build record (HA9): core's Compile sources and resources are hashed before core is
+    // compiled, so the record can prove they did not change during compilation. core's
+    // Compile/sources, Compile/resources and their input stamps depend on that digest task, so
+    // EVERY project that compiles core (all modules) fails closed when a core Compile input is a
+    // symbolic link, lies below one, is outside the build root or outside the record's inputRoots.
+    // See buildProvenanceInputSettings in project/ScholarchainBuild.scala.
+    buildProvenanceInputSettings
   )
 
 lazy val hadoop = module("hadoop", "hadoop")
@@ -50,6 +64,16 @@ lazy val hadoop = module("hadoop", "hadoop")
     Test / parallelExecution := false,
     Test / testForkedParallel := false,
     Test / testGrouping := requireSingleTestGroup((Test / testGrouping).value),
+    // Forked run/runMain (human authorization HA8, item 5; entry point RunIngestion): 1 GiB heap
+    // cap, build root as working directory, tmpdir under the module target, Provided Hadoop jars
+    // on the run classpath only. See hadoopRunForkSettings in project/ScholarchainBuild.scala.
+    hadoopRunForkSettings,
+    // Build record scholarchain-build-provenance-v1 (human authorization HA9, item 1): hadoop's
+    // Compile/products also writes META-INF/scholarchain/build-provenance-hadoop.json into the
+    // hadoop class directory, after core's and hadoop's compile and copyResources. It proves
+    // nothing alone; RunIngestion verifies it at run time. See hadoopBuildProvenanceSettings in
+    // project/ScholarchainBuild.scala. Reads core's tasks only; adds no dependsOn edge.
+    hadoopBuildProvenanceSettings(core),
     assembly / assemblyMergeStrategy := {
       case PathList("module-info.class") => MergeStrategy.discard
       case PathList("META-INF", "versions", xs @ _*)
@@ -70,8 +94,9 @@ lazy val entityResolution = module("entityResolution", "entity-resolution")
     Test / unmanagedResourceDirectories +=
       independentTestDir("entity-resolution", "resources").value,
     // Forked JVMs (human authorization 2026-11-09, Phase 5): tests and every runMain/run entry
-    // point run in a child JDK 17 JVM with a 1 GiB heap cap; see erForkSettings in
-    // project/ScholarchainBuild.scala for the child settings and the working directory.
+    // point run in a child JDK 17 JVM with a 2 GiB heap cap (human authorization HA15, item 1; was
+    // 1 GiB); see ErForkJavaOptions and erForkSettings in project/ScholarchainBuild.scala for the
+    // reason, the child settings and the working directory.
     erForkSettings
   )
 
@@ -79,15 +104,28 @@ lazy val sparkAnalytics = module("sparkAnalytics", "spark")
   .dependsOn(core)
   .settings(
     libraryDependencies += Deps.sparkSql((ThisBuild / scholarchainLedger).value),
-    Test / fork := true,
-    Test / javaOptions ++= SparkTestJavaOptions,
+    // test-engineer's independent tests (tests/spark/src/test/**) are extra Test directories of
+    // this project (missing directories are skipped), so sparkAnalytics/Test/test, `check` and
+    // scalafmtCheckAll all cover them.
+    Test / unmanagedSourceDirectories += independentTestDir("spark", "scala").value,
+    Test / unmanagedResourceDirectories += independentTestDir("spark", "resources").value,
+    // Forked JVMs (human ruling D8, Phase 6): tests and run/runMain run in a child JDK 17 JVM with
+    // bounded heap and non-heap memory and the Spark local floor (UI off, loopback driver, scratch
+    // under target). Exposure reduction for local runs only; R1-R7 remain open. See
+    // sparkForkSettings in project/ScholarchainBuild.scala.
+    sparkForkSettings,
     assembly / assemblyMergeStrategy := {
       case PathList("module-info.class") => MergeStrategy.discard
       case PathList("META-INF", "versions", xs @ _*)
           if xs.lastOption.contains("module-info.class") =>
         MergeStrategy.discard
       case other => (assembly / assemblyMergeStrategy).value(other)
-    }
+    },
+    // EMR deployment jar and its content check (emrAssembly, emrAssemblyCheck,
+    // emrAssemblyCheckSelfTest, emrAssemblyNegativeControl). Separate keys: `assembly` above and
+    // `packageJobs` are unchanged. Reads core's class directory and reference.conf only; adds no
+    // dependsOn edge. See project/EmrAssembly.scala.
+    EmrAssembly.settings(core)
   )
 
 lazy val storage = module("storage", "storage")
@@ -137,6 +175,17 @@ lazy val services = module("services", "services")
     // Remote publishing stays disabled: no image push from sbt.
     Docker / publish := fail("Docker/publish (remote image push) is disabled in this build")
   )
+
+// At most one forked test group runs at a time across the whole build (human ruling D8), so the
+// hadoop, entityResolution and sparkAnalytics test JVMs never overlap: at most the sbt JVM plus one
+// forked test JVM. Heap worst case (HA15, item 1): the sbt JVM (2048 MiB, set by the launcher
+// options) plus the largest forked test heap, now entityResolution's 2 GiB, i.e. 4 GiB of heap,
+// plus each JVM's non-heap memory (sparkAnalytics' planned per-JVM worst case, heap included,
+// stays ~3.0 GiB; see SparkForkMemoryOptions). sbt 1.13's default Global/concurrentRestrictions
+// already contains this limit (observed with `show Global/concurrentRestrictions`); it is
+// restated here so the bound does not depend on an sbt default. In-process tests of the other
+// modules are not affected by it.
+Global / concurrentRestrictions += Tags.limit(Tags.ForkedTestGroup, 1)
 
 lazy val modules: Seq[ProjectReference] =
   Seq(core, hadoop, entityResolution, sparkAnalytics, storage, rag, services)

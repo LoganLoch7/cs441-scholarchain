@@ -9,8 +9,8 @@ import scala.util.Try
 import scholarchain.core.blocking.CandidateEntityKind
 import scholarchain.core.id.RunId
 import scholarchain.core.json.ScholarJson
-import scholarchain.entityresolution.io.RunInputs
-import scholarchain.entityresolution.review.{BuildReviewQueue, ReviewInputs}
+import scholarchain.entityresolution.io.{MetadataPool, RunInputs}
+import scholarchain.entityresolution.review.ReviewInputs
 
 /** Entry point of one ER run (one entity kind; gap G1):
   *
@@ -34,8 +34,9 @@ import scholarchain.entityresolution.review.{BuildReviewQueue, ReviewInputs}
   *
   * Reads one source run and one blocking run, verifies everything (fail closed), decides every
   * candidate pair, clusters, and writes the outputs create-only (`--out` must not exist or must be
-  * empty; files are created new and made read-only). The adjudicator is [[Adjudicator.Unavailable]]
-  * unless the production adapter is selected explicitly.
+  * empty; files are created new and made read-only), streaming each dataset record by record (HA21;
+  * the inputs, decisions and clustering structures stay in memory). The adjudicator is
+  * [[Adjudicator.Unavailable]] unless the production adapter is selected explicitly.
   */
 object RunResolution:
   final class ResolutionFailed(message: String) extends RuntimeException(message)
@@ -164,14 +165,30 @@ object RunResolution:
         if errs.nonEmpty then Left(errs) else Right(parsed.collect { case Right(r) => r })
       }
 
-  /** Runs one ER invocation in memory (no writes). `extras` are given programmatically (tests); a
-    * run with `--extra-identifiers` reads them from that file instead (both at once is refused).
+  /** Runs one ER invocation in memory (no writes): the IN-MEMORY TEST SEAM. It is [[prepare]]
+    * followed by the shared streaming writer into a [[MemorySink]] ([[RunOutputs.inMemory]]), so
+    * its bytes are exactly those [[run]] writes to disk; the production run never calls it.
     */
   def resolve(
       a: Args,
       adjudicator: Adjudicator,
-      extras: Vector[ExtraIdentifier]
+      extras: Vector[ExtraIdentifier],
+      inputSharing: MetadataPool.Limits = MetadataPool.Default
   ): Either[Vector[String], RunOutput] =
+    prepare(a, adjudicator, extras, inputSharing).flatMap(RunOutputs.inMemory)
+
+  /** Resolves one ER invocation and plans its outputs (nothing is written or serialized beyond the
+    * run manifest). `extras` are given programmatically (tests); a run with `--extra-identifiers`
+    * reads them from that file instead (both at once is refused). `inputSharing` (HA18) bounds this
+    * invocation's metadata pool for the input load ([[ReviewInputs.load]]);
+    * [[MetadataPool.Disabled]] is the test seam. It never changes a value.
+    */
+  def prepare(
+      a: Args,
+      adjudicator: Adjudicator,
+      extras: Vector[ExtraIdentifier],
+      inputSharing: MetadataPool.Limits = MetadataPool.Default
+  ): Either[Vector[String], OutputPlan] =
     for
       _ <- AdjudicatorIdentity.refusal(adjudicator).toLeft(()).left.map(Vector(_))
       lp <- LoadedPolicy.load(a.kind, a.config)
@@ -183,7 +200,7 @@ object RunResolution:
         case Some(p) => ExtraIdentifiersFile.load(p).map(Some(_))
         case None    => Right(None)
       allExtras = file.map(_.extras).getOrElse(extras)
-      in <- ReviewInputs.load(a.runDirs)
+      in <- ReviewInputs.load(a.runDirs, inputSharing)
       v <- VerifiedInputs.verify(in, lp.config.blocking, allExtras)
       _ <- ExtraIdentifiersFile.checkAgainst(allExtras, v.sigs) match
         case Vector() => Right(())
@@ -211,7 +228,7 @@ object RunResolution:
         if a.kind == CandidateEntityKind.RESEARCHER then
           Clustering.researchers(v, ctx, decided, prior)
         else Clustering.works(v, ctx, decided)
-      out <- RunOutputs.assemble(v, ctx, lp, a.codeRevision, decided, cr, Some(code))
+      out <- RunOutputs.plan(v, ctx, lp, a.codeRevision, decided, cr, Some(code))
     yield out
 
   /** The adjudicator `a` selects (ER-9): [[Adjudicator.Unavailable]] by default; the production
@@ -252,8 +269,11 @@ object RunResolution:
   def jdkTransport(cfg: AdapterConfig): LlmTransport =
     JdkHttpTransport(java.time.Duration.ofMillis(cfg.connectTimeoutMs.toLong), cfg.maxResponseBytes)
 
-  /** ER-9c: an interrupted run (for example adapter calls stopped by an interrupt) writes nothing:
-    * no partial output directory. The interrupt flag is left set.
+  /** ER-9c: a run interrupted before writing (for example adapter calls stopped by an interrupt)
+    * writes nothing: no output directory. An interrupt while writing (HA21) stops the writer
+    * between records and files and leaves an INCOMPLETE directory without a run report (and, unless
+    * it came after the manifest, without a run manifest; [[RunOutputs.write]]). The interrupt flag
+    * is left set.
     */
   private def notInterrupted: Either[Vector[String], Unit] =
     Either.cond(
@@ -262,15 +282,21 @@ object RunResolution:
       Vector("the run was interrupted; no output was written")
     )
 
-  def run(args: Vector[String]): Either[Vector[String], (RunOutput, Vector[Path])] =
+  /** The production run (HA21): resolves, then streams every output file to `--out` through
+    * [[RunOutputs.writeTo]] (datasets first, then the run manifest and the run report; see
+    * [[RunOutputs.write]] for the failure semantics). It returns the report and the written paths,
+    * never file contents. A failure or interrupt while writing leaves an INCOMPLETE output
+    * directory without a complete run report (nothing is deleted); the findings name it.
+    */
+  def run(args: Vector[String]): Either[Vector[String], (RunReport, Vector[Path])] =
     for
       _ <- notInterrupted
       a <- parseArgs(args)
       adj <- adjudicatorWith(a, jdkTransport, EnvironmentCredentialsProvider)
-      out <- resolve(a, adj, Vector.empty)
+      plan <- prepare(a, adj, Vector.empty)
       _ <- notInterrupted
-      paths <- BuildReviewQueue.writeFiles(a.out, out.files).left.map(Vector(_))
-    yield (out, paths)
+      written <- RunOutputs.writeTo(a.out, plan)
+    yield written
 
   def main(args: Array[String]): Unit =
     val started = System.nanoTime()
@@ -278,8 +304,7 @@ object RunResolution:
       case Left(errors) =>
         errors.foreach(e => Console.err.println(s"REJECTED: $e"))
         throw ResolutionFailed(s"resolution not run: ${errors.size} finding(s)")
-      case Right((out, paths)) =>
-        val r = out.report
+      case Right((r, paths)) =>
         println(
           s"run ${r.runId} ${r.entityKind} policy ${r.policy.policyVersion} digest ${r.kindPolicyDigest}"
         )

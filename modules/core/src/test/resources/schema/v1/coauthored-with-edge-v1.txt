@@ -1,0 +1,13 @@
+edgeId:STRING
+researcherA:STRING
+researcherB:STRING
+windowKey:STRING
+jointPublicationCount:LONG
+firstCollaborationYear:INT
+lastCollaborationYear:INT
+representativeWorkIds:ARRAY<STRING>
+representativeWorkLimit:INT
+supportRef:STRING
+graphCompleteness:STRING
+policyVersion:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

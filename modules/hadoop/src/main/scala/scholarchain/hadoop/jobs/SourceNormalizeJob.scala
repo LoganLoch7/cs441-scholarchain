@@ -23,11 +23,11 @@ import scholarchain.hadoop.sources.{SourceContext, SourceNormalizers}
 /** J02 SourceNormalizeJob: OpenAlex, Crossref and ORCID envelope samples -> core SourceWork,
   * SourcePerson and Institution (+ rejects).
   *
-  *   - input: one [[JsonEnvelopeInputFormat]] file per source, one mapper class per source
+  *   - input: one or more [[JsonEnvelopeInputFormat]] files per source, one mapper class per source
   *     (`MultipleInputs`): OpenAlex `results[]`, Crossref `message.items[]`, ORCID minimised
   *     `records[]`;
-  *   - map out: key `sourceRecordId NUL sha256(item)`, value an envelope with the record line and
-  *     its kind; rejects are written map-side with locator `<array>[i]`;
+  *   - map out: key `sourceRecordId NUL sha256(line) NUL path NUL index(8)`, value an envelope with
+  *     the record line and its kind; rejects are written map-side with locator `<array>[i]`;
   *   - partition and group: the source record ID (works, persons and institutions have distinct
   *     namespaces or ID prefixes, so they never share a group);
   *   - reduce: one distinct line per ID -> the record; identical copies -> one record (DUPLICATE,
@@ -135,7 +135,15 @@ abstract class SourceEnvelopeMapper(source: SourceType, arrayPath: Vector[String
             case Left((findings, nativeId)) => out.reject(loc, nativeId, findings)
             case Right(records)             =>
               records.foreach { (kind, srid, line) =>
-                val k = GroupedKey(srid, Hashing.sha256Hex(line.getBytes(UTF_8)))
+                // path and item index after the line digest: equal copies (one file or several)
+                // reach the reducer in an order fixed by file name and position, never by the
+                // order in which map outputs arrive
+                val k = GroupedKey(
+                  srid,
+                  Hashing.sha256Hex(line.getBytes(UTF_8)),
+                  path,
+                  GroupedKey.padded(i.toLong, 8)
+                )
                 context.write(new Text(k), new Text(JobSupport.envelope(loc, line, "k" -> kind)))
               }
         }

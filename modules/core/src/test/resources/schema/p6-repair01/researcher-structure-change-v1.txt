@@ -1,0 +1,17 @@
+researcherId:STRING
+earlierWindowKey:STRING
+laterWindowKey:STRING
+componentSize:STRUCT<earlier?:LONG,later?:LONG,delta?:LONG>
+inLargestComponentEarlier?:BOOLEAN
+inLargestComponentLater?:BOOLEAN
+componentPeers?:STRUCT<earlier:LONG,later:LONG,retained:LONG,retention?:DOUBLE,jaccard?:DOUBLE>
+communityPeers?:STRUCT<earlier:LONG,later:LONG,retained:LONG,retention?:DOUBLE,jaccard?:DOUBLE>
+crossCommunityDegree:STRUCT<earlier?:LONG,later?:LONG,delta?:LONG>
+neighbouringCommunities:STRUCT<earlier?:LONG,later?:LONG,delta?:LONG>
+participationCoefficient:STRUCT<earlier?:DOUBLE,later?:DOUBLE,delta?:DOUBLE>
+coreness:STRUCT<earlier?:LONG,later?:LONG,delta?:LONG>
+comparable:BOOLEAN
+limitations:ARRAY<STRING>
+dataScope:STRING
+metricVersion:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

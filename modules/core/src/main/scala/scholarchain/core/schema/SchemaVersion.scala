@@ -28,6 +28,7 @@ object SchemaVersion:
     if Pattern.matches(s) then Right(s) else Left(s"malformed schema version '$s'")
 
   private def v1(record: String): SchemaVersion = s"$record-v1"
+  private def v2(record: String): SchemaVersion = s"$record-v2"
 
   extension (v: SchemaVersion) def value: String = v
 
@@ -62,3 +63,47 @@ object SchemaVersion:
   val CandidateBlock: SchemaVersion = v1("candidate-block")
   val CandidateBlockMember: SchemaVersion = v1("candidate-block-member")
   val BlockingExclusion: SchemaVersion = v1("blocking-exclusion")
+  // Phase 6 (Spark analytics; all additive; no Phase 4/5 record changes meaning)
+  val WindowDefinition: SchemaVersion = v1("window-definition")
+  val MentionResolution: SchemaVersion = v1("mention-resolution")
+  val MentionDecisionLink: SchemaVersion = v1("mention-decision-link")
+  val ResearcherNode: SchemaVersion = v1("researcher-node")
+  val WorkNode: SchemaVersion = v1("work-node")
+  val AuthorMentionNode: SchemaVersion = v1("author-mention-node")
+  val AuthoredEdge: SchemaVersion = v1("authored-edge")
+  val CollaborationMetrics: SchemaVersion = v1("researcher-collaboration-metrics")
+  val MaximumTeamWork: SchemaVersion = v1("maximum-team-work")
+  val CoauthoredWithEdge: SchemaVersion = v1("coauthored-with-edge")
+  val CoauthorEdgeSupport: SchemaVersion = v1("coauthor-edge-support")
+  val CappedWork: SchemaVersion = v1("capped-work")
+  val GraphCoverage: SchemaVersion = v1("graph-coverage")
+  val PairReconciliation: SchemaVersion = v1("pair-reconciliation")
+  val IntegrityViolation: SchemaVersion = v1("graph-integrity-violation")
+  val StageCount: SchemaVersion = v1("stage-count")
+  val ComponentMembership: SchemaVersion = v1("component-membership")
+  val ComponentSummary: SchemaVersion = v1("component-summary")
+  val CommunityMembership: SchemaVersion = v1("community-membership")
+  val Community: SchemaVersion = v1("community")
+  val CrossCommunityEdge: SchemaVersion = v1("cross-community-edge")
+  val BridgeMeasure: SchemaVersion = v1("bridge-measure")
+  val KCore: SchemaVersion = v1("k-core")
+  val PathEvidence: SchemaVersion = v1("path-evidence")
+  val PathStatistics: SchemaVersion = v1("path-statistics")
+  val TemporalDelta: SchemaVersion = v1("temporal-delta")
+  val SemanticSummary: SchemaVersion = v1("semantic-summary")
+  val ExportManifest: SchemaVersion = v1("export-manifest")
+  // SPEC-P6-SCALE-V2 (Phase 6): new versions; every v1 above stays frozen
+  val IntegrityViolationV2: SchemaVersion = v2("graph-integrity-violation")
+  val ExportManifestV2: SchemaVersion = v2("export-manifest")
+  val FileChecksum: SchemaVersion = v1("file-checksum")
+  val GraphEdgeV2: SchemaVersion = v2("graph-edge")
+  val GraphEdgeEvidence: SchemaVersion = v1("graph-edge-evidence")
+  // SPEC-P6-UPSTREAM-LINKS (Phase 6, HA8): additive upstream contracts
+  val WorkLink: SchemaVersion = v1("work-link")
+  val SourceRefMembership: SchemaVersion = v1("source-ref-membership")
+  val AuthorshipAffiliation: SchemaVersion = v1("authorship-affiliation")
+  // Phase 6 repair-01 (jobs 4, 9 and 11): additive contracts; every version above stays frozen
+  val ComponentWindowSummary: SchemaVersion = v1("component-window-summary")
+  val ResearcherStructureChange: SchemaVersion = v1("researcher-structure-change")
+  val WindowPartitionComparison: SchemaVersion = v1("window-partition-comparison")
+  val ConsumerHandoffManifest: SchemaVersion = v1("consumer-handoff-manifest")

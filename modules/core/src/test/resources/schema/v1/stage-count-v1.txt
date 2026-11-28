@@ -1,0 +1,5 @@
+stage:STRING
+counter:STRING
+windowKey?:STRING
+value:LONG
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

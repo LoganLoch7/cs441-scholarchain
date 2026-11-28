@@ -6,12 +6,17 @@ import scholarchain.core.blocking.*
 import scholarchain.core.enums.IdentifierScheme
 import scholarchain.core.id.{CodePointOrder, OpenAlexId, OpenAlexKind, RunId, StableRef}
 import scholarchain.core.model.*
-import scholarchain.entityresolution.io.{DatasetReader, InputFile, Loaded, RunDir, RunInputs}
+import scholarchain.entityresolution.io.{DatasetReader, DblpRoute, InputFile, Loaded}
+import scholarchain.entityresolution.io.{InputSharing, MetadataPool, RunDir, RunInputs}
 
 /** The validated inputs of the review-queue builder: a source run (DBLP extract and source
   * normalization) and a blocking run (signatures, blocks, members, exact-identifier groups and
   * MatchCandidates) whose parent is the source run.
   */
+// HA14: `dblpRoute` is the single DBLP extraction route of the source run (DblpRoute); `works` and
+// `metadata` were read from its job. ReviewInputs.load always sets it from the classified source
+// run. The default exists only so that hand-built values (tests) keep compiling; it is used for
+// nothing but the dataset labels of findings.
 final case class ReviewInputs(
     sourceRun: RunDir,
     blockingRun: RunDir,
@@ -25,44 +30,92 @@ final case class ReviewInputs(
     groups: Vector[Loaded[ExactIdentifierGroup]],
     candidates: Vector[Loaded[MatchCandidate]],
     files: Vector[InputFile],
-    coauthorContextMaxTeamSize: Int
+    coauthorContextMaxTeamSize: Int,
+    dblpRoute: DblpRoute = DblpRoute.Sparql
 )
 
 object ReviewInputs:
-  val SourceJobs: Vector[(String, String)] = Vector(
-    "dblp-sparql-extract" -> "work",
-    "dblp-sparql-extract" -> "dblp-work-metadata",
-    "source-normalize" -> "source-work",
-    "source-normalize" -> "source-person"
-  )
+  // the source-normalization job and its datasets (route-independent)
+  val NormalizeJob = "source-normalize"
+  val NormalizeDatasets: Vector[String] = Vector("source-work", "source-person")
+
+  // the (job, dataset) pairs a source run of `route` must export: the DBLP datasets of the route's
+  // job, then the source-normalization datasets
+  def sourceJobs(route: DblpRoute): Vector[(String, String)] =
+    DblpRoute.Datasets.map(route.job -> _) ++ NormalizeDatasets.map(NormalizeJob -> _)
 
   val BlockingLevels: Vector[String] =
     Vector("blocking-level-1", "blocking-level-2", "blocking-level-3")
 
-  private def isSourceRun(r: RunDir) = SourceJobs.forall((j, d) => r.exports(j, d).nonEmpty)
+  // HA14: None when the run shows no trace of a source run (no DBLP route, no source-normalization
+  // dataset); otherwise its single complete DBLP route, or the findings why it has none
+  // (DblpRoute.of: neither or both routes, incomplete route) and any missing normalization dataset
+  private def sourceRoute(r: RunDir): Option[Either[Vector[String], DblpRoute]] =
+    val normalize = NormalizeDatasets.filter(d => r.exports(NormalizeJob, d).nonEmpty)
+    if DblpRoute.present(r).isEmpty && normalize.isEmpty then None
+    else
+      val at = s"source run ${r.runId.value}"
+      val missing = NormalizeDatasets
+        .filterNot(normalize.contains)
+        .map(d => s"$at: $NormalizeJob/$d is not in the export index")
+      val routed = DblpRoute.of(r) match
+        case Right(rt) if missing.isEmpty => Right(rt)
+        case Right(_)                     => Left(missing)
+        case Left(es)                     => Left(es ++ missing)
+      Some(routed)
+
   private def isBlockingRun(r: RunDir) =
     r.exports("candidate-signature", "candidate-signature").nonEmpty
 
   /** Reads the run directories (in any order): exactly one source run and one blocking run whose
     * parent runs include the source run. Every record is validated by its core codec.
     */
-  def load(roots: Vector[Path]): Either[Vector[String], ReviewInputs] =
+  // HA14: a source run carries exactly one complete DBLP extraction route (DblpRoute); a run with
+  // neither, both or an incomplete route is rejected with its findings
+  // HA18: every load creates its OWN bounded metadata pool (`sharing`, default
+  // MetadataPool.Default); repeated low-cardinality metadata strings of the loaded records are
+  // shared through it (InputSharing). The pool is unreachable once the load returns.
+  // MetadataPool.Disabled (capacity 0) is the test seam: records are kept exactly as decoded.
+  def load(
+      roots: Vector[Path],
+      sharing: MetadataPool.Limits = MetadataPool.Default
+  ): Either[Vector[String], ReviewInputs] =
+    loadWith(roots, MetadataPool(sharing))
+
+  /** [[load]] with a caller-supplied pool (tests inspect what was pooled). */
+  private[entityresolution] def loadWith(
+      roots: Vector[Path],
+      pool: MetadataPool
+  ): Either[Vector[String], ReviewInputs] =
     val opened = roots.map(RunInputs.open)
     val openErrors = opened.collect { case Left(es) => es }.flatten
     if openErrors.nonEmpty then Left(openErrors)
     else
       val runs = opened.collect { case Right(r) => r }
-      val sources = runs.filter(isSourceRun)
+      val classified = runs.map(r => r -> sourceRoute(r))
+      val routeErrors = classified.collect { case (_, Some(Left(es))) => es }.flatten
+      val sources = classified.collect { case (r, Some(Right(rt))) => (r, rt) }
       val blocking = runs.filter(isBlockingRun)
-      (sources, blocking) match
-        case (Vector(s), Vector(b)) if s.runId != b.runId && runs.size == 2 =>
-          if !b.manifest.parentRunIds.contains(s.runId) then
-            Left(Vector(s"blocking run ${b.runId.value} does not name ${s.runId.value} as parent"))
-          else read(s, b)
-        case _ =>
-          Left(Vector("expected exactly two run directories: one source run and one blocking run"))
+      if routeErrors.nonEmpty then Left(routeErrors)
+      else
+        (sources, blocking) match
+          case (Vector((s, route)), Vector(b)) if s.runId != b.runId && runs.size == 2 =>
+            if !b.manifest.parentRunIds.contains(s.runId) then
+              Left(
+                Vector(s"blocking run ${b.runId.value} does not name ${s.runId.value} as parent")
+              )
+            else read(s, route, b, InputSharing(pool))
+          case _ =>
+            Left(
+              Vector("expected exactly two run directories: one source run and one blocking run")
+            )
 
-  private def read(s: RunDir, b: RunDir): Either[Vector[String], ReviewInputs] =
+  private def read(
+      s: RunDir,
+      route: DblpRoute,
+      b: RunDir,
+      sh: InputSharing
+  ): Either[Vector[String], ReviewInputs] =
     val reader = DatasetReader()
     val errors = Vector.newBuilder[String]
     def take[T](r: Either[Vector[String], Vector[Loaded[T]]]): Vector[Loaded[T]] =
@@ -71,34 +124,56 @@ object ReviewInputs:
           errors ++= es
           Vector.empty
         case Right(v) => v
-    val works = take(reader.dataset[WorkRecord](s, "dblp-sparql-extract", "work", _.provenance))
+    // every DBLP dataset from the ONE chosen route; never from the other route
+    val works =
+      take(reader.dataset[WorkRecord](s, route.job, DblpRoute.Work, _.provenance, sh.work))
     val meta = take(
-      reader.dataset[DblpWorkMetadata](s, "dblp-sparql-extract", "dblp-work-metadata", _.provenance)
+      reader.dataset[DblpWorkMetadata](s, route.job, DblpRoute.Metadata, _.provenance, sh.metadata)
     )
-    val sw = take(reader.dataset[SourceWork](s, "source-normalize", "source-work", _.provenance))
+    val sw = take(
+      reader.dataset[SourceWork](s, NormalizeJob, "source-work", _.provenance, sh.sourceWork)
+    )
     val sp = take(
-      reader.dataset[SourcePerson](s, "source-normalize", "source-person", _.provenance)
+      reader.dataset[SourcePerson](s, NormalizeJob, "source-person", _.provenance, sh.person)
     )
     val sigs = take(
       reader
-        .dataset[CandidateSignature](b, "candidate-signature", "candidate-signature", _.provenance)
+        .dataset[CandidateSignature](
+          b,
+          "candidate-signature",
+          "candidate-signature",
+          _.provenance,
+          sh.signature
+        )
     )
     val blocks = BlockingLevels.flatMap(l =>
-      take(reader.dataset[CandidateBlock](b, l, "candidate-block", _.provenance))
+      take(reader.dataset[CandidateBlock](b, l, "candidate-block", _.provenance, sh.block))
     )
     val members = BlockingLevels.flatMap(l =>
-      take(reader.dataset[CandidateBlockMember](b, l, "candidate-block-member", _.provenance))
+      take(
+        reader
+          .dataset[CandidateBlockMember](b, l, "candidate-block-member", _.provenance, sh.member)
+      )
     )
     val groups = take(
       reader.dataset[ExactIdentifierGroup](
         b,
         "exact-identifier",
         "exact-identifier-group",
-        _.provenance
+        _.provenance,
+        sh.group
       )
     )
     val mcs =
-      take(reader.dataset[MatchCandidate](b, "candidate-join", "match-candidate", _.provenance))
+      take(
+        reader.dataset[MatchCandidate](
+          b,
+          "candidate-join",
+          "match-candidate",
+          _.provenance,
+          sh.candidate
+        )
+      )
     val maxTeam =
       b.manifest.parameters.get("blocking.coauthorContextMaxTeamSize").flatMap(_.toIntOption)
     if maxTeam.forall(_ < 1) then
@@ -121,7 +196,8 @@ object ReviewInputs:
         groups,
         mcs,
         reader.files,
-        maxTeam.getOrElse(0)
+        maxTeam.getOrElse(0),
+        route
       )
       // p0r7 (ER-8, m1): duplicate keys are rejected before any consumer builds a keyed map
       InputChecks.uniqueKeys(in) match
@@ -216,8 +292,8 @@ object InputChecks:
     * duplicated input.
     */
   def uniqueKeys(in: ReviewInputs): Vector[String] =
-    duplicateKeys("dblp-sparql-extract/work", "workId", in.works)(_.value.workId.value) ++
-      duplicateKeys("dblp-sparql-extract/dblp-work-metadata", "workId", in.metadata)(
+    duplicateKeys(in.dblpRoute.label(DblpRoute.Work), "workId", in.works)(_.value.workId.value) ++
+      duplicateKeys(in.dblpRoute.label(DblpRoute.Metadata), "workId", in.metadata)(
         _.value.workId.value
       ) ++
       duplicateKeys("source-normalize/source-work", "sourceRecordId", in.sourceWorks)(
@@ -291,7 +367,7 @@ object InputChecks:
   private def signaturesOfUniqueSources(in: ReviewInputs): Vector[String] =
     val b = Vector.newBuilder[String]
     // keys are unique (checked by the caller), so this map collapses nothing
-    val meta = uniqueMap("dblp-sparql-extract/dblp-work-metadata", "workId", in.metadata)(
+    val meta = uniqueMap(in.dblpRoute.label(DblpRoute.Metadata), "workId", in.metadata)(
       _.value.workId.value
     )(_.value)
     val expected = Vector.newBuilder[(String, String)]

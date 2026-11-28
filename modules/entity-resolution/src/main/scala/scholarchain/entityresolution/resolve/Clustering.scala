@@ -9,6 +9,7 @@ import scholarchain.core.id.{MatchDecisionId, ResearcherId, RunId, SourceRefs, S
 import scholarchain.core.json.ScholarJson
 import scholarchain.core.model.{CanonicalResearcher, ExternalIdentifier, IdentityLink}
 import scholarchain.core.provenance.Provenance
+import scholarchain.entityresolution.io.DblpRoute
 import scholarchain.entityresolution.review.InputChecks
 
 /** Cluster constraints (SPEC.md section 9). */
@@ -520,9 +521,10 @@ object Clustering:
       members: Vector[String]
   ): Vector[ExternalIdentifier] =
     // p0r7 (ER-8, m1): unique keys (VerifiedInputs.verify); never a silent collapse
-    val works = InputChecks.uniqueMap("dblp-sparql-extract/work", "workId", v.in.works)(
-      _.value.workId.value
-    )(_.value)
+    val works =
+      InputChecks.uniqueMap(v.in.dblpRoute.label(DblpRoute.Work), "workId", v.in.works)(
+        _.value.workId.value
+      )(_.value)
     val sourceWorks =
       InputChecks.uniqueMap("source-normalize/source-work", "sourceRecordId", v.in.sourceWorks)(
         _.value.sourceRecordId.value

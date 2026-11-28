@@ -14,3 +14,11 @@
 /.vscode/
 # Generated test marker: written only by the sbt markTestRun task at the successful end of `sbt check`
 /.claude/.last-test-run
+# Terraform (infra/terraform/**): provider cache, state, plan and crash files are never committed.
+# .terraform.lock.hcl is intentionally NOT ignored: it pins provider checksums and stays tracked.
+/infra/terraform/**/.terraform/
+/infra/terraform/**/*.tfstate
+/infra/terraform/**/*.tfstate.*
+/infra/terraform/**/*.tfplan
+/infra/terraform/**/crash.log
+/infra/terraform/**/crash.*.log

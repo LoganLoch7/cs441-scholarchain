@@ -231,6 +231,259 @@ Every job is a real MapReduce job, with a shuffle and a stable partitioner.
 - Inputs are capped at 16 MiB.
 - One pipeline runs at a time per JVM: a concurrent `LocalPipeline.run` is refused, never queued.
 
+### Several input files per role (Phase 6, HA8 item 5)
+
+- Every role accepts one or more files: `sparql-works`, `sparql-authorships`, `dblp-xml`,
+  `openalex-envelope`, `crossref-envelope`, `orcid-envelope`. The entity table stays one file per
+  run (it serves every XML file). Limits are unchanged:
+
+  | Role | Per-file limit | Counts toward the 16 MiB run total |
+  |---|---|---|
+  | `sparql-works`, `sparql-authorships`, `*-envelope` | `maxEnvelopeBytes` (1 MiB) | yes |
+  | `dblp-xml` | none per file (records `maxRecordBytes`, prolog `maxPrologBytes`) | yes |
+  | `entity-table` | `maxDtdBytes` | yes |
+
+- All checks run in `LocalPipeline.checkInputs` BEFORE anything is written (a refusal leaves no
+  run directory). Sizes, per-file limits and the total (`maxInputBytes`, summed over every file of
+  every role) are checked from file metadata before any content is read; then the SHA-256 values
+  (a size change in between is refused). Also refused: an empty role, a file named twice (in any
+  role), a Hadoop path containing `,` or `;` (MultipleInputs separators). XML files must agree on
+  declared encoding, DOCTYPE system ID and byte order mark; every prolog is verified; the run
+  report's single `prolog` slot shows the first file in canonical order.
+- **Determinism.** File lists are sets: the driver orders each role by input-root-relative path
+  (code-point order), so the manifest, the report and the job input order do not depend on the
+  order given. Shuffle keys carry the file path before the position (`DblpSparqlExtract`: works
+  `key NUL 0 NUL path NUL index`, authorships `key NUL 1 NUL ordinal NUL path NUL index`;
+  `SourceNormalize`: `id NUL sha256(line) NUL path NUL index`; XML already had
+  `workId NUL sha NUL path NUL offset`), so equal copies reach a reducer in an order fixed by file
+  name and position. For a single file the order is unchanged.
+- **Repeats.** Records are grouped across all files of a role exactly as within one file:
+  identical repeats are one record plus DUPLICATE, differing ones are all rejected
+  (`DUPLICATE_SOURCE_RECORD`) plus CONFLICT.
+- **Tests** (`MultiFileInputSuite`): the real samples split into 3 works / 2 authorships / 2 files
+  per source equal the single-file run (all datasets as sorted multisets; reject/skip location
+  fields stripped; counters except MAP_TASKS); a reversed file list gives byte-equal output files;
+  a works file of exactly 1 MiB is read; 17 files of 1,000,000 bytes are refused on the total; 16
+  files of exactly 1 MiB (16 MiB) are accepted and one more byte refused; a 1 MiB + 1 file is
+  refused; cross-file identical / differing repeats; several XML files equal one; XML has no
+  per-file envelope limit but 2 x 9 MiB is refused on the total; disagreeing XML prologs refused.
+
+### Entry point `scholarchain.hadoop.RunIngestion` and run configuration
+
+- `RunIngestion --config FILE --input-root DIR --out DIR --repo DIR [--allow-dirty-tree true|false]
+  [--code-inventory-sha256 HEX64] [--ingest-run-id ID] [--derived-run-id ID]`. Exit codes:
+
+  | Exit | Meaning | Written |
+  |---|---|---|
+  | 0 | success | both run directories |
+  | 1 | pipeline failure, INCLUDING an input refusal by `LocalPipeline.checkInputs` (missing file, per-file limit such as `maxEnvelopeBytes`, the `maxInputBytes` total, a repeated file, disagreeing XML prologs) | nothing for an input refusal (it happens before any run directory exists); a failure after submission is cleaned up as described under "Run deadline and cancellation" |
+  | 2 | usage or configuration error (arguments, `--input-root`, the run configuration, including a refused `include`) | nothing |
+  | 3 | code-identity refusal | nothing |
+
+  Input refusals are exit 1, not 2: they are detected by the pipeline from the input files, after
+  the configuration was accepted (`RunIngestionSuite`, "an input-limit refusal exits 1").
+- **Run configuration** (`hadoop-run-config-v1`, `pipeline.RunConfig`): ONE HOCON file with the
+  core block (`scholarchain`), the limits (`scholarchainHadoop`) and the inputs
+  (`scholarchainHadoopRun`: route, snapshot, snapshot year, per-role file lists RELATIVE to
+  `--input-root`). Locations are command-line arguments, so the file describes the same logical run
+  on any machine; its SHA-256 is recorded as `run.configSha256`. Unknown keys, absolute paths, `..`
+  segments, empty lists and repeated files are errors. Example: `conf/kdd2023-sample.run.conf`
+  (the committed KDD 2023 sample, `--input-root <repository>/datasets`).
+- **Placeholder values in the run configuration** (Phase 6 repair-01, review finding m5). The
+  `scholarchain` block exists only because core `ConfigLoader` requires every key. hadoop reads
+  only `scholarchain.ingestion` and `scholarchain.blocking`; the storage, Neptune, S3 Vectors,
+  graph, retrieval, model and operations values are placeholders hadoop never uses. The same holds
+  for `scholarchain.entityResolution` (`policyVersion`, `acceptThreshold`, `rejectThreshold`,
+  `llmBandMin`, `llmBandMax`): they satisfy the core contract only, they are NOT match thresholds,
+  and entity resolution never reads a hadoop run configuration (it loads its own per-kind
+  configuration files). `conf/kdd2023-sample.run.conf` itself is kept byte-identical to its M17R
+  version (SHA-256 `2e205f325ebbcb4a9ae2a359e82e01b2de37eefdc6fb2ff880387944c85917b0`), so this
+  explanation lives here rather than in the file's header comment.
+- **The hash covers the whole effective configuration** (`pipeline.RunConfigSource`, Phase 6
+  repair-01, review finding M2). The file is read ONCE. `run.configSha256` is the SHA-256 of those
+  bytes, and the core configuration (core `ConfigLoader.load`, given the decoded text) and the
+  `scholarchainHadoop` / `scholarchainHadoopRun` blocks are all parsed from the same bytes; the
+  file is never opened again. HOCON `include` directives are REFUSED in every form (`include "x"`,
+  `file(...)`, `url(...)`, `classpath(...)`, inside `required(...)`, at top level or nested; a
+  missing target too) with the error "include directives are not allowed in a run configuration"
+  (exit 2, nothing written). The includer implements Typesafe Config's File, URL and Classpath
+  interfaces, because a plain includer is bypassed for those forms. Bytes that are not valid UTF-8
+  are refused ("not valid UTF-8"), so no lossy decoding sits between hash and parse. Substitutions
+  resolve without system properties or environment (`ConfigResolveOptions.noSystem`). The result:
+  no file next to the configuration can change the effective configuration under the same
+  recorded hash. Tests (`RunIngestionSuite`): every include form refused, also through
+  `RunIngestion.run` (exit 2, nothing written); an edited sibling (`sibling.conf`,
+  `application.conf`, `reference.conf`) neither changes a configuration without an include nor
+  makes one with an include load; `RunConfig.fromBytes` of bytes A gives A's settings and hash
+  while the file on disk holds B, `load` equals `fromBytes` of what it read, and non-UTF-8 bytes
+  are refused.
+- **Code provenance** (`pipeline.CodeProvenance`, `pipeline.ArtifactVerifier`; human
+  authorization HA9 item 1, review round 7). `--repo` is a claim, not proof. Two separate facts
+  are established and recorded:
+  - **Repository state** (`ProcessGitProbe`, read-only, inherited `GIT_*` removed, 30 s timeout
+    and 16 MiB output bound per call): `rev-parse --show-toplevel` must equal `--repo`;
+    `rev-parse --verify HEAD`; `git --no-optional-locks -c core.fsmonitor=false
+    -c core.untrackedCache=false status --porcelain=v1 -z --untracked-files=all`; and
+    `git --no-optional-locks -c core.fsmonitor=false ls-files -v -z`. Every index entry whose tag
+    is not `H` counts as a hidden flag: lowercase = assume-unchanged, `S`/`s` = skip-worktree, and
+    any other tag (conservative). Status does not show these entries. The flags are only read; no
+    command runs update-index or writes the index of the probed repository. The tree is `clean`
+    only with 0 status entries AND 0 hidden flags.
+  - **Replacement objects:** every probe and verifier git call carries the global option
+    `--no-replace-objects` (`GitCommand`), so `refs/replace` can never make rev-parse report commit
+    X while status or ls-tree read a substituted object. The option is explicit because removing
+    `GIT_*` also removes any inherited `GIT_NO_REPLACE_OBJECTS`. The test checks the arguments of
+    every call through a logging fake git; `git replace` is never run.
+  - **Artifact verification** (`BuildRecordVerifier`):
+    1. The code sources of core's `RunId` object (`RunId.getClass`; RunId is an opaque type) and
+       of `RunIngestion` must be directories. A jar or assembly is `unavailable`.
+    2. The build record `META-INF/scholarchain/build-provenance-hadoop.json` is read from the
+       executing hadoop class directory, never from a caller-supplied path. Its schema, inputRoots,
+       buildPatterns (3 exact files plus 4 non-recursive globs) and markers must equal the contract.
+    3. Every regular file under both class directories is hashed (the record is excluded). The set
+       and every SHA-256 must equal the record's `classRoots`. A symbolic link or non-regular file
+       fails. Every recorded `.class` must also resolve through the entry point's class loader to
+       that directory, so an earlier class-path entry cannot shadow it.
+    4. `managedInputs` must be empty.
+    5. `git -C REPO ls-tree -r -z --full-tree <probed HEAD>` (read-only). Every record input must be
+       a regular blob at HEAD with the same blob id. Every HEAD path under `inputRoots` or matching
+       `buildPatterns` must be a record input.
+
+    The result is `verified`, `failed` (checked and different) or `unavailable` (could not be
+    checked), with all reasons.
+  - **Decision.** `code.provenance=verified-clean` only when the artifact is verified AND the
+    tree is clean. Anything else is REFUSED (exit 3, nothing written) unless
+    `--allow-dirty-tree true` AND `--code-inventory-sha256` are given. The run is then recorded
+    `code.provenance=unverified` with the truthful states and reasons and the inventory digest
+    labelled caller-supplied. Its `code.revisionMeaning` states that codeRevision does NOT identify
+    the executed code. `CodeProvenance.problems` enforces:
+    - `clean` iff 0 status entries and 0 hidden flags;
+    - `verified` iff no reasons, and then both digests present;
+    - `verified-clean` iff verified and clean;
+    - `unverified` needs an inventory digest.
+- **Manifest parameters:**
+  - `code.gitHead` (= `codeRevision`);
+  - `code.treeState` = `code.repositoryState` (repository cleanliness ONLY);
+  - `code.statusEntries`, `code.statusSha256`;
+  - `code.hiddenFlagEntries`, `code.hiddenFlagsSha256`;
+  - `code.artifactVerification`, `code.artifactReasons`;
+  - `code.artifactClassesSha256`, computed at run time from the executing directories, and its
+    method `code.artifactClassesMethod`;
+  - `code.buildRecordSha256`;
+  - `code.provenance`;
+  - `code.inventorySha256`, `code.inventoryAttestation`;
+  - `code.revisionMeaning`.
+
+  The summary JSON line carries the same fields (`provenance`, `treeState`, `repositoryState`,
+  `statusEntries`, `hiddenFlagEntries`, `artifactVerification`, `artifactReasons`,
+  `artifactClassesSha256`, `buildRecordSha256`, `codeInventorySha256`, `codeInventoryAttestation`,
+  `revisionMeaning`).
+- **Limits** (not prevented; documented):
+  - A deliberately forged record together with matching class files is accepted. The record is
+    written by the build and is not signed.
+  - Classes are hashed before the run starts. A class file modified after verification (during
+    the run), or a class loaded lazily after such a change, is not detected.
+  - Third-party dependency jars (Hadoop, uPickle, Typesafe Config, Scala library) are not hashed.
+    They are pinned only by the dependency ledger and the build's resolution.
+  - Jar or assembly code sources are `unavailable`, so such runs can only be `unverified`.
+  - A stray extra file left in a class directory when the build wrote the record is recorded as
+    found. The record states what was there, not that it derives from the inputs.
+  - The meta-meta build (`project/project/project/**`), deeper `project/**` files, sbt launcher and
+    plugin binaries, and the JDK are not covered.
+  - Files under the input roots that sbt does not treat as inputs (for example a non-`.scala` file
+    in a scala directory) fail verification when tracked. This is conservative.
+  - Comparison is by content, so a HEAD whose objects equal the record verifies whatever its
+    history, including a revert or another repository with identical files.
+  - A git repository using SHA-256 object ids never matches the SHA-1 blob ids of the record, so it
+    fails (conservative).
+  - Ignored untracked files are not listed by status. Any that the build compiled are record inputs
+    absent at HEAD, so verification fails.
+  - User-global sbt configuration can change bytecode without changing a recorded input:
+    `~/.sbt/1.0/*.sbt`, global plugins (`~/.sbt/1.0/plugins`), `.sbtopts` / `.jvmopts` and
+    `-Dsbt.global.base`. None of these is a record input. Two things are not visible to the session
+    check either: settings appended without the session (`appendWithoutSession`) by a user-global
+    plugin or a custom command, and global-object mutation through `eval`. This build defines no
+    such command.
+  - JVM-level injection is not detected: `-javaagent`, `JAVA_TOOL_OPTIONS` (or similar) can change
+    the loaded bytes after the class files were hashed.
+  - Classes not in the record that are loaded reflectively from other class-path entries are not
+    detected, for example through ServiceLoader or class names in Hadoop `*-site.xml`
+    configuration. The shadow check covers only the recorded `.class` names.
+  - `git status` may execute clean/process filter commands configured by the probed repository
+    (`filter.<driver>.clean` / `.process` with `.gitattributes`). git has no single safe option
+    that disables every filter driver, so this is documented rather than prevented. The file-system
+    monitor hook is disabled (`-c core.fsmonitor=false`). Only probe repositories you trust.
+  - **Build-record writer checks** (build-engineer, project/ScholarchainBuild.scala; the record
+    format is unchanged). The record task FAILS, so products, run, runMain, test, check and
+    assembly fail too, when:
+    1. the session has settings added by `set`, `++` or any other session append (session append
+       or rawAppend not empty). `reload` or `session clear-all` first;
+    2. the running sbt version differs from `sbt.version` in project/build.properties, or none is
+       declared. A changed sbt.version needs an sbt RESTART; `reload` does not change the running
+       version;
+    3. the dependency ledger on disk differs from the one validated at load (stale ledger);
+    4. a build-definition file changed on disk since sbt loaded the build. The record lists the
+       load-time digests, and the files are hashed again at write time;
+    5. a source or resource input changed during compilation. The input digests are taken BEFORE
+       zinc's input stamps and compilation, then re-hashed at write time from the lists compilation
+       used.
+
+    `hadoop/scholarchainBuildProvenanceSelfTest` (hidden) checks the failure messages against
+    synthetic stale values. A consequence: running fmt or editing a build file inside a live sbt
+    session makes runs fail until `reload` (intended).
+  - **Load capture.** The load-time digests are kept per LoadedBuild object (observed on sbt
+    1.13.0: one LoadedBuild per load, kept across `set`, new on `reload`).
+    - If a future sbt kept one LoadedBuild across `reload`, the capture would not refresh. The
+      write-time re-hash would then differ from the stale digests after any build-file edit, so the
+      record fails closed.
+    - If a future sbt created a new LoadedBuild on `set`, the capture would re-hash the files on
+      disk at that point. That could adopt an edited definition sbt never compiled, but any `set`
+      already fails check 1 before a record is written.
+    - So the capture is not "fail closed in every case". On sbt 1.13.0 the second case is covered
+      by the session check (check 1) together with the pinned sbt version (check 2). A change of
+      sbt version requires this behaviour to be re-verified.
+  - **Build-record residuals** (build-engineer; not prevented):
+    - build-definition files are hashed when the build is loaded, slightly after sbt compiled
+      them. An edit in that narrow compile-to-load-capture gap is not detected;
+    - an edit-and-revert race (a file changed and restored between the pre-compilation hashing and
+      the compiler's read, or between the load capture and the build compilation) is not detected;
+    - the LoadedBuild identity behaviour has been observed on sbt 1.13.0 only;
+    - the pre-compilation lists (`unmanagedSources / allInputFiles`,
+      `unmanagedResources / allInputFiles`) must match the lists compilation used
+      (`unmanagedSources` / `unmanagedResources`). A difference fails the record (fail closed);
+      it does not let an unhashed file through.
+- Tests:
+  - `RunIngestionSuite`: argument parsing; the decision table; porcelain parsing; the process probe
+    against a fake `git` script (clean, dirty, bad HEAD, failing status, wrong top, missing
+    executable); the real git on a non-top directory; loading the committed example and
+    configuration errors; exit codes 2/3 with nothing written; one end-to-end run on generated
+    multi-file inputs with a fake dirty probe and a verifier stub, checking both manifests.
+  - `ArtifactProvenanceSuite` (real git in temporary repositories created OUTSIDE the build root,
+    below `$TMPDIR` or `/tmp`, so graphCheck's module-local build-code rule never sees their
+    build.sbt / project files; each is deleted when its test finishes). No test reads the git
+    metadata of the source tree under test, so the suite also runs on a source export without
+    `.git`. It requires a runnable `git` executable, as the production probe does, and fails
+    (never skips) without one:
+    - the CRITICAL REGRESSION foreign-repository attribution test;
+    - the supported verified-clean end-to-end run;
+    - stale compiled code (changed, extra and missing class files);
+    - a stale build inside the same repository (changed input commit, revert, unrecorded input-root
+      and build-pattern files, deleted input);
+    - hidden assume-unchanged/skip-worktree changes;
+    - the `ls-files` parser, and the probe's and verifier's command options (fake git logging every
+      call: `--no-replace-objects` on all five, status without fsmonitor or untracked cache);
+    - the explicitly authorized dirty end-to-end run;
+    - verifier failure modes (jar code source, missing / malformed / narrower record, managed
+      inputs, unreadable objects, symbolic link, injected record location);
+    - the invariants;
+    - real-build self-consistency: the executing classes equal the record. The record's inputs,
+      copied from the source tree into a directory outside the build root with no git metadata
+      (a source export), are refused by `RunIngestion.prepare` with exit 3 ("code identity"),
+      even with `--allow-dirty-tree true`, and nothing is written. Once that copy is committed
+      as a fresh repository, the real probe and the real verifier (shadow check included) report
+      a clean tree and a verified artifact, and `prepare` records `code.provenance=verified-clean`
+      with that HEAD as codeRevision.
+
 ### Run deadline and cancellation (`pipeline.RunControl`)
 
 - `PipelineRequest.control: RunControl` (default: no deadline, a fresh token, 60 s termination

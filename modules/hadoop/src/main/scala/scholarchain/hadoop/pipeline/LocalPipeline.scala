@@ -12,7 +12,7 @@ import org.apache.hadoop.mapreduce.{Counters => HCounters, Job}
 import org.apache.hadoop.util.NativeCodeLoader
 
 import scholarchain.core.enums.SourceType
-import scholarchain.core.id.{Hashing, RunId}
+import scholarchain.core.id.{CodePointOrder, Hashing, RunId}
 import scholarchain.core.json.Wire
 import scholarchain.core.provenance.{DatasetInput, RunManifest}
 import scholarchain.hadoop.dblp.EntityTable
@@ -32,39 +32,96 @@ sealed trait DblpSeed:
   def snapshotYear: Int
   def charset: Charset
 
+/** The dblp XML seed: one or more XML files (each a complete document with its own prolog, all in
+  * `charset` and all naming the same DOCTYPE system ID) and at most one pinned entity table that
+  * applies to every file. Limits: no per-file envelope limit applies to XML (records are bounded by
+  * `maxRecordBytes`, each prolog by `maxPrologBytes`, the entity table by `maxDtdBytes`); every XML
+  * file and the entity table count toward the run total `maxInputBytes`. The file list is a set
+  * (sorted by input-root-relative path by the run).
+  */
 final case class DblpXmlSeed(
     inputRoot: Path,
-    file: Path,
+    files: Vector[Path],
     snapshot: String,
     snapshotYear: Int,
     charset: Charset,
     entityTable: Option[(Path, String)]
 ) extends DblpSeed
 
+object DblpXmlSeed:
+  /** The single-file form. */
+  def apply(
+      inputRoot: Path,
+      file: Path,
+      snapshot: String,
+      snapshotYear: Int,
+      charset: Charset,
+      entityTable: Option[(Path, String)]
+  ): DblpXmlSeed =
+    DblpXmlSeed(inputRoot, Vector(file), snapshot, snapshotYear, charset, entityTable)
+
+/** The dblp SPARQL seed: one or more works files and one or more authorships files (each a SPARQL
+  * results JSON document, each at most `maxEnvelopeBytes`; the run total, over every input file of
+  * every role, at most `maxInputBytes`). The works and authorships of all files are joined on the
+  * dblp key, so a key may appear in any file; identical repeats are counted as DUPLICATE and
+  * differing ones are rejected, exactly as within one file. The file lists are sets: the run sorts
+  * them by input-root-relative path, so the output does not depend on the order given.
+  */
 final case class DblpSparqlSeed(
     inputRoot: Path,
-    works: Path,
-    authorships: Path,
+    worksFiles: Vector[Path],
+    authorshipsFiles: Vector[Path],
     snapshot: String,
     snapshotYear: Int
 ) extends DblpSeed:
   def charset: Charset = StandardCharsets.UTF_8
 
-/** Optional enrichment inputs (UTF-8 JSON envelopes below `inputRoot`), each with its snapshot
-  * label.
+object DblpSparqlSeed:
+  /** The single-file form (one works file, one authorships file). */
+  def apply(
+      inputRoot: Path,
+      works: Path,
+      authorships: Path,
+      snapshot: String,
+      snapshotYear: Int
+  ): DblpSparqlSeed =
+    DblpSparqlSeed(inputRoot, Vector(works), Vector(authorships), snapshot, snapshotYear)
+
+/** The files of one enrichment source role (each a UTF-8 JSON envelope of at most
+  * `maxEnvelopeBytes`) and their common snapshot label. The list is a set (sorted by the run).
+  */
+final case class SourceRole(files: Vector[Path], snapshot: String)
+
+/** Optional enrichment inputs (UTF-8 JSON envelopes below `inputRoot`), per source one
+  * [[SourceRole]] with one or more files.
   */
 final case class SourceSeed(
     inputRoot: Path,
-    openalex: Option[(Path, String)] = None,
-    crossref: Option[(Path, String)] = None,
-    orcid: Option[(Path, String)] = None
+    openalexRole: Option[SourceRole],
+    crossrefRole: Option[SourceRole],
+    orcidRole: Option[SourceRole]
 ):
-  def files: Vector[(SourceType, Path, String)] =
+  def roles: Vector[(SourceType, SourceRole)] =
     Vector(
-      openalex.map((p, s) => (SourceType.OPENALEX, p, s)),
-      crossref.map((p, s) => (SourceType.CROSSREF, p, s)),
-      orcid.map((p, s) => (SourceType.ORCID, p, s))
+      openalexRole.map(SourceType.OPENALEX -> _),
+      crossrefRole.map(SourceType.CROSSREF -> _),
+      orcidRole.map(SourceType.ORCID -> _)
     ).flatten
+
+  def files: Vector[(SourceType, Path, String)] =
+    roles.flatMap((t, r) => r.files.map(p => (t, p, r.snapshot)))
+
+object SourceSeed:
+  /** The single-file form: at most one file per source. */
+  @scala.annotation.targetName("singleFile")
+  def apply(
+      inputRoot: Path,
+      openalex: Option[(Path, String)] = None,
+      crossref: Option[(Path, String)] = None,
+      orcid: Option[(Path, String)] = None
+  ): SourceSeed =
+    def role(o: Option[(Path, String)]) = o.map((p, s) => SourceRole(Vector(p), s))
+    SourceSeed(inputRoot, role(openalex), role(crossref), role(orcid))
 
 /** One pipeline execution: an ingestion run (`ingestRunId`) and a derived run (`derivedRunId`)
   * whose records name the ingestion run in `provenance.inputRunIds`. `control` carries the
@@ -78,7 +135,8 @@ final case class PipelineRequest(
     ingestRunId: RunId,
     derivedRunId: RunId,
     codeRevision: String,
-    control: RunControl = RunControl()
+    control: RunControl = RunControl(),
+    attestation: Option[RunAttestation] = None
 )
 
 object PipelineRequest:
@@ -513,14 +571,35 @@ object LocalPipeline:
     if !"[0-9a-f]{40}".r.matches(req.codeRevision) then
       fail("codeRevision must be a 40-hex git SHA")
     if req.ingestRunId == req.derivedRunId then fail("the derived run needs its own run ID")
+    req.attestation.foreach { a =>
+      a.problems.foreach(fail)
+      if a.code.gitHead != req.codeRevision then
+        fail(
+          s"codeRevision ${req.codeRevision} differs from the attested git HEAD ${a.code.gitHead}"
+        )
+    }
     val inputs = checkInputs(settings, req)
-    // the prolog is verified before anything is written (a refused input leaves no run directory)
+    // every prolog is verified before anything is written (a refused input leaves no run
+    // directory). Several XML files must agree on the declared encoding, DOCTYPE system ID and
+    // byte order mark (one entity table and one charset serve them all); the run report records
+    // the prolog of the first file in canonical order (its endOffset is that file's).
     val prolog = seed match
       case x: DblpXmlSeed =>
-        val in = Files.newInputStream(x.file)
-        try
-          Some(DblpProlog.read(in, settings.limits.maxPrologBytes, x.charset).fold(fail, identity))
-        finally in.close()
+        val infos = canonical(x.inputRoot, x.files).map { f =>
+          val in = Files.newInputStream(f)
+          try
+            DblpProlog
+              .read(in, settings.limits.maxPrologBytes, x.charset)
+              .fold(e => fail(s"$f: $e"), identity)
+          finally in.close()
+        }
+        val shapes = infos.map(p => (p.declaredEncoding, p.doctypeSystemId, p.byteOrderMark))
+        if shapes.distinct.size > 1 then
+          fail(
+            "dblp-xml files disagree on declared encoding / DOCTYPE system ID / byte order mark: " +
+              shapes.distinct.mkString(", ")
+          )
+        infos.headOption
       case _: DblpSparqlSeed => None
     val root = req.outputRoot.toAbsolutePath.normalize
     val ingest = OutputLayout(root, seed.snapshot, req.ingestRunId)
@@ -560,12 +639,17 @@ object LocalPipeline:
     val o1 = runJob(ctx, layout, settings, base, extract, seedConf) { job =>
       seed match
         case x: DblpXmlSeed =>
-          DblpXmlExtractJob.configure(job, h(x.file), h(layout.jobDir(extract)), reducers)
+          DblpXmlExtractJob.configure(
+            job,
+            canonical(x.inputRoot, x.files).map(h),
+            h(layout.jobDir(extract)),
+            reducers
+          )
         case s: DblpSparqlSeed =>
           DblpSparqlExtractJob.configure(
             job,
-            h(s.works),
-            h(s.authorships),
+            canonical(s.inputRoot, s.worksFiles).map(h),
+            canonical(s.inputRoot, s.authorshipsFiles).map(h),
             h(layout.jobDir(extract)),
             reducers
           )
@@ -582,7 +666,9 @@ object LocalPipeline:
       runJob(ctx, layout, settings, base, PipelineJob.SourceNormalize, conf) { job =>
         SourceNormalizeJob.configure(
           job,
-          src.files.map((t, p, _) => SourceNormalizeJob.SourceFile(t, h(p))),
+          src.roles.flatMap((t, r) =>
+            canonical(src.inputRoot, r.files).map(p => SourceNormalizeJob.SourceFile(t, h(p)))
+          ),
           h(layout.jobDir(PipelineJob.SourceNormalize)),
           reducers
         )
@@ -753,50 +839,84 @@ object LocalPipeline:
     if !a.startsWith(r) then fail(s"input $a is not below the input root $r")
     r.relativize(a).toString.replace('\\', '/')
 
-  private def checkInputs(settings: PipelineSettings, req: PipelineRequest): Vector[InputFile] =
+  /** The files of one role in canonical order: by input-root-relative path (code-point order). */
+  private def canonical(root: Path, files: Vector[Path]): Vector[Path] =
+    files.sortBy(p => relative(root, p))(using CodePointOrder.ordering)
+
+  /** Verifies every input file of the request BEFORE anything is written (a refused input leaves no
+    * run directory) and returns them in canonical order (role order, then relative path):
+    *   - every role has at least one file; no file is named twice (in any role); every file is a
+    *     regular, uncompressed file below its input root whose Hadoop path contains no `,` or `;`
+    *     (MultipleInputs separators);
+    *   - per file: SPARQL results and source envelopes at most `maxEnvelopeBytes`, the entity table
+    *     at most `maxDtdBytes`;
+    *   - over ALL files of the run (every role): the total at most `maxInputBytes` (human-ruled 16
+    *     MiB cap).
+    * Sizes and the total are checked before any file content is read; SHA-256 values afterwards.
+    */
+  private[pipeline] def checkInputs(
+      settings: PipelineSettings,
+      req: PipelineRequest
+  ): Vector[InputFile] =
     val l = settings.limits
     val seed = req.seed
-    val dblp = seed match
+    val dblp: Vector[(String, Vector[Path])] = seed match
       case x: DblpXmlSeed =>
-        Vector((x.file, "dblp-xml")) ++ x.entityTable.map(t => (t._1, "entity-table")).toVector
+        Vector("dblp-xml" -> x.files) ++
+          x.entityTable.map(t => "entity-table" -> Vector(t._1)).toVector
       case s: DblpSparqlSeed =>
-        Vector((s.works, "sparql-works"), (s.authorships, "sparql-authorships"))
-    val dblpFiles =
-      dblp.map((p, role) => (seed.inputRoot, p, role, SourceType.DBLP, seed.snapshot, seed.charset))
-    val sourceFiles = req.sources.toVector.flatMap(src =>
-      src.files.map((t, p, s) =>
-        (src.inputRoot, p, s"${t.namespace}-envelope", t, s, StandardCharsets.UTF_8)
+        Vector("sparql-works" -> s.worksFiles, "sparql-authorships" -> s.authorshipsFiles)
+    val dblpRoles = dblp.map((role, ps) =>
+      (seed.inputRoot, ps, role, SourceType.DBLP, seed.snapshot, seed.charset)
+    )
+    val sourceRoles = req.sources.toVector.flatMap(src =>
+      src.roles.map((t, r) =>
+        (src.inputRoot, r.files, s"${t.namespace}-envelope", t, r.snapshot, StandardCharsets.UTF_8)
       )
     )
+    val roles = dblpRoles ++ sourceRoles
+    roles.foreach((_, ps, role, _, _, _) =>
+      if ps.isEmpty then fail(s"input role $role has no file")
+    )
+    val named = roles.flatMap((_, ps, _, _, _, _) => ps.map(_.toAbsolutePath.normalize))
+    named.groupBy(identity).collect { case (p, xs) if xs.size > 1 => p }.toVector.sorted match
+      case Vector() => ()
+      case dups     => fail(s"input files named more than once: ${dups.mkString(", ")}")
     // ServiceLoader codecs are always registered by extension (see LocalJobConf), so the codec an
     // input would be read with is checked here. Local runs read uncompressed inputs only.
     val codecs = new org.apache.hadoop.io.compress.CompressionCodecFactory(
       new org.apache.hadoop.conf.Configuration()
     )
-    val checked = (dblpFiles ++ sourceFiles).map { (root, p, role, source, snapshot, charset) =>
-      if !Files.isRegularFile(p) then fail(s"input $p is not a regular file")
-      val codec = Option(codecs.getCodec(h(p))).map(_.getClass.getName)
-      if !LocalJobConf.allowedInputCodec(codec) then
-        fail(s"input $p would be decoded with ${codec.getOrElse("?")}; only pure-Java codecs")
-      if codec.isDefined then fail(s"input $p is compressed; local runs read uncompressed inputs")
-      val size = Files.size(p)
-      if (role.startsWith("sparql") || role.endsWith("envelope")) && size > l.maxEnvelopeBytes then
-        fail(s"$p: $size bytes > maxEnvelopeBytes ${l.maxEnvelopeBytes}")
-      if role == "entity-table" && size > l.maxDtdBytes then
-        fail(s"$p: $size bytes > maxDtdBytes ${l.maxDtdBytes}")
-      InputFile(
-        relative(root, p),
-        size,
-        Hashing.sha256Hex(Files.readAllBytes(p)),
-        role,
-        source,
-        snapshot,
-        charset
-      )
+    // pass 1: metadata only (no content is read before every size and the total are accepted)
+    val sized = roles.flatMap { (root, ps, role, source, snapshot, charset) =>
+      canonical(root, ps).map { p =>
+        if !Files.isRegularFile(p) then fail(s"input $p is not a regular file")
+        val hp = h(p).toString
+        if hp.exists(c => c == ',' || c == ';') then
+          fail(s"input $p: a path containing ',' or ';' is not supported (MultipleInputs)")
+        val codec = Option(codecs.getCodec(h(p))).map(_.getClass.getName)
+        if !LocalJobConf.allowedInputCodec(codec) then
+          fail(s"input $p would be decoded with ${codec.getOrElse("?")}; only pure-Java codecs")
+        if codec.isDefined then fail(s"input $p is compressed; local runs read uncompressed inputs")
+        val size = Files.size(p)
+        if (role.startsWith("sparql") || role.endsWith("envelope")) && size > l.maxEnvelopeBytes
+        then fail(s"$p: $size bytes > maxEnvelopeBytes ${l.maxEnvelopeBytes}")
+        if role == "entity-table" && size > l.maxDtdBytes then
+          fail(s"$p: $size bytes > maxDtdBytes ${l.maxDtdBytes}")
+        (root, p, size, role, source, snapshot, charset)
+      }
     }
-    val total = checked.map(_.bytes).sum
+    val total = sized.map(_._3).sum
     if total > l.maxInputBytes then
-      fail(s"inputs total $total bytes > maxInputBytes ${l.maxInputBytes}")
+      fail(
+        s"inputs total $total bytes over ${sized.size} files > maxInputBytes ${l.maxInputBytes}"
+      )
+    // pass 2: content digests
+    val checked = sized.map { (root, p, size, role, source, snapshot, charset) =>
+      val bytes = Files.readAllBytes(p)
+      if bytes.length.toLong != size then fail(s"input $p changed size while being checked")
+      InputFile(relative(root, p), size, Hashing.sha256Hex(bytes), role, source, snapshot, charset)
+    }
     seed match
       case x: DblpXmlSeed =>
         x.entityTable.foreach { (p, sha) =>
@@ -997,7 +1117,7 @@ object LocalPipeline:
         "input.dblp.charset" -> req.seed.charset.name,
         "input.snapshotYear" -> req.seed.snapshotYear.toString,
         "hadoop.nativeCodeLoaded" -> NativeCodeLoader.isNativeCodeLoaded.toString
-      )).toMap,
+      ) ++ req.attestation.toVector.flatMap(_.parameters)).toMap,
       outputSchemaVersions = jobs.flatMap(Dataset.of).map(_.schemaVersion).distinct.sorted,
       createdAt = Instant.now().toString
     )

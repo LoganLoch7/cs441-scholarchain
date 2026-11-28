@@ -1,6 +1,8 @@
 package scholarchain.entityresolution.resolve
 
-import java.nio.charset.StandardCharsets.UTF_8
+import java.nio.file.Path
+
+import scala.util.control.NonFatal
 
 import scholarchain.core.blocking.{Blocking, CandidateEntityKind, CandidateFeatures}
 import scholarchain.core.enums.MatchOutcome
@@ -122,8 +124,21 @@ final case class RunReport(
 object RunReport:
   given ScholarJson.ReadWriter[RunReport] = ScholarJson.macroRW
 
-/** The bytes of every output file of one run. */
+/** The bytes of every output file of one run, in output order (run manifest, datasets, run report).
+  * This is the IN-MEMORY TEST SEAM ([[RunOutputs.assemble]], [[RunResolution.resolve]]): the
+  * production run never builds it and streams the files instead ([[RunOutputs.writeTo]]).
+  */
 final case class RunOutput(files: Vector[(String, Array[Byte])], report: RunReport)
+
+/** Everything one run writes, before it is written (HA21): the encoded run manifest (one small
+  * line), the datasets in output order as record-by-record encoders (never serialized as a whole),
+  * and the run report built from the [[OutputFile]]s that writing them produced.
+  */
+final case class OutputPlan(
+    manifestLine: String,
+    datasets: Vector[OutputDataset],
+    report: Vector[OutputFile] => RunReport
+)
 
 object RunOutputs:
   val ManifestFile = "_manifest/run-manifest.json"
@@ -154,13 +169,13 @@ object RunOutputs:
       .map((k, xs) => CountRow(k, xs.size))
       .sortBy(_.key.mkString("\u0001"))(using ord)
 
-  private def lines[T](xs: Vector[T])(using RecordCodec[T]): Either[Vector[String], String] =
-    val enc = xs.map(Wire.encode(_))
-    val errs = enc.collect { case Left(fs) => fs.map(_.toString) }.flatten
-    if errs.nonEmpty then Left(errs) else Right(enc.collect { case Right(l) => l + "\n" }.mkString)
+  /** A dataset of core records, encoded one record at a time by the core codec. */
+  private def lines[T](name: String, xs: () => Iterator[T])(using RecordCodec[T]): OutputDataset =
+    OutputDataset(name, () => xs().map(x => Wire.encode(x).left.map(_.map(_.toString))))
 
-  private def jsonl[T](xs: Vector[T])(using ScholarJson.ReadWriter[T]): String =
-    xs.map(x => ScholarJson.write(x) + "\n").mkString
+  /** A module JSON Lines dataset, encoded one record at a time. */
+  private def jsonl[T](name: String, xs: Vector[T])(using ScholarJson.ReadWriter[T]) =
+    OutputDataset(name, () => xs.iterator.map(x => Right(ScholarJson.write(x))))
 
   def reviewItems(v: VerifiedInputs, decided: Vector[Decided], cr: ClusterResult) =
     val violatedBy = cr.violations.groupBy(_.pairId)
@@ -218,8 +233,8 @@ object RunOutputs:
       }
       .sortBy(_.itemId)(using ord)
 
-  /** Assembles every output of one run: datasets through core codecs (create-only on disk), the run
-    * manifest and the report.
+  /** Assembles every output of one run IN MEMORY (the test seam): [[plan]], then the shared
+    * streaming writer into a [[MemorySink]]. The bytes are those [[writeTo]] writes to disk.
     */
   def assemble(
       v: VerifiedInputs,
@@ -230,6 +245,20 @@ object RunOutputs:
       cr: ClusterResult,
       code: Option[CodeIdentity] = None
   ): Either[Vector[String], RunOutput] =
+    plan(v, ctx, lp, codeRevision, decided, cr, code).flatMap(inMemory)
+
+  /** Plans every output of one run (datasets through core codecs, the run manifest and the report)
+    * after every pre-check; nothing is encoded beyond the run manifest.
+    */
+  def plan(
+      v: VerifiedInputs,
+      ctx: RunContext,
+      lp: LoadedPolicy,
+      codeRevision: String,
+      decided: Vector[Decided],
+      cr: ClusterResult,
+      code: Option[CodeIdentity] = None
+  ): Either[Vector[String], OutputPlan] =
     val identity = code match
       case Some(c) => Right(c)
       case None    => CodeIdentity.current(codeRevision, "unknown")
@@ -250,9 +279,9 @@ object RunOutputs:
         .flatMap(CodeIdentity.runningFindings)
         .map(e => s"code identity refused: $e")
     if pre.nonEmpty then Left(pre)
-    else assembleChecked(v, ctx, lp, codeRevision, decided, cr, identity.toOption.get, llmRecords)
+    else planChecked(v, ctx, lp, codeRevision, decided, cr, identity.toOption.get, llmRecords)
 
-  private def assembleChecked(
+  private def planChecked(
       v: VerifiedInputs,
       ctx: RunContext,
       lp: LoadedPolicy,
@@ -261,7 +290,7 @@ object RunOutputs:
       cr: ClusterResult,
       code: CodeIdentity,
       llmRecords: Vector[LlmCacheEntry]
-  ): Either[Vector[String], RunOutput] =
+  ): Either[Vector[String], OutputPlan] =
     val ds = decided.map(_.decision)
     val extrasDigest = ExtrasDigest.of(ctx.extras)
     val kindDigest = PolicyDescriptor.ofLoaded(Vector(lp), ctx.adjudicator.modelVersion).digest
@@ -336,43 +365,43 @@ object RunOutputs:
       createdAt = ctx.createdAt
     )
     val items = reviewItems(v, decided, cr)
-    def byOutcome(o: MatchOutcome) = ds.filter(_.decision == o)
-    val core1 = for
-      all <- lines(ds)
-      acc <- lines(byOutcome(MatchOutcome.ACCEPTED))
-      rej <- lines(byOutcome(MatchOutcome.REJECTED))
-      unr <- lines(byOutcome(MatchOutcome.UNRESOLVED))
-      con <- lines(byOutcome(MatchOutcome.CONFLICT))
-      can <- lines[CanonicalResearcher](cr.canonical)
-      lnk <- lines[IdentityLink](cr.links)
-      man <- Wire.encode(manifest).left.map(_.map(f => s"run manifest: $f"))
-    yield (all, acc, rej, unr, con, can, lnk, man)
-    core1.map { (all, acc, rej, unr, con, can, lnk, man) =>
-      val datasets: Vector[(String, String, Int)] = Vector(
-        ("match-decision", all, ds.size),
-        ("accepted", acc, byOutcome(MatchOutcome.ACCEPTED).size),
-        ("rejected", rej, byOutcome(MatchOutcome.REJECTED).size),
-        ("unresolved", unr, byOutcome(MatchOutcome.UNRESOLVED).size),
-        ("conflict", con, byOutcome(MatchOutcome.CONFLICT).size),
-        ("cluster-violation", jsonl(cr.violations), cr.violations.size),
-        ("llm-adjudication", jsonl(llmRecords), llmRecords.size),
-        ("operational-review-queue", jsonl(items), items.size)
-      ) ++ (if ctx.kind == CandidateEntityKind.RESEARCHER then
-              Vector(
-                ("canonical-researcher", can, cr.canonical.size),
-                ("identity-link", lnk, cr.links.size),
-                ("researcher-cluster-member", jsonl(cr.members), cr.members.size),
-                ("issued-researcher-id", jsonl(cr.issued), cr.issued.size)
-              )
-            else Vector(("work-cluster", jsonl(cr.workClusters), cr.workClusters.size)))
-      val files = Vector(ManifestFile -> (man + "\n").getBytes(UTF_8)) ++
-        datasets.map((n, text, _) => part(n) -> text.getBytes(UTF_8))
-      val outputs = files.zip(1 +: datasets.map(_._3)).map { case ((n, b), count) =>
-        OutputFile(n, Hashing.sha256Hex(b), count)
-      }
+    def byOutcome(o: MatchOutcome) = () => ds.iterator.filter(_.decision == o)
+    val all = lines("match-decision", () => ds.iterator)
+    val acc = lines("accepted", byOutcome(MatchOutcome.ACCEPTED))
+    val rej = lines("rejected", byOutcome(MatchOutcome.REJECTED))
+    val unr = lines("unresolved", byOutcome(MatchOutcome.UNRESOLVED))
+    val con = lines("conflict", byOutcome(MatchOutcome.CONFLICT))
+    val can = lines[CanonicalResearcher]("canonical-researcher", () => cr.canonical.iterator)
+    val lnk = lines[IdentityLink]("identity-link", () => cr.links.iterator)
+    val moduleSets = Vector(
+      jsonl("cluster-violation", cr.violations),
+      jsonl("llm-adjudication", llmRecords),
+      jsonl("operational-review-queue", items)
+    ) ++ (if ctx.kind == CandidateEntityKind.RESEARCHER then
+            Vector(
+              jsonl("researcher-cluster-member", cr.members),
+              jsonl("issued-researcher-id", cr.issued)
+            )
+          else Vector(jsonl("work-cluster", cr.workClusters)))
+    val datasets: Vector[OutputDataset] =
+      Vector(all, acc, rej, unr, con) ++ moduleSets.take(3) ++
+        (if ctx.kind == CandidateEntityKind.RESEARCHER then Vector(can, lnk) ++ moduleSets.drop(3)
+         else moduleSets.drop(3))
+    // HA21 (review F1): a validation-only pre-pass before anything is written. Every record is
+    // encoded and discarded (nothing retained), in the pre-HA21 order: the core-codec datasets
+    // (canonical researchers and identity links for every kind, as before; the first failing
+    // dataset's findings win), then the run manifest, then the module JSON Lines datasets (whose
+    // encoder can only fail by an exception). Any finding refuses the run with nothing written.
+    val coreFindings =
+      Vector(all, acc, rej, unr, con, can, lnk).iterator
+        .map(OutputWriter.validate(_))
+        .find(_.nonEmpty)
+    def moduleFindings =
+      moduleSets.iterator.map(OutputWriter.validate(_)).find(_.nonEmpty)
+    def report(outputs: Vector[OutputFile]): RunReport =
       val llmDecided = decided.filter(_.llm.nonEmpty)
       val sizes = cr.clusters.map(_.size)
-      val report = RunReport(
+      RunReport(
         schemaVersion = ErVersions.RunReport,
         runId = ctx.runId.value,
         createdAt = ctx.createdAt,
@@ -446,9 +475,88 @@ object RunOutputs:
         code = Some(code),
         extraIdentifiersDigest = Some(extrasDigest)
       )
-      val reportBytes = (ScholarJson.write(report, indent = 2) + "\n").getBytes(UTF_8)
-      RunOutput(files :+ (ReportFile -> reportBytes), report)
-    }
+    for
+      _ <- coreFindings.toLeft(())
+      man <- Wire.encode(manifest).left.map(_.map(f => s"run manifest: $f"))
+      _ <- moduleFindings.toLeft(())
+    yield OutputPlan(man, datasets, report)
+
+  /** The file names of a plan in output order: run manifest, datasets, run report. */
+  def names(p: OutputPlan): Vector[String] =
+    ManifestFile +: p.datasets.map(d => part(d.name)) :+ ReportFile
+
+  /** The report file's bytes (one record: the indented report, then "\n"). */
+  private def reportRecord(r: RunReport): Iterator[Either[Vector[String], String]] =
+    Iterator.single(r).map(x => Right(ScholarJson.write(x, indent = 2)))
+
+  /** The temporary name of the run report inside the output directory while it is written: the
+    * report is published as [[ReportFile]] only once it is complete, closed and sealed.
+    */
+  val ReportTemp = ".run-report.json.incomplete"
+
+  private def describe(e: Throwable): String =
+    s"${e.getClass.getSimpleName}: ${String.valueOf(e.getMessage)}"
+
+  /** Writes a planned run through `sink` with the shared streaming writer (HA21).
+    *
+    * Order: every dataset part in output order, then the run manifest, then the run report (built
+    * from the SHA-256 and record counts of the bytes actually written; manifest first in its
+    * `outputs`, as before). Each file is sealed (read-only on disk) only after it is completely
+    * written and closed. The run report is the completion marker: it is written as [[ReportTemp]],
+    * closed and sealed, and only then moved create-only to [[ReportFile]] (never replacing an
+    * existing file), so a `run-report.json` exists only for a complete run. The run manifest is not
+    * staged: without the report it does not mark a run complete.
+    *
+    * An interrupt before anything is written refuses the run without creating the output directory;
+    * so does a refusal by [[OutputSink.prepare]]. On any later failure (IO, an interrupt checked
+    * before every file and record, or an encoder failure of a plan not built by [[plan]]) writing
+    * stops at once: no further file, in particular no run manifest or run report after a failed
+    * dataset, is written; nothing is deleted (a failed report stays as [[ReportTemp]]); the
+    * findings end with the sink's INCOMPLETE finding.
+    */
+  def write(
+      p: OutputPlan,
+      sink: OutputSink,
+      interrupted: () => Boolean = OutputWriter.threadInterrupted
+  ): Either[Vector[String], RunReport] =
+    def incomplete(fs: Vector[String]) = fs :+ sink.incompleteFinding
+    def one(name: String, records: Iterator[Either[Vector[String], String]]) =
+      OutputWriter.writeFile(sink, name, records, interrupted).left.map(incomplete)
+    def publish(): Either[Vector[String], Unit] =
+      try Right(sink.publish(ReportTemp, ReportFile))
+      catch
+        case NonFatal(e) =>
+          Left(incomplete(Vector(s"$ReportFile: cannot be published (${describe(e)})")))
+    def prepared: Either[Vector[String], Unit] =
+      if interrupted() then Left(Vector("the run was interrupted; no output was written"))
+      else
+        try sink.prepare(names(p) :+ ReportTemp).left.map(Vector(_))
+        catch
+          case NonFatal(e) =>
+            Left(Vector(s"the output target cannot be prepared (${describe(e)})"))
+    val none: Either[Vector[String], Vector[OutputFile]] = Right(Vector.empty)
+    for
+      _ <- prepared
+      parts <- p.datasets.foldLeft(none) { (acc, d) =>
+        acc.flatMap(done => one(part(d.name), d.records()).map(done :+ _))
+      }
+      man <- one(ManifestFile, Iterator.single(Right(p.manifestLine)))
+      report = p.report(man +: parts)
+      _ <- one(ReportTemp, reportRecord(report))
+      _ <- publish()
+    yield report
+
+  /** The production writer: create-only, read-only files below `outDir` ([[FileSink]]). Returns the
+    * report and the paths in output order; it never retains or recreates file contents.
+    */
+  def writeTo(outDir: Path, p: OutputPlan): Either[Vector[String], (RunReport, Vector[Path])] =
+    val sink = FileSink(outDir)
+    write(p, sink).map(r => (r, names(p).map(sink.path)))
+
+  /** The in-memory test seam: the same writer into a [[MemorySink]]. */
+  def inMemory(p: OutputPlan): Either[Vector[String], RunOutput] =
+    val sink = MemorySink()
+    write(p, sink).map(r => RunOutput(names(p).map(n => n -> sink.bytes(n)), r))
 
   /** Decisions are validated by the core codec before anything is written. */
   def validateAll(ds: Vector[MatchDecision]): Vector[String] =

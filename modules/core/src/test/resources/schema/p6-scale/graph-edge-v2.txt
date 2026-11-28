@@ -1,0 +1,13 @@
+edgeId:STRING
+fromId:STRING
+edgeType:STRING
+toId:STRING
+windowKey?:STRING
+properties:MAP<STRING,STRING>
+policyVersion:STRING
+evidenceCount:LONG
+representativeLimit:INT
+representativeEvidenceIds:ARRAY<STRING>
+evidenceSetDigest:STRING
+evidenceRef:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>

@@ -6,7 +6,7 @@ import java.time.Instant
 import scala.util.Try
 
 import scholarchain.core.enums.SourceType
-import scholarchain.core.id.{Hashing, RunId}
+import scholarchain.core.id.{FileSetSha256, Hashing, RunId}
 import scholarchain.core.json.{RecordCodec, ScholarJson, Wire}
 import scholarchain.core.schema.SchemaVersion
 import scholarchain.core.validation.{FindingCode, ValidationFinding}
@@ -14,6 +14,13 @@ import scholarchain.core.validation.{FindingCode, ValidationFinding}
 /** One dataset input of a run: source, snapshot label, checksum (`<algorithm>:<hex>`) and URI. For
   * live-API subsets, `retrievedAt` (ISO-8601 instant; informational, never part of any ID) and
   * `selection` (the query or parameters used) may be recorded.
+  *
+  * Checksum label rule (SPEC-P6-SCALE-V2 section 4.5): the label names the algorithm actually
+  * computed. New Phase 6 Spark runs label a set of input files `file-set-sha256-v1:<hex>`
+  * ([[DatasetInputChecksum.fileSet]]: path relative to `uri`, size, SHA-256 of the bytes).
+  * HISTORICAL: in i01-i08, Spark SCHOLARCHAIN inputs labelled `sha256:` hold the composite
+  * `digest("spark-input-set-v1", basename, fileHash, ...)`, not the SHA-256 of any file; those
+  * recorded values keep that meaning and are never reinterpreted or rewritten.
   */
 final case class DatasetInput(
     sourceType: SourceType,
@@ -26,6 +33,12 @@ final case class DatasetInput(
 
 object DatasetInput:
   given ScholarJson.ReadWriter[DatasetInput] = ScholarJson.macroRW
+
+/** Checksum values of dataset inputs (label rule of [[DatasetInput]]). */
+object DatasetInputChecksum:
+  /** `file-set-sha256-v1:<hex>` over (path relative to the input URI, size, file SHA-256). */
+  def fileSet(entries: Iterable[FileSetSha256.Entry]): Either[String, String] =
+    FileSetSha256.of(entries)
 
 /** Immutable run manifest (README:1095). The stage driver (Hadoop or Spark code) creates a fresh
   * [[RunId]], writes exactly one manifest before any output of the run, and never rewrites it;

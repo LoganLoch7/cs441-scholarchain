@@ -1,0 +1,17 @@
+affiliationId:STRING
+workId:STRING
+workLinkId:STRING
+sourceWorkId:STRING
+sourceAuthorRef:STRING
+position:INT
+researcherId?:STRING
+researcherIdentityStatus?:STRING
+membershipId?:STRING
+targetStatus:STRING
+institutionId?:STRING
+institutionScheme?:STRING
+rawAffiliationIndex?:INT
+rawAffiliation?:STRING
+evidenceBasis:STRING
+policyVersion:STRING
+provenance:STRUCT<sourceType:STRING,sourceRecordId?:STRING,snapshot?:STRING,inputRunIds:ARRAY<STRING>,supportRef?:STRING,step:STRING,stepVersion:STRING,policyVersion?:STRING,runId:STRING>
