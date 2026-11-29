@@ -10,6 +10,8 @@ import com.typesafe.config.{Config, ConfigException, ConfigFactory, ConfigParseO
 import com.typesafe.config.ConfigResolveOptions
 
 import scholarchain.core.blocking.Blocking
+import scholarchain.core.enums.VectorDistance
+import scholarchain.core.port.ObjectKey
 import scholarchain.core.time.TimeWindow
 
 /** Loads [[ScholarChainConfig]] from layered sources (README:1078).
@@ -114,7 +116,35 @@ object ConfigLoader:
         )
       )
 
+  /** Phase 7 config paths. All are OPTIONAL for [[load]] (a configuration without them parses
+    * exactly as before) and none may ever have a default in core's reference.conf; a process that
+    * needs one names its section in [[loadRequiring]].
+    */
+  val Phase7NoDefaultPaths: Vector[String] = Vector(
+    "storage.layout",
+    "neptune.iamAuth",
+    "neptune.loaderRoleArn",
+    "neptune.bulkLoadS3Prefix",
+    "s3Vectors.dimension",
+    "s3Vectors.distanceMetric",
+    "dynamoTables"
+  ).map(p => s"$Root.$p")
+
+  /** Upper bound of `s3Vectors.dimension` (confirmed service limit, as `EmbeddingSpec`). */
+  val MaxVectorDimension = 4096
+
+  /** Loads the configuration; the optional Phase 7 sections are read only when present. */
   def load(sources: Sources): Either[Vector[ConfigError], ScholarChainConfig] =
+    loadRequiring(sources, Set.empty)
+
+  /** Like [[load]], but every section in `required` must be present and complete (a process names
+    * the sections it needs, for example `Set(DYNAMO_TABLES, S3_LAYOUT)`); each missing key is
+    * reported as `MISSING`.
+    */
+  def loadRequiring(
+      sources: Sources,
+      required: Set[ConfigSection]
+  ): Either[Vector[ConfigError], ScholarChainConfig] =
     val parsed =
       Vector(sources.environmentFile, sources.baseFile).flatten.map((name, text) =>
         parseFile(name, text)
@@ -139,7 +169,7 @@ object ConfigLoader:
       val layers = Vector(overrideLayer, envLayer) ++ files :+ reference
       try
         val merged = layers.reduceLeft(_.withFallback(_)).resolve(ConfigResolveOptions.noSystem())
-        extract(merged)
+        extract(merged, required)
       catch
         case e: ConfigException =>
           Left(Vector(ConfigError(Root, ConfigErrorCode.PARSE_ERROR, e.getMessage)))
@@ -200,9 +230,18 @@ object ConfigLoader:
       segments.lastOption.exists(normalisedSegment(_).endsWith("secretref"))
     !isReference && segments.exists(seg => SecretWords.exists(normalisedSegment(seg).contains))
 
-  private def extract(c: Config): Either[Vector[ConfigError], ScholarChainConfig] =
+  private def extract(
+      c: Config,
+      required: Set[ConfigSection]
+  ): Either[Vector[ConfigError], ScholarChainConfig] =
     val r = Reader(c)
     def p(s: String) = s"$Root.$s"
+    // An optional Phase 7 value: read when present, or when its section is required (then a
+    // missing key is reported as MISSING by the read itself).
+    def opt[A](path: String, needed: Boolean)(read: String => A): Option[A] =
+      if needed || c.hasPath(p(path)) then Some(read(p(path))) else None
+    def location(path: String): S3LocationConfig =
+      S3LocationConfig(r.bucket(s"$path.bucket"), r.keyPrefix(s"$path.prefix"))
     val version = r.int(p("configVersion"))
     if !SupportedVersions(version) then
       r.error(p("configVersion"), ConfigErrorCode.UNSUPPORTED_CONFIG_VERSION, s"$version")
@@ -214,12 +253,25 @@ object ConfigLoader:
         r.str(p("storage.rawBucket")),
         r.str(p("storage.curatedBucket")),
         r.str(p("storage.graphBucket")),
-        r.str(p("storage.ragBucket"))
+        r.str(p("storage.ragBucket")),
+        opt("storage.layout", required(ConfigSection.S3_LAYOUT)) { path =>
+          S3LayoutConfig(
+            raw = location(s"$path.raw"),
+            curated = location(s"$path.curated"),
+            graph = location(s"$path.graph"),
+            semanticContext = location(s"$path.semanticContext"),
+            reports = location(s"$path.reports"),
+            logs = location(s"$path.logs")
+          )
+        }
       ),
       neptune = NeptuneConfig(
         r.str(p("neptune.endpoint")),
         r.positiveInt(p("neptune.port")),
-        r.positiveInt(p("neptune.queryTimeoutMs"))
+        r.positiveInt(p("neptune.queryTimeoutMs")),
+        opt("neptune.iamAuth", required(ConfigSection.NEPTUNE_RUNTIME))(r.bool),
+        opt("neptune.loaderRoleArn", required(ConfigSection.NEPTUNE_BULK_LOAD))(r.roleArn),
+        opt("neptune.bulkLoadS3Prefix", required(ConfigSection.NEPTUNE_BULK_LOAD))(r.s3Prefix)
       ),
       s3Vectors = S3VectorsConfig(
         r.str(p("s3Vectors.vectorBucket")),
@@ -229,6 +281,11 @@ object ConfigLoader:
           r.str(p("s3Vectors.indexes.abstracts")),
           r.str(p("s3Vectors.indexes.paths")),
           r.str(p("s3Vectors.indexes.topicInstitutions"))
+        ),
+        opt("s3Vectors.dimension", required(ConfigSection.VECTOR_RUNTIME))(r.dimension),
+        opt("s3Vectors.distanceMetric", required(ConfigSection.VECTOR_RUNTIME))(path =>
+          r.token(path, VectorDistance.fromToken, "cosine|euclidean")
+            .getOrElse(VectorDistance.COSINE)
         )
       ),
       entityResolution = EntityResolutionConfig(
@@ -270,8 +327,23 @@ object ConfigLoader:
         r.positiveInt(p("blocking.maxBlockSize")),
         r.positiveInt(p("blocking.coauthorContextMaxTeamSize"))
       ),
-      secretRefs = r.strMap(p("secretRefs"), optional = true)
+      secretRefs = r.strMap(p("secretRefs"), optional = true),
+      dynamoTables = opt("dynamoTables", required(ConfigSection.DYNAMO_TABLES)) { path =>
+        DynamoTablesConfig(
+          runLedger = r.tableName(s"$path.runLedger"),
+          artifactRegistry = r.tableName(s"$path.artifactRegistry"),
+          evidence = r.tableName(s"$path.evidence"),
+          entityLinkCache = r.tableName(s"$path.entityLinkCache"),
+          querySessions = r.tableName(s"$path.querySessions"),
+          researcherMetrics = r.tableName(s"$path.researcherMetrics")
+        )
+      }
     )
+    cfg.dynamoTables.foreach { t =>
+      val names = t.productIterator.map(_.toString).toVector.filter(_.nonEmpty)
+      if names.distinct.size != names.size then
+        r.error(p("dynamoTables"), ConfigErrorCode.INVALID_VALUE, "two stores share a table name")
+    }
     if c.hasPath(p("blocking.version")) && cfg.blocking.version != Blocking.Version then
       r.error(
         p("blocking.version"),
@@ -297,6 +369,9 @@ object ConfigLoader:
           )
       }
     r.result(cfg)
+
+  private val RoleArn = "arn:aws[a-z-]*:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]{1,512}".r
+  private val TableName = "[A-Za-z0-9_.-]{3,255}".r
 
   /** Accumulates typed reads; a failed read records an error and yields a placeholder. */
   private final class Reader(c: Config):
@@ -342,6 +417,61 @@ object ConfigLoader:
       val n = attempt(path, 0)(c.getInt(path))
       if n < 0 then error(path, ConfigErrorCode.INVALID_VALUE, s"$n must be >= 0")
       n
+
+    // Phase 7 readers. A value that fails its rule is INVALID_VALUE; the detail never repeats a
+    // value that could identify an account (role ARN) beyond what the key path already says.
+
+    def bool(path: String): Boolean = attempt(path, false)(c.getBoolean(path))
+
+    private def checked(path: String, rule: String => Boolean, detail: String): String =
+      val s = str(path)
+      if c.hasPath(path) && !s.isBlank && !rule(s) then
+        error(path, ConfigErrorCode.INVALID_VALUE, detail)
+      s
+
+    /** A case-sensitive configuration token, parsed by `parse`. None when absent or invalid. */
+    def token[A](path: String, parse: String => Option[A], expected: String): Option[A] =
+      val s = str(path)
+      if !c.hasPath(path) || s.isBlank then None
+      else
+        val v = parse(s)
+        if v.isEmpty then error(path, ConfigErrorCode.INVALID_VALUE, s"must be one of $expected")
+        v
+
+    /** A vector dimension, 1..[[MaxVectorDimension]]. */
+    def dimension(path: String): Int =
+      val n = positiveInt(path)
+      if n > MaxVectorDimension then
+        error(path, ConfigErrorCode.INVALID_VALUE, s"$n exceeds $MaxVectorDimension")
+      n
+
+    def roleArn(path: String): String = checked(path, RoleArn.matches, "not an IAM role ARN")
+
+    def tableName(path: String): String =
+      checked(path, TableName.matches, "not a DynamoDB table name ([A-Za-z0-9_.-]{3,255})")
+
+    def bucket(path: String): String =
+      checked(path, s => ObjectKey.checkBucket(s).isRight, "not an S3 bucket name")
+
+    /** A key prefix: empty, or ending with `/` (ObjectKey grammar). Unlike [[str]], an empty value
+      * is valid (the bucket root).
+      */
+    def keyPrefix(path: String): String =
+      val s = attempt(path, "")(c.getString(path))
+      if c.hasPath(path) && ObjectKey.checkPrefix(s).isLeft then
+        error(path, ConfigErrorCode.INVALID_VALUE, "not a key prefix (empty or ending with '/')")
+      s
+
+    /** `s3://<bucket>/<prefix>/`. */
+    def s3Prefix(path: String): String =
+      def ok(s: String): Boolean =
+        s.startsWith("s3://") && {
+          val rest = s.substring(5)
+          val slash = rest.indexOf('/')
+          slash > 0 && ObjectKey.checkBucket(rest.substring(0, slash)).isRight &&
+          ObjectKey.checkPrefix(rest.substring(slash + 1)).isRight
+        }
+      checked(path, ok, "not s3://<bucket>/<prefix>/")
 
     def unit(path: String): Double =
       val d = attempt(path, 0.0)(c.getDouble(path))

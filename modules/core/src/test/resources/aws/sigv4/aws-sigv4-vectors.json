@@ -1,0 +1,212 @@
+{
+  "note": "Published AWS Signature Version 4 vectors, copied for the core SigV4 tests. Sources: (1) the AWS SigV4 test suite aws-sig-v4-test-suite, https://docs.aws.amazon.com/general/latest/gr/signature-v4-test-suite.html (vectors named after the suite directories); (2) Amazon S3 API Reference, 'Signature Calculations for the Authorization Header: Transferring Payload in a Single Chunk (AWS Signature Version 4)' examples; (3) AWS General Reference, Signature Version 4 worked example (IAM ListUsers). Credentials are the AWS documentation EXAMPLE credentials, not secrets. Each expected signature was also reproduced by the independent Python implementation reference_sigv4.py (this directory) before it was copied here. Header values are given as in the source request (untrimmed).",
+  "signed": [
+    {
+      "name": "get-vanilla",
+      "source": "aws-sig-v4-test-suite/get-vanilla",
+      "method": "GET",
+      "url": "https://example.amazonaws.com/",
+      "headers": [],
+      "body": "",
+      "credentials": "suite",
+      "region": "us-east-1",
+      "service": "service",
+      "amzDate": "20150830T123600Z",
+      "s3Mode": false,
+      "expectedSignature": "5fa00fa31553b73ebf1942676e86291e8372ff2a2260956d9b8aae1d763fbf31"
+    },
+    {
+      "name": "get-vanilla-query-order-key-case",
+      "source": "aws-sig-v4-test-suite/get-vanilla-query-order-key-case",
+      "method": "GET",
+      "url": "https://example.amazonaws.com/?Param2=value2&Param1=value1",
+      "headers": [],
+      "body": "",
+      "credentials": "suite",
+      "region": "us-east-1",
+      "service": "service",
+      "amzDate": "20150830T123600Z",
+      "s3Mode": false,
+      "expectedSignature": "b97d918cfa904a5beff61c982a1b6f458b799221646efd99d3219ec94cdf2500"
+    },
+    {
+      "name": "get-vanilla-empty-query-key",
+      "source": "aws-sig-v4-test-suite/get-vanilla-empty-query-key",
+      "method": "GET",
+      "url": "https://example.amazonaws.com/?Param1=value1",
+      "headers": [],
+      "body": "",
+      "credentials": "suite",
+      "region": "us-east-1",
+      "service": "service",
+      "amzDate": "20150830T123600Z",
+      "s3Mode": false,
+      "expectedSignature": "a67d582fa61cc504c4bae71f336f98b97f1ea3c7a6bfe1b6e45aec72011b9aeb"
+    },
+    {
+      "name": "get-vanilla-query-unreserved",
+      "source": "aws-sig-v4-test-suite/get-vanilla-query-unreserved",
+      "method": "GET",
+      "url": "https://example.amazonaws.com/?-._~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz=-._~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+      "headers": [],
+      "body": "",
+      "credentials": "suite",
+      "region": "us-east-1",
+      "service": "service",
+      "amzDate": "20150830T123600Z",
+      "s3Mode": false,
+      "expectedSignature": "9c3e54bfcdf0b19771a7f523ee5669cdf59bc7cc0884027167c21bb143a40197"
+    },
+    {
+      "name": "get-header-value-trim",
+      "source": "aws-sig-v4-test-suite/get-header-value-trim",
+      "method": "GET",
+      "url": "https://example.amazonaws.com/",
+      "headers": [["My-Header1", " value1"], ["My-Header2", " \"a   b   c\""]],
+      "body": "",
+      "credentials": "suite",
+      "region": "us-east-1",
+      "service": "service",
+      "amzDate": "20150830T123600Z",
+      "s3Mode": false,
+      "expectedSignature": "acc3ed3afb60bb290fc8d2dd0098b9911fcaa05412b367055dee359757a9c736"
+    },
+    {
+      "name": "post-vanilla",
+      "source": "aws-sig-v4-test-suite/post-vanilla",
+      "method": "POST",
+      "url": "https://example.amazonaws.com/",
+      "headers": [],
+      "body": "",
+      "credentials": "suite",
+      "region": "us-east-1",
+      "service": "service",
+      "amzDate": "20150830T123600Z",
+      "s3Mode": false,
+      "expectedSignature": "5da7c1a2acd57cee7505fc6676e4e544621c30862966e37dddb68e92efbe5d6b"
+    },
+    {
+      "name": "post-x-www-form-urlencoded",
+      "source": "aws-sig-v4-test-suite/post-x-www-form-urlencoded",
+      "method": "POST",
+      "url": "https://example.amazonaws.com/",
+      "headers": [["Content-Type", "application/x-www-form-urlencoded"]],
+      "body": "Param1=value1",
+      "credentials": "suite",
+      "region": "us-east-1",
+      "service": "service",
+      "amzDate": "20150830T123600Z",
+      "s3Mode": false,
+      "expectedSignature": "ff11897932ad3f4e8b18135d722051e5ac45fc38421b1da7b9d196a0fe09473a"
+    },
+    {
+      "name": "post-sts-header-before",
+      "source": "aws-sig-v4-test-suite/post-sts-token/post-sts-header-before (session token signed)",
+      "method": "POST",
+      "url": "https://example.amazonaws.com/",
+      "headers": [],
+      "body": "",
+      "credentials": "suite-sts",
+      "region": "us-east-1",
+      "service": "service",
+      "amzDate": "20150830T123600Z",
+      "s3Mode": false,
+      "expectedSignature": "85d96828115b5dc0cfc3bd16ad9e210dd772bbebba041836c64533a82be05ead"
+    },
+    {
+      "name": "iam-list-users",
+      "source": "AWS General Reference, Signature Version 4 worked example (IAM ListUsers)",
+      "method": "GET",
+      "url": "https://iam.amazonaws.com/?Action=ListUsers&Version=2010-05-08",
+      "headers": [["Content-Type", "application/x-www-form-urlencoded; charset=utf-8"]],
+      "body": "",
+      "credentials": "suite",
+      "region": "us-east-1",
+      "service": "iam",
+      "amzDate": "20150830T123600Z",
+      "s3Mode": false,
+      "expectedSignature": "5d672d79c15b13162d9279b0855cfba6789a8edb4c82c400e06b5924a6f2b5d7"
+    },
+    {
+      "name": "s3-get-object",
+      "source": "Amazon S3 API Reference, SigV4 header examples: GET Object",
+      "method": "GET",
+      "url": "https://examplebucket.s3.amazonaws.com/test.txt",
+      "headers": [["Range", "bytes=0-9"]],
+      "body": "",
+      "credentials": "s3doc",
+      "region": "us-east-1",
+      "service": "s3",
+      "amzDate": "20130524T000000Z",
+      "s3Mode": true,
+      "expectedSignature": "f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41"
+    },
+    {
+      "name": "s3-put-object",
+      "source": "Amazon S3 API Reference, SigV4 header examples: PUT Object",
+      "method": "PUT",
+      "url": "https://examplebucket.s3.amazonaws.com/test%24file.text",
+      "headers": [["Date", "Fri, 24 May 2013 00:00:00 GMT"], ["x-amz-storage-class", "REDUCED_REDUNDANCY"]],
+      "body": "Welcome to Amazon S3.",
+      "credentials": "s3doc",
+      "region": "us-east-1",
+      "service": "s3",
+      "amzDate": "20130524T000000Z",
+      "s3Mode": true,
+      "expectedSignature": "98ad721746da40c64f1a55b78f14c238d841ea1380cd77a1b5971af0ece108bd"
+    },
+    {
+      "name": "s3-get-bucket-lifecycle",
+      "source": "Amazon S3 API Reference, SigV4 header examples: GET Bucket Lifecycle",
+      "method": "GET",
+      "url": "https://examplebucket.s3.amazonaws.com/?lifecycle",
+      "headers": [],
+      "body": "",
+      "credentials": "s3doc",
+      "region": "us-east-1",
+      "service": "s3",
+      "amzDate": "20130524T000000Z",
+      "s3Mode": true,
+      "expectedSignature": "fea454ca298b7da1c68078a5d1bdbfbbe0d65c699e0f91ac7a200a0136783543"
+    },
+    {
+      "name": "s3-list-objects",
+      "source": "Amazon S3 API Reference, SigV4 header examples: Get Bucket (List Objects)",
+      "method": "GET",
+      "url": "https://examplebucket.s3.amazonaws.com/?max-keys=2&prefix=J",
+      "headers": [],
+      "body": "",
+      "credentials": "s3doc",
+      "region": "us-east-1",
+      "service": "s3",
+      "amzDate": "20130524T000000Z",
+      "s3Mode": true,
+      "expectedSignature": "34b48302e7b5fa45bde8084f4b7868a86f0a534bc59db6670ed5711ef69dc6f7"
+    }
+  ],
+  "canonicalOnly": [
+    {
+      "name": "get-utf8",
+      "source": "aws-sig-v4-test-suite/get-utf8 (request line GET /ሴ; the suite encodes the raw path once)",
+      "rawPath": "/%E1%88%B4",
+      "expectedCanonicalUri": "/%E1%88%B4",
+      "expectedSignature": "8318018e0b0f223aa2bbf98705b62bb787dc9c0e678f255a891fd03141be5d85"
+    },
+    {
+      "name": "get-space",
+      "source": "aws-sig-v4-test-suite/get-space (request line GET /example space/)",
+      "rawPath": "/example%20space/",
+      "expectedCanonicalUri": "/example%20space/",
+      "expectedSignature": "652487583200325589f1fba4c7e578f72c47cb61beeca81406b39ddec1366741"
+    }
+  ],
+  "credentialSets": {
+    "suite": { "accessKeyId": "AKIDEXAMPLE", "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY" },
+    "suite-sts": {
+      "accessKeyId": "AKIDEXAMPLE",
+      "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY",
+      "sessionToken": "AQoDYXdzEPT//////////wEXAMPLEtc764bNrC9SAPBSM22wDOk4x4HIZ8j4FZTwdQWLWsKWHGBuFqwAeMicRXmxfpSPfIeoIYRqTflfKD8YUuwthAx7mSEI/qkPpKPi/kMcGdQrmGdeehM4IC1NtBmUpp2wUE8phUZampKsburEDy0KPkyQDYwT7WZ0wq5VSXDvp75YU9HFvlRd8Tx6q6fE8YQcHNVXAkiY9q6d+xo0rKwT38xVqr7ZD0u0iPPkUL64lIZbqBAz+scqKmlzm8FDrypNC9Yjc8fPOLn9FX9KSYvKTr4rvx3iSIlTJabIQwj2ICCR/oLxBA=="
+    },
+    "s3doc": { "accessKeyId": "AKIAIOSFODNN7EXAMPLE", "secretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" }
+  }
+}

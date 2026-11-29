@@ -107,3 +107,10 @@ object SchemaVersion:
   val ResearcherStructureChange: SchemaVersion = v1("researcher-structure-change")
   val WindowPartitionComparison: SchemaVersion = v1("window-partition-comparison")
   val ConsumerHandoffManifest: SchemaVersion = v1("consumer-handoff-manifest")
+  // Phase 7 (storage adapters and loading): additive contracts; every version above stays frozen
+  /** Manifest of the JSON Lines exchange artifact a Spark converter writes for storage. */
+  val LoadExchangeManifest: SchemaVersion = v1("load-exchange-manifest")
+  val RunLedgerEntry: SchemaVersion = v1("run-ledger-entry")
+  val ArtifactRecord: SchemaVersion = v1("artifact-record")
+  val EntityLinkEntry: SchemaVersion = v1("entity-link-entry")
+  val QuerySession: SchemaVersion = v1("query-session")

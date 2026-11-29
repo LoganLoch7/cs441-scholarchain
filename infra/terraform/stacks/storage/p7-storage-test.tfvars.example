@@ -1,0 +1,67 @@
+# EXAMPLE var-file for the Phase 7 storage test stack. Copy it OUTSIDE the repository, edit the
+# copy, and pass it with -var-file. No secrets and no account id belong here:
+# expected_account_id is passed separately with -var (README.md).
+#
+# Every value below is an example, not an approval. Each tier needs its own human approval.
+# Every tier flag defaults to OFF.
+
+environment = "p7-storage-test"
+region      = "us-east-2"
+
+# ---- Tier 2: six DynamoDB tables (on-demand). The table layout default already mirrors the
+# final storage design (runLedger GSI bySucceededContent; TTL expiresAtEpochSeconds on
+# entityLinkCache and querySessions only); do not override dynamodb_tables without a design change.
+enable_dynamodb = false
+# dynamodb_point_in_time_recovery = false
+
+# ---- Tier 3: S3 Vectors bucket + five indexes
+enable_s3_vectors = false
+# No embedding model is assumed. 8 is a small SYNTHETIC dimension for the bounded test only.
+# Dimension and metric MUST equal the storage configuration the test runs with. Dimension, metric
+# and non-filterable keys are immutable: changing them later REPLACES every index (vectors are
+# deleted).
+# vector_dimension       = 8
+# vector_distance_metric = "cosine"
+# Default (final storage design); shown for reference only:
+# vector_non_filterable_metadata_keys = ["textS3Uri", "textHash", "embeddingModel", "runId"]
+
+# ---- Tier 4: Neptune (hourly cost while it exists; expensive-scale approval required)
+enable_neptune = false
+# neptune_engine_version = "<from the preflight's engine list; public_endpoint needs >= 1.4.6.0>"
+# neptune_instance_class = "db.t3.medium"
+# REQUIRED with Tier 4 (no default): UTC instant of the unattended, non-destructive STOP of the
+# cluster and the SSM host. Not a teardown (README.md, "Runtime controls").
+# neptune_stop_deadline_utc = "<YYYY-MM-DDTHH:MM:SS, UTC, in the future>"
+
+# ---- Tier 4 client access path (default "none": the cluster cannot be reached or tested).
+# A separate human decision; read README.md "Reaching Neptune" and its OPEN FACTS first.
+# Choose BEFORE the first Tier 4 apply (a later change may replace the Neptune instance).
+# neptune_client_access = "ssm_port_forward"     # recommended: Neptune stays private
+# neptune_ssm_instance_type = "t4g.nano"
+#   or
+# neptune_client_access       = "public_endpoint"
+# neptune_public_client_cidrs = ["<your public IPv4>/32"]   # required in this mode; /32 only
+#
+# ---- Tier 4 bulk-loader role fallbacks (strict by default; a security change if used)
+# neptune_loader_trust_require_source_account = true
+# neptune_loader_bucket_wide_list_fallback    = false
+
+# ---- Test roles (default OFF). The principal ARN is supplied by the human; no default.
+# enable_test_roles               = true
+# test_role_trusted_principal_arn = "arn:aws:iam::<account>:role/<your sign-in role, with path>"
+# test_role_max_session_seconds   = 3600   # 3600-14400; above 3600 only for a non-chained caller
+
+# ---- Budget notification (default OFF). A notification, not enforcement; data lags.
+# Pass the address with -var or keep it in this out-of-repo copy only; never commit it.
+# enable_budget             = true
+# budget_limit_usd          = <limit>
+# budget_notification_email = "<address>"
+
+# ---- IAM: attach the policies to EXISTING human-managed roles (role names, not ARNs)
+# loader_policy_role_names       = ["<existing-test-role-name>"]
+# runtime_read_policy_role_names = ["<existing-read-only-role-name>"]
+# Later runtime only; a separate security decision (PutItem on querySessions + entityLinkCache):
+# runtime_state_write_policy_role_names = []
+
+# ---- Teardown only (README.md, "Teardown"): step 1 apply with true, step 2 destroy with true
+# allow_destroy = false

@@ -7,6 +7,11 @@ Nothing here has been initialised, validated, planned, applied or executed by an
 environment: open item O2 (approved environments for `deploy.sh`, `smoke-test.sh` and
 `rollback.sh`) stays open.
 
+**Other stacks.** This README covers only the root module in this directory. The Phase 7 storage
+test stack (`p7-storage-test`: S3, DynamoDB, S3 Vectors, optional Neptune) is a separate root
+module with its own state and its own README: [`stacks/storage/README.md`](stacks/storage/README.md).
+It does not read or change anything described here.
+
 ## What it creates
 
 | Resource | Settings (HA63) |
