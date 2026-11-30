@@ -34,12 +34,13 @@ import scholarchain.core.validation.ValidationFinding
   *       IDENTICAL pointer, which is what makes a reload idempotent;
   *     - it has the `run-<uuid4>` grammar the `RunId` type requires, but is a digest, not a random
   *       UUID; different inputs give different values (barring a digest collision);
-  *     - it MUST DIFFER from `sourceExportRunId` (checked by [[GraphRunInfo.validate]]).
-  *     The reference derivation is storage's `NeptuneGraphModel.graphContentRunId`
-  *     (`Hashing.digest("graph-run-content", sourceExportRunId, exchangeManifestSha256)` shaped as
-  *     a version-4 UUID); a second implementation uses the same function, never its own. The LOAD
-  *     run that prepared and loaded the files is recorded elsewhere: in the bulk-load manifest, the
-  *     run ledger (`RunLedgerEntry.runId`) and the artifact registry, not in this pointer;
+  *     - it MUST DIFFER from `sourceExportRunId` (checked by [[GraphRunInfo.validate]]). The
+  *       reference derivation is storage's `NeptuneGraphModel.graphContentRunId`
+  *       (`Hashing.digest("graph-run-content", sourceExportRunId, exchangeManifestSha256)` shaped
+  *       as a version-4 UUID); a second implementation uses the same function, never its own. The
+  *       LOAD run that prepared and loaded the files is recorded elsewhere: in the bulk-load
+  *       manifest, the run ledger (`RunLedgerEntry.runId`) and the artifact registry, not in this
+  *       pointer;
   *   - `sourceExportRunId`: the Phase 6 export run whose rows it holds (`provenance.runId` of every
   *     served row), so every graph element traces to its source export;
   *   - `windows`: the materialised windows (COAUTHORED_WITH exists per window only);
