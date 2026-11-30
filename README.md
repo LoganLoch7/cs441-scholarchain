@@ -21,7 +21,7 @@
 | Formatting fix (F-P9-1) | separate formatting-only commit `54ce4e616ff11727c36b9626777e2ef0355d79b2` before X (section 18) |
 | Accepted base of the submission | `00e109a` (record commit of accepted Phase 7 `994ea00`) |
 | Final report | `reports/final-report.md` in this repository |
-| Demonstration video | `<video link>` (access: `<what the video host requires to open the link>`). Recorded from a fresh clone of the pushed documentation commit X. The video shows commit X; the submitted tag points to Y, which differs from X only by the video-link lines. |
+| Demonstration video | [Watch the demonstration](https://youtu.be/tKNPwHFGBYM) (access: unlisted; anyone with the link can view without signing in). Recorded from a fresh clone of the pushed documentation commit X. The video shows commit X; the submitted tag points to Y, which differs from X only by the video-link lines. |
 | Deployed application | **None.** The only deployment (HISTORICAL, unaccepted M26 code) was torn down on 2026-11-24; no runtime exists in accepted code (section 13). |
 | Archived experiment results | `docs/evidence-archive/INDEX.md`, a redacted, text-only evidence archive ([Evidence archive](#evidence-archive)) |
 | Resource inventory | last recorded inventory in section 17; current inventory not re-checked on 2026-11-30 (no AWS action was authorized); the last verified state is documented below |
@@ -267,7 +267,7 @@ Replay: NOT REPLAYED verbatim. The recorded runs used the human's wrappers (see 
 | Item | Link | Note |
 |---|---|---|
 | Final report | `reports/final-report.md` | in this repository |
-| Demonstration video | `<video link>` | access: `<what the video host requires to open the link>`. Recording plan: segments labelled LIVE-LOCAL, ARCHIVED, RECORDING (HISTORICAL) or NOT MET; under 10 minutes. The video shows commit X; the submitted tag points to Y, which differs from X only by the video-link lines. |
+| Demonstration video | [Watch the demonstration](https://youtu.be/tKNPwHFGBYM) | access: unlisted; anyone with the link can view without signing in. Recording plan: segments labelled LIVE-LOCAL, ARCHIVED, RECORDING (HISTORICAL) or NOT MET; under 10 minutes. The video shows commit X; the submitted tag points to Y, which differs from X only by the video-link lines. |
 | Historical recordings, 2026-11-24 | not linked | Four screen recordings of **unaccepted** M26 code (file names `Screen Recording 2026-11-24 {142940,143909,144442,152845}.mp4`). They are retained privately and are hash only in `docs/evidence-archive/MANIFEST.tsv` (`docs/evidence-archive/INDEX.md` row 57). What they show: no evidence, because their contents have not been verified and only their sha256 values are recorded. They are HISTORICAL and are not the demonstration. |
 
 ## 17. Cleanup commands
@@ -407,7 +407,7 @@ Replay: NOT REPLAYED.
 | Automation scripts | `scripts/` (5 of the 10 required) | criterion 11 PARTIAL |
 | README | `README.md` | this file; agent-drafted outside the repository, human-placed (see the end) |
 | Final report | `reports/final-report.md` | agent-drafted outside the repository, human-placed |
-| Demonstration video | `<video link>` | recorded from the pushed documentation commit X, the parent of the commit tagged `submission-2026-11-30`. The video shows commit X; the submitted tag points to Y, which differs from X only by the video-link lines. Both commit SHAs are given in the Teams submission text (a commit cannot contain its own SHA). |
+| Demonstration video | [Watch the demonstration](https://youtu.be/tKNPwHFGBYM) | recorded from the pushed documentation commit X, the parent of the commit tagged `submission-2026-11-30`. The video shows commit X; the submitted tag points to Y, which differs from X only by the video-link lines. Both commit SHAs are given in the Teams submission text (a commit cannot contain its own SHA). |
 | Archived experiment results | `docs/evidence-archive/INDEX.md` (claim-to-evidence map) | redacted, text only |
 | Evidence archive | `docs/evidence-archive/` (`README.md`, `INDEX.md`, `MANIFEST.tsv`, `REDACTION.md`, `SHA256SUMS`); see [Evidence archive](#evidence-archive) | not a gate record |
 | Deployed application | none (the HISTORICAL M26 runtime was torn down on 2026-11-24) | NOT MET |
