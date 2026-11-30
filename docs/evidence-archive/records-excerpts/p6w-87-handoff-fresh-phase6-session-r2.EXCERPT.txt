@@ -1,0 +1,33 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p6-2026-11-11-wiEM73lD/work/p6-plan/87-handoff-fresh-phase6-session-r2.md
+# original sha256: b80062cb1cfb26304dcf4af4b963b5505f61e9eee1203b4bc6dbd6c7dfbdb48c
+# original lines: 315
+# taken: section 1 (line ranges [(9, 35)])
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0009] ## 1. Identities (orchestrator-verified with git and sha256 today)
+[L0010] - **Accepted baseline:** R main 4a9bcc3 (Phase 5). Nothing after Phase 5 is ratified.
+[L0011] - **Phase 6 review candidate (human decision 2026-11-24): intact M17R 59df25f0dbfda9a2bbf806f2542237c5f3c5fd93**
+[L0012]   - Location: W/cand/m17r-ckpt, branch p6-m17r-provisional-checkpoint.
+[L0013]   - Parent: M17 e7e7887. 4a9bcc3 is an ancestor.
+[L0014] - **Actual ancestry (do NOT assume M17R is upstream of the later checkpoints):**
+[L0015]   - The M18 c4185db parent is **M17 e7e7887, not M17R**. M17R is a side branch.
+[L0016]   - M19 2d16c98 ("M18 + EMR repair + load entry points") incorporates the M17R repair. The three M17R repair files are byte-identical (blob ids) in M17R, M19 and M25:
+[L0017]     - spark jobs/Communities.scala 132c1e21
+[L0018]     - jobs/Temporal.scala 24bd6b8c
+[L0019]     - test JoinAttributeSuite.scala 1f05f662
+[L0020]   - So M17R is not an ancestor of M18–M25, but its content is contained in M19 onward.
+[L0021] - **M17R → M25 tree delta** (orchestrator `git diff --name-status 59df25f 2dea59d`): 20 files modified, 248 added, 0 deleted (corrected from "286", which was an orchestrator error; the 248 added paths are: services 59, storage 45, rag 39, infra/terraform 38, core 37, experiments 12, hadoop 9, scripts 3, project 3, spark 3). §6 must be re-derived from `git diff --name-status 59df25f <M26>`, with every path assigned to a unit, once M26 exists.
+[L0022]   - Modified, all pre-existing in M17R:
+[L0023]     - build.sbt
+[L0024]     - project/EmrAssembly.scala and project/ScholarchainBuild.scala
+[L0025]     - core: reference.conf, ConfigLoader, ScholarChainConfig, Wire, Answer, RunManifest, SchemaVersion, CodecRegistrySuite
+[L0026]     - hadoop: JOBS.md, RunIngestion, LocalPipeline
+[L0027]     - spark: JOBS.md, output/Checksums, output/Export
+[L0028]     - scripts: cleanup.sh, package.sh, plan.sh
+[L0029]   - Added: services 59, storage 45, rag 39, infra/terraform 38, core 37, experiments 12, hadoop 9, spark 3, scripts 3, and project 3 (ServicesImage, PackagedArtifactRecord, GitProbe).
+[L0030] - **M25** 2dea59d is deployed (verified 11:13 CST). Its full check: r1 FAIL, then r2 PASS.
+[L0031] - **c44b** (W/cand/c44 working tree) is M25 plus c39, c36, c35 (acm validate), lockfiles, the shared-clock test fix and c45.
+[L0032]   - Inventory e0d56727….
+[L0033]   - Full check RUNNING (status in §2).
+[L0034] - **M26** is not yet created. It will be the checkpoint of c44b.
+[L0035] 

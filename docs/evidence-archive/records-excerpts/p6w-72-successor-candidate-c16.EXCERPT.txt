@@ -1,0 +1,17 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p6-2026-11-11-wiEM73lD/work/p6-plan/72-successor-candidate-c16.md
+# original sha256: 5711e7f2c7f30f2391c7edf1eaa01ab0792bdc8885833622a74bcc17eb2c547e
+# original lines: 508
+# taken: lines 122-132 (the draft cites line 127)
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0122] - Worker sizing: use fixed executors (dynamic allocation off, 2 executors), 4 vCPU workers, 12g memory (spark-engineer) rather than 14g (headroom for overhead); shuffle partitions 8; Java 17 set explicitly; checkpoint interval 4 unchanged.
+[L0123] - Hadoop on EMR (question 5): the Phase 6 work order requires only the bounded EMR Spark run (course README:1335). Outstanding elsewhere: the course architecture runs MapReduce on EMR (README:246, :417), Phase 4 lists "a bounded EMR smoke-run script owned by the infrastructure workflow" (:1169) - not delivered (Phase 4 gate: "No EMR", human-gate.md:51), and grading credits a Hadoop EMR run (:3033); Phases 13-15 run the bounded Hadoop and Spark pipeline on EMR. EMR Serverless cannot run MapReduce, so that later work needs EMR on EC2 (or a ruling); the Hadoop code is also hard-wired local (LocalJobConf.scala:41-42) and records unverified code provenance from an assembly (RunIngestion.scala:36-37). Not a Phase 6 blocker; recorded as outstanding.
+[L0124] - Inputs uploaded to S3 are derived Phase 4 / integration outputs: a read-only licence/redistribution check by dataset-engineer before upload is advisable (private bucket).
+[L0125] ## HA63 (2026-11-20): AWS status, c17 decisions, Bedrock alternative review
+[L0126] ### AWS status (human browser checks, account <ACCOUNT_ID>, us-east-2) - replaces the HA61 Haiku status
+[L0127] - Haiku 4.5 quota requests DECLINED and CLOSED: 5,000,000 tokens/min (case <SUPPORT_CASE>) and 10,000 requests/min (case <SUPPORT_CASE>); applied quotas remain 0. AWS: duplicates or further replies will not change the outcome; access may change automatically over time.
+[L0128] - EMR Serverless applied "max concurrent vCPUs" = 16, utilization 0; console accessible. No EMR Studio in Ohio; nothing created (Studio is not needed by the scripted workflow and is not to be created for convenience).
+[L0129] - Still UNVERIFIED: emr-spark-8.1.0 availability in us-east-2, runtime-role permissions, actual job execution. Bedrock status says nothing about EMR readiness.
+[L0130] ### Decisions (HA63)
+[L0131] 1. D8 AMENDMENT A1 approved and recorded in p6-plan/04 (explicit --deployment emr-serverless only; local default and guards unchanged).
+[L0132] 2. Target emr-spark-8.1.0, subject to confirming Ohio availability; no automatic switch to 8.2.0.

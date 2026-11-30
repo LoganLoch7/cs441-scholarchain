@@ -1,0 +1,14 @@
+PASS	caller account	<ACCOUNT_ID>
+PASS	application STOPPED or CREATED	STOPPED
+PASS	no active job run	[]
+PASS	job-run listing readable	
+INFO	job runs on the application (all states)	1
+INFO	job runs named p6emr-20261122T000215Z-1c0d5361	[('<RESOURCE_ID:6>', 'FAILED')]
+PASS	job run <RESOURCE_ID:6> terminal	FAILED
+INFO	<RESOURCE_ID:6> state / attempt / stateDetails	FAILED / 1 / Job failed, please check complete logs in configured logging destination. ExitCode: 1. Last few exceptions: 	Suppressed: org.apache.spark.util.Utils$OriginalTryStackTraceException: Full stacktrace of original doTryWithCallerStacktrace caller
+org.apache.spark.SparkException: [INTERNAL_ERROR] 
+run fai
+INFO	totalExecutionDurationSeconds	70
+INFO	billedResourceUtilization	{"vCPUHour": 0.224, "memoryGBHour": 0.786, "storageGBHour": 0.0}
+INFO	compute cost at list price (USD, before credits)	0.0163
+SUMMARY 5 pass, 0 fail

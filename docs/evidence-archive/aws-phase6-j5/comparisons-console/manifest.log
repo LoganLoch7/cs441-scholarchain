@@ -1,0 +1,195 @@
+job state (get-job-run) SUCCESS; run-record final_state SUCCESS
+PASS	J5 runId = the job-5 Spark run id	run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b
+PASS	J5 configHash = configHashOf(J5 parameters)	sha256:7f4563c73af926566706b929a336eb8d8312c5c8a264528932211e01a49a36ed
+PASS	J5 configHash = the repair-02 local run's configHash (sha256:7f4563c73af926566706b929a336eb8d8312c5c8a264528932211e01a49a36ed)	sha256:7f4563c73af926566706b929a336eb8d8312c5c8a264528932211e01a49a36ed
+PASS	J5 parameters: checkpointInterval 1, code inventory = repair-02, the five deployment keys as enumerated	{"spark.applicationArtifactSha256": "sha256:3d071f275b09b5b2731feaf8478d9fede458d6e453c6fe95125cc508ef547383", "spark.applicationId": "<RESOURCE_ID:2>", "spark.checkpointInterval": "1", "spark.codeInventorySha256": "sha256:49b8eee6be7f29c8138678d1c928e4066d5124da679db4c0621b34215e523d47", "spark.deployment": "emr-serverless", "spark.master": "custom:emr-serverless", "spark.sparkVersion": "4.1.1-amzn-0"}
+PASS	J5 inputs[]: every uri is under s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/inputs/p6emr-20261128T071305Z-01a91ef4/<staged input run>	
+PASS	J5 input-files.sha256: every path is under s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/inputs/p6emr-20261128T071305Z-01a91ef4/<staged input run>/	
+PASS	J5 consumer-handoff holds exactly the 4 descriptors and nothing else	['dynamodb.json', 'neptune.json', 's3-analytics.json', 's3-vectors.json']
+PASS	J5 descriptors self-consistent with the J5 run (archive), provenance.runId = describingRunId(exportManifestSha256)	[]
+INFO	J5 provenance.runId seen / derived	['run-41f3b63e-e879-44b0-a764-d7e892e6a537'] / run-41f3b63e-e879-44b0-a764-d7e892e6a537
+INFO	J5 descriptor dynamodb.json sourceExport.runId / runRoot / checksum files	run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b / run_id=run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b/ / 1
+INFO	J5 descriptor neptune.json sourceExport.runId / runRoot / checksum files	run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b / run_id=run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b/ / 1
+INFO	J5 descriptor s3-analytics.json sourceExport.runId / runRoot / checksum files	run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b / run_id=run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b/ / 1
+INFO	J5 descriptor s3-vectors.json sourceExport.runId / runRoot / checksum files	run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b / run_id=run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b/ / 1
+PASS	REF is the pinned reference run and configHash	run-b3d0d46b-5845-488e-8126-c619dde80ff3 sha256:450c482b17b4481394725bcf2322b0d937719ccd5afbc190c7382a300d43cec6
+PASS	REF configHash = configHashOf(REF parameters)	sha256:450c482b17b4481394725bcf2322b0d937719ccd5afbc190c7382a300d43cec6
+PASS	vs REF run-manifest top-level differences are exactly ['configHash', 'createdAt', 'inputs', 'parameters', 'runId']	['configHash', 'createdAt', 'inputs', 'parameters', 'runId']
+PASS	vs REF parameters differ exactly in the enumerated keys with the enumerated old -> new values	observed {"spark.applicationArtifactSha256": [null, "sha256:3d071f275b09b5b2731feaf8478d9fede458d6e453c6fe95125cc508ef547383"], "spark.applicationId": [null, "<RESOURCE_ID:2>"], "spark.checkpointInterval": ["4", "1"], "spark.codeInventorySha256": ["sha256:28b14356be1fc599a36a61f73a875856ec9922cb13368d928211fe1d78acc6a6", "sha256:49b8eee6be7f29c8138678d1c928e4066d5124da679db4c0621b34215e523d47"], "spark.deployment": [null, "emr-serverless"], "spark.master": ["local[2]", "custom:emr-serverless"], "spark.sparkVersion": ["4.1.1", "4.1.1-amzn-0"]}; permitted {"spark.applicationArtifactSha256": [nu
+PASS	vs REF J5 configHash = configHashOf(REF parameters with only the enumerated non-excluded values replaced)	
+PASS	vs REF inputs[]: every REF uri maps to a staged input run	
+PASS	vs REF inputs[] equal entry by entry apart from uri, and each uri maps to the same (staged run, relative path)	10 vs 10 entries
+PASS	vs REF input-files.sha256: every REF path maps to a staged input run	
+PASS	vs REF input-files.sha256: same (staged run, relative path) -> sha256	21 vs 21 files
+PASS	vs REF _manifest/path-pairs.txt byte-identical	104 bytes
+PASS	vs REF iterations identical for every job and window	[(('communities', 'window:valid-year-inclusive-v1:2021-2021'), 8), (('communities', 'window:valid-year-inclusive-v1:2021-2023'), 16), (('communities', 'window:valid-year-inclusive-v1:2022-2022'), 10), (('communities', 'window:valid-year-inclusive-v1:2023-2023'), 12), (('components', 'window:valid-year-inclusive-v1:2021-2021'), 12), (('components', 'window:valid-year-inclusive-v1:2021-2023'), 11), (('components', 'window:valid-year-inclusive-v1:2022-2022'), 11), (('components', 'window:valid-year-inclusive-v1:2023-2023'), 22), (('kcore', 'window:valid-year-inclusive-v1:2021-2021'), 3), (('kcore
+PASS	vs REF communities.mismatchCounts calls/rows identical and = 16/46	[(16, 46)] vs [(16, 46)]
+INFO	wallClockMs REF / J5 (local[2] vs EMR; not comparable as a benchmark)	(249113, 350831)
+PASS	vs REF descriptor dynamodb.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only REF []; only J5 []
+PASS	vs REF descriptor dynamodb.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs REF descriptor dynamodb.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs REF descriptor dynamodb.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs REF descriptor dynamodb.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs REF descriptor dynamodb.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs REF descriptor dynamodb.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs REF descriptor dynamodb.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs REF descriptor dynamodb.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs REF descriptor dynamodb.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (5 tables)	[]
+PASS	vs REF descriptor dynamodb.json: sourceExport.windows and schemaVersion identical	
+PASS	vs REF descriptor neptune.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only REF []; only J5 []
+PASS	vs REF descriptor neptune.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs REF descriptor neptune.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs REF descriptor neptune.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs REF descriptor neptune.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs REF descriptor neptune.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs REF descriptor neptune.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs REF descriptor neptune.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs REF descriptor neptune.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs REF descriptor neptune.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (10 tables)	[]
+PASS	vs REF descriptor neptune.json: sourceExport.windows and schemaVersion identical	
+PASS	vs REF descriptor s3-analytics.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only REF []; only J5 []
+PASS	vs REF descriptor s3-analytics.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs REF descriptor s3-analytics.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs REF descriptor s3-analytics.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs REF descriptor s3-analytics.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs REF descriptor s3-analytics.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs REF descriptor s3-analytics.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs REF descriptor s3-analytics.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs REF descriptor s3-analytics.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs REF descriptor s3-analytics.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (38 tables)	[]
+PASS	vs REF descriptor s3-analytics.json: sourceExport.windows and schemaVersion identical	
+PASS	vs REF descriptor s3-vectors.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only REF []; only J5 []
+PASS	vs REF descriptor s3-vectors.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs REF descriptor s3-vectors.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs REF descriptor s3-vectors.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs REF descriptor s3-vectors.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs REF descriptor s3-vectors.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs REF descriptor s3-vectors.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs REF descriptor s3-vectors.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs REF descriptor s3-vectors.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs REF descriptor s3-vectors.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (1 tables)	[]
+PASS	vs REF descriptor s3-vectors.json: sourceExport.windows and schemaVersion identical	
+PASS	REF descriptors self-consistent with the REF run	[]
+INFO	REF provenance.runId equals describingRunId(exportManifestSha256) (INFO on a reference side)	yes: seen ['run-7a7b8ad4-bbfb-4148-b608-fd8cf6bd3f8a'], derived run-7a7b8ad4-bbfb-4148-b608-fd8cf6bd3f8a
+PASS	CI1 is the pinned reference run and configHash	run-240e64a7-a8ba-4262-8bf3-269707ed3d0e sha256:42f4c3826139780dcc456a27d5067758a6692e6ff3f4677adb29e3f12daa4d3e
+PASS	CI1 configHash = configHashOf(CI1 parameters)	sha256:42f4c3826139780dcc456a27d5067758a6692e6ff3f4677adb29e3f12daa4d3e
+PASS	vs CI1 run-manifest top-level differences are exactly ['configHash', 'createdAt', 'inputs', 'parameters', 'runId']	['configHash', 'createdAt', 'inputs', 'parameters', 'runId']
+PASS	vs CI1 parameters differ exactly in the enumerated keys with the enumerated old -> new values	observed {"spark.applicationArtifactSha256": [null, "sha256:3d071f275b09b5b2731feaf8478d9fede458d6e453c6fe95125cc508ef547383"], "spark.applicationId": [null, "<RESOURCE_ID:2>"], "spark.codeInventorySha256": ["sha256:2f7b29f616d8a7b384389a5e0c9596f8846f6f249a8936cc68bd4537fee4b384", "sha256:49b8eee6be7f29c8138678d1c928e4066d5124da679db4c0621b34215e523d47"], "spark.deployment": [null, "emr-serverless"], "spark.master": ["local[2]", "custom:emr-serverless"], "spark.sparkVersion": ["4.1.1", "4.1.1-amzn-0"]}; permitted {"spark.applicationArtifactSha256": [null, "sha256:3d071f275b09b5b2731feaf8478d
+PASS	vs CI1 J5 configHash = configHashOf(CI1 parameters with only the enumerated non-excluded values replaced)	
+PASS	vs CI1 inputs[]: every CI1 uri maps to a staged input run	
+PASS	vs CI1 inputs[] equal entry by entry apart from uri, and each uri maps to the same (staged run, relative path)	10 vs 10 entries
+PASS	vs CI1 input-files.sha256: every CI1 path maps to a staged input run	
+PASS	vs CI1 input-files.sha256: same (staged run, relative path) -> sha256	21 vs 21 files
+PASS	vs CI1 _manifest/path-pairs.txt byte-identical	104 bytes
+PASS	vs CI1 iterations identical for every job and window	[(('communities', 'window:valid-year-inclusive-v1:2021-2021'), 8), (('communities', 'window:valid-year-inclusive-v1:2021-2023'), 16), (('communities', 'window:valid-year-inclusive-v1:2022-2022'), 10), (('communities', 'window:valid-year-inclusive-v1:2023-2023'), 12), (('components', 'window:valid-year-inclusive-v1:2021-2021'), 12), (('components', 'window:valid-year-inclusive-v1:2021-2023'), 11), (('components', 'window:valid-year-inclusive-v1:2022-2022'), 11), (('components', 'window:valid-year-inclusive-v1:2023-2023'), 22), (('kcore', 'window:valid-year-inclusive-v1:2021-2021'), 3), (('kcore
+PASS	vs CI1 communities.mismatchCounts calls/rows identical and = 16/46	[(16, 46)] vs [(16, 46)]
+INFO	wallClockMs CI1 / J5 (local[2] vs EMR; not comparable as a benchmark)	(449265, 350831)
+PASS	vs CI1 descriptor dynamodb.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only CI1 []; only J5 []
+PASS	vs CI1 descriptor dynamodb.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs CI1 descriptor dynamodb.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs CI1 descriptor dynamodb.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs CI1 descriptor dynamodb.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs CI1 descriptor dynamodb.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs CI1 descriptor dynamodb.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs CI1 descriptor dynamodb.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs CI1 descriptor dynamodb.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs CI1 descriptor dynamodb.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (5 tables)	[]
+PASS	vs CI1 descriptor dynamodb.json: sourceExport.windows and schemaVersion identical	
+PASS	vs CI1 descriptor neptune.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only CI1 []; only J5 []
+PASS	vs CI1 descriptor neptune.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs CI1 descriptor neptune.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs CI1 descriptor neptune.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs CI1 descriptor neptune.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs CI1 descriptor neptune.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs CI1 descriptor neptune.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs CI1 descriptor neptune.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs CI1 descriptor neptune.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs CI1 descriptor neptune.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (10 tables)	[]
+PASS	vs CI1 descriptor neptune.json: sourceExport.windows and schemaVersion identical	
+PASS	vs CI1 descriptor s3-analytics.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only CI1 []; only J5 []
+PASS	vs CI1 descriptor s3-analytics.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs CI1 descriptor s3-analytics.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs CI1 descriptor s3-analytics.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs CI1 descriptor s3-analytics.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs CI1 descriptor s3-analytics.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs CI1 descriptor s3-analytics.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs CI1 descriptor s3-analytics.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs CI1 descriptor s3-analytics.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs CI1 descriptor s3-analytics.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (38 tables)	[]
+PASS	vs CI1 descriptor s3-analytics.json: sourceExport.windows and schemaVersion identical	
+PASS	vs CI1 descriptor s3-vectors.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only CI1 []; only J5 []
+PASS	vs CI1 descriptor s3-vectors.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs CI1 descriptor s3-vectors.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs CI1 descriptor s3-vectors.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs CI1 descriptor s3-vectors.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs CI1 descriptor s3-vectors.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs CI1 descriptor s3-vectors.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs CI1 descriptor s3-vectors.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs CI1 descriptor s3-vectors.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs CI1 descriptor s3-vectors.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (1 tables)	[]
+PASS	vs CI1 descriptor s3-vectors.json: sourceExport.windows and schemaVersion identical	
+PASS	CI1 descriptors self-consistent with the CI1 run	[]
+INFO	CI1 provenance.runId equals describingRunId(exportManifestSha256) (INFO on a reference side)	yes: seen ['run-5396fcd3-10e9-40d0-a699-84911d45d929'], derived run-5396fcd3-10e9-40d0-a699-84911d45d929
+PASS	R2 is the pinned reference run and configHash	run-1afd927c-1007-47db-893c-f580b81e777e sha256:7f4563c73af926566706b929a336eb8d8312c5c8a264528932211e01a49a36ed
+PASS	R2 configHash = configHashOf(R2 parameters)	sha256:7f4563c73af926566706b929a336eb8d8312c5c8a264528932211e01a49a36ed
+PASS	vs R2 run-manifest top-level differences are exactly ['createdAt', 'inputs', 'parameters', 'runId']	['createdAt', 'inputs', 'parameters', 'runId']
+PASS	vs R2 parameters differ exactly in the enumerated keys with the enumerated old -> new values	observed {"spark.applicationArtifactSha256": [null, "sha256:3d071f275b09b5b2731feaf8478d9fede458d6e453c6fe95125cc508ef547383"], "spark.applicationId": [null, "<RESOURCE_ID:2>"], "spark.deployment": [null, "emr-serverless"], "spark.master": ["local[2]", "custom:emr-serverless"], "spark.sparkVersion": ["4.1.1", "4.1.1-amzn-0"]}; permitted {"spark.applicationArtifactSha256": [null, "sha256:3d071f275b09b5b2731feaf8478d9fede458d6e453c6fe95125cc508ef547383"], "spark.applicationId": [null, "<RESOURCE_ID:2>"], "spark.deployment": [null, "emr-serverless"], "spark.master": ["local[2]", "custom:emr-ser
+PASS	vs R2 J5 configHash = configHashOf(R2 parameters with only the enumerated non-excluded values replaced)	
+PASS	vs R2 configHash EQUAL	sha256:7f4563c73af926566706b929a336eb8d8312c5c8a264528932211e01a49a36ed
+PASS	vs R2 inputs[]: every R2 uri maps to a staged input run	
+PASS	vs R2 inputs[] equal entry by entry apart from uri, and each uri maps to the same (staged run, relative path)	10 vs 10 entries
+PASS	vs R2 input-files.sha256: every R2 path maps to a staged input run	
+PASS	vs R2 input-files.sha256: same (staged run, relative path) -> sha256	21 vs 21 files
+PASS	vs R2 _manifest/path-pairs.txt byte-identical	104 bytes
+PASS	vs R2 iterations identical for every job and window	[(('communities', 'window:valid-year-inclusive-v1:2021-2021'), 8), (('communities', 'window:valid-year-inclusive-v1:2021-2023'), 16), (('communities', 'window:valid-year-inclusive-v1:2022-2022'), 10), (('communities', 'window:valid-year-inclusive-v1:2023-2023'), 12), (('components', 'window:valid-year-inclusive-v1:2021-2021'), 12), (('components', 'window:valid-year-inclusive-v1:2021-2023'), 11), (('components', 'window:valid-year-inclusive-v1:2022-2022'), 11), (('components', 'window:valid-year-inclusive-v1:2023-2023'), 22), (('kcore', 'window:valid-year-inclusive-v1:2021-2021'), 3), (('kcore
+PASS	vs R2 communities.mismatchCounts calls/rows identical and = 16/46	[(16, 46)] vs [(16, 46)]
+INFO	wallClockMs R2 / J5 (local[2] vs EMR; not comparable as a benchmark)	(427284, 350831)
+PASS	vs R2 descriptor dynamodb.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only R2 []; only J5 []
+PASS	vs R2 descriptor dynamodb.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs R2 descriptor dynamodb.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs R2 descriptor dynamodb.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs R2 descriptor dynamodb.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs R2 descriptor dynamodb.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs R2 descriptor dynamodb.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs R2 descriptor dynamodb.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs R2 descriptor dynamodb.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs R2 descriptor dynamodb.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (5 tables)	[]
+PASS	vs R2 descriptor dynamodb.json: sourceExport.windows and schemaVersion identical	
+PASS	vs R2 descriptor neptune.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only R2 []; only J5 []
+PASS	vs R2 descriptor neptune.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs R2 descriptor neptune.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs R2 descriptor neptune.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs R2 descriptor neptune.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs R2 descriptor neptune.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs R2 descriptor neptune.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs R2 descriptor neptune.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs R2 descriptor neptune.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs R2 descriptor neptune.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (10 tables)	[]
+PASS	vs R2 descriptor neptune.json: sourceExport.windows and schemaVersion identical	
+PASS	vs R2 descriptor s3-analytics.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only R2 []; only J5 []
+PASS	vs R2 descriptor s3-analytics.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs R2 descriptor s3-analytics.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs R2 descriptor s3-analytics.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs R2 descriptor s3-analytics.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs R2 descriptor s3-analytics.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs R2 descriptor s3-analytics.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs R2 descriptor s3-analytics.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs R2 descriptor s3-analytics.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs R2 descriptor s3-analytics.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (38 tables)	[]
+PASS	vs R2 descriptor s3-analytics.json: sourceExport.windows and schemaVersion identical	
+PASS	vs R2 descriptor s3-vectors.json: identical leaf-path structure (outside sourceExport.checksumFiles)	only R2 []; only J5 []
+PASS	vs R2 descriptor s3-vectors.json: values differ only at the enumerated provenance / file-byte paths	not permitted []; permitted and observed ['provenance.inputRunIds.N', 'provenance.runId', 'provenance.supportRef', 'sourceExport.exportManifestSha256', 'sourceExport.runId', 'sourceExport.runRoot', 'tables.N.fileSetDigest', 'tables.N.partitions.N.fileSetDigest']
+PASS	vs R2 descriptor s3-vectors.json checksumFiles: non-empty lists of objects on both sides	
+PASS	vs R2 descriptor s3-vectors.json checksumFiles: every entry has exactly the keys ['computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes']	[('computedBy', 'entryCount', 'path', 'sha256', 'sizeBytes')]
+PASS	vs R2 descriptor s3-vectors.json checksumFiles: same computedBy values	['EXECUTOR_STREAM']
+PASS	vs R2 descriptor s3-vectors.json checksumFiles: same total entryCount	81 vs 81
+PASS	vs R2 descriptor s3-vectors.json checksumFiles: same number of checksum files	1 vs 1
+PASS	vs R2 descriptor s3-vectors.json checksumFiles: same entryCount per entry	['81'] vs ['81']
+PASS	vs R2 descriptor s3-vectors.json checksumFiles: sizeBytes are integers	([71275], [71275])
+PASS	vs R2 descriptor s3-vectors.json: per-table rowCount/logicalContentDigest(+Version)/schemaVersion/fileCount/partition keys/partitions identical (1 tables)	[]
+PASS	vs R2 descriptor s3-vectors.json: sourceExport.windows and schemaVersion identical	
+PASS	R2 descriptors self-consistent with the R2 run	[]
+INFO	R2 provenance.runId equals describingRunId(exportManifestSha256) (INFO on a reference side)	yes: seen ['run-7bad189f-edcc-4e26-aaf0-ea6e813cd65b'], derived run-7bad189f-edcc-4e26-aaf0-ea6e813cd65b
+PASS	the three references' input-files.sha256 map to the same (staged run, relative path) -> sha256	
+SUMMARY 181 pass, 0 fail
+mode manifest (job state SUCCESS) exit 0; results in <HOME>/scholarchain-evidence/p6-emr-job5-compare-p6emr-20261128T071305Z-01a91ef4

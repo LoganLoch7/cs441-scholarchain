@@ -1,0 +1,7 @@
+{
+  "monitoringConfiguration": {
+    "s3MonitoringConfiguration": {
+      "logUri": "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/logs/"
+    }
+  }
+}

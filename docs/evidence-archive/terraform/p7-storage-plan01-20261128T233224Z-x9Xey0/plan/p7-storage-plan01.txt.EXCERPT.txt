@@ -1,0 +1,7 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-evidence/p7-storage-plan01-20261128T233224Z-x9Xey0/plan/p7-storage-plan01.txt
+# original sha256: 53dd5f3f17ae6e7c6b320a8ed0b7f8d95951a2ce7f9a35641a80d05a65a5ac17
+# original lines: 1211
+# taken: only lines matching /Plan:|Apply complete|Destroy complete|No changes/ (Terraform summary lines; never the full plan)
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L1029] Plan: 26 to add, 0 to change, 0 to destroy.

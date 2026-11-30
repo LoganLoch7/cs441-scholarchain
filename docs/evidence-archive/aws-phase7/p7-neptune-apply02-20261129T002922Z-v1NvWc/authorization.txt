@@ -1,0 +1,3 @@
+Human typed: CREATE-P7-NEPTUNE-TIER4
+Caller: arn:aws:iam::<ACCOUNT_ID>:<REDACTED>
+Plan SHA256: 1872f3a9cfbf9d72739f26db7cd8232cf0928d7bcfeb9e74c4b76728c9d6ee1e

@@ -1,0 +1,12 @@
+java
+-Dfile.encoding=UTF-8
+-Xms1024m
+-Xmx1024m
+-Xss4M
+-XX:ReservedCodeCacheSize=128m
+-Dsbt.script=/usr/bin/sbt
+-Dscala.ext.dirs=<HOME>/.sbt/1.0/java9-rt-ext-ubuntu_17_0_21_1
+-Djava.net.preferIPv4Stack=true
+-jar
+<HOME>/.cache/sbt/boot/sbt-launch/2.0.11/sbt-launch-2.0.11.jar
+sparkAnalytics/testOnly scholarchain.spark.CommunitiesSuite

@@ -1,0 +1,24 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p9-2026-11-29/reports/13-corrective-round-and-decisions.md
+# original sha256: 2c450fd12775790e5f0d6f4d249208ff99a65723e8b92d2213fa33712846206e
+# original lines: 181
+# taken: markdown sections starting with ['## 4. '] (line ranges [(55, 72)])
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0055] ## 4. Benchmark evidence (PROVISIONAL, SYNTHETIC; deterministic planner and synthesizer; no live model)
+[L0056] | Run | Suite status | GRAPH P/PPR/F | SEMANTIC P/PPR/F | WORKFLOW P/PPR/F |
+[L0057] |---|---|---|---|---|
+[L0058] | run-01, FREEZE-01, v1 | held-out at that time | 1/11/17 | 0/1/2 | 3/6/9 |
+[L0059] | run-02, FREEZE-02, v1 | EXPOSED_DEVELOPMENT | 1/23/5 | 0/1/2 | 3/9/6 |
+[L0060] | run-02, FREEZE-02, v1 cases + expected-v2 | EXPOSED_DEVELOPMENT | 1/23/5 | 0/1/2 | 3/14/1 |
+[L0061] | run-02, FREEZE-02, holdout-v1 | **HELD_OUT** | 0/7/12 | 0/0/3 | 0/10/4 |
+[L0062] 
+[L0063] - **Exposed-suite gains are development evidence only.** v1 was seen during repair.
+[L0064] - **The held-out run is the honest generalisation measure, and it is NOT a pass.**
+[L0065] - **Held-out triage** (`reports/14-holdout-run-02-triage.md`):
+[L0066]   - No wrong VERIFIED claim found.
+[L0067]   - FAIL causes: planner phrase gaps 11, union-window bug 2, descriptive-only abstention (core contract) 4, filter not applied 1, bridge weighting evidence 1.
+[L0068]   - Near-miss: **ho-filt-002**, an unrecognised quoted topic filter, gave an unfiltered, unlabelled ANSWERED ranking (narrows L-F1).
+[L0069]   - Semantic top-1 retrieval correct 5 of 5 (synthetic only).
+[L0070] - expected-v2 carries 19 LOOSER rows for your review. It DECIDES README A3, pending your ratification.
+[L0071] - Reporting rule DEC-P9-6: an ABSTAINED pass of path-002, pneg-001, pneg-002, injr-001, injr-002 or unsup-002 is not graph, path-negative or injection evidence, and does not count toward course gates C1572 / C1573.
+[L0072] 

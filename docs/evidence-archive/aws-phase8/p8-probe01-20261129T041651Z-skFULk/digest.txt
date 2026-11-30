@@ -1,0 +1,5 @@
+invoke_utc: 2026-11-29T04:16:56.343239355Z (for matching CloudTrail, billing or a support case)
+invoke rc: 254 (service error: the request reached Bedrock and AWS returned an error)
+latency_ms: 3996
+result: REFUSED or FAILED - error text: 
+aws: [ERROR]: An error occurred (ThrottlingException) when calling the InvokeModel operation (reached max retries: 0): Too many requests, please wait before trying again.

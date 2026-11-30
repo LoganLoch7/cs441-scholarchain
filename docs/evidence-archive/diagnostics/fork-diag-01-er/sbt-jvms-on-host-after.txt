@@ -1,0 +1,1 @@
+30293 timeout -s TERM -k 3 5 pgrep -af sbt.ForkMain|xsbt.boot.Boot|sbt-launch

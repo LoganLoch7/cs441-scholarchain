@@ -1,0 +1,751 @@
+{
+  "schemaVersion": "te-compare-logical-rows-v2",
+  "note": "logical-row comparison by test-engineer (SPEC-P6-SCALE-V2 1.4); unchanged schemas by run-independent lines, changed schemas by the documented projections; stage counter differences are listed by name; tables without a mapping and manifest problems are UNSUPPORTED (exit 4), never skipped",
+  "a": {
+    "out": "<HOME>/scholarchain-recovery/p6-2026-11-11-wiEM73lD/work/accept/phase06-drafts-20261124-fresh/repair02-evidence/fourwindow-local-01/out",
+    "runId": "run-1afd927c-1007-47db-893c-f580b81e777e",
+    "exportManifestSchemaVersion": "export-manifest-v2"
+  },
+  "b": {
+    "out": "<HOME>/scholarchain-evidence/p6-emr-job5-archive-20261128T074131Z/s3/outputs/p6emr-20261128T071305Z-01a91ef4",
+    "runId": "run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b",
+    "exportManifestSchemaVersion": "export-manifest-v2"
+  },
+  "normalizedFields": [
+    "provenance.runId"
+  ],
+  "tables": [
+    {
+      "table": "affiliated_with",
+      "schemaVersionA": "graph-edge-v2",
+      "schemaVersionB": "graph-edge-v2",
+      "manifestRowsA": 4,
+      "manifestRowsB": 4,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 4,
+        "linesB": 4,
+        "distinctA": 4,
+        "distinctB": 4,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "affiliated_with_evidence",
+      "schemaVersionA": "graph-edge-evidence-v1",
+      "schemaVersionB": "graph-edge-evidence-v1",
+      "manifestRowsA": 4,
+      "manifestRowsB": 4,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 4,
+        "linesB": 4,
+        "distinctA": 4,
+        "distinctB": 4,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "author_mention_node",
+      "schemaVersionA": "author-mention-node-v1",
+      "schemaVersionB": "author-mention-node-v1",
+      "manifestRowsA": 0,
+      "manifestRowsB": 0,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 0,
+        "linesB": 0,
+        "distinctA": 0,
+        "distinctB": 0,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "authored_edge",
+      "schemaVersionA": "authored-edge-v1",
+      "schemaVersionB": "authored-edge-v1",
+      "manifestRowsA": 8933,
+      "manifestRowsB": 8933,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 8933,
+        "linesB": 8933,
+        "distinctA": 8933,
+        "distinctB": 8933,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "authorship_affiliation",
+      "schemaVersionA": "authorship-affiliation-v1",
+      "schemaVersionB": "authorship-affiliation-v1",
+      "manifestRowsA": 17416,
+      "manifestRowsB": 17416,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 17416,
+        "linesB": 17416,
+        "distinctA": 17416,
+        "distinctB": 17416,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "bridge_measure",
+      "schemaVersionA": "bridge-measure-v1",
+      "schemaVersionB": "bridge-measure-v1",
+      "manifestRowsA": 14700,
+      "manifestRowsB": 14700,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 14700,
+        "linesB": 14700,
+        "distinctA": 14700,
+        "distinctB": 14700,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "capped_work",
+      "schemaVersionA": "capped-work-v1",
+      "schemaVersionB": "capped-work-v1",
+      "manifestRowsA": 0,
+      "manifestRowsB": 0,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 0,
+        "linesB": 0,
+        "distinctA": 0,
+        "distinctB": 0,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "coauthor_edge_support",
+      "schemaVersionA": "coauthor-edge-support-v1",
+      "schemaVersionB": "coauthor-edge-support-v1",
+      "manifestRowsA": 54546,
+      "manifestRowsB": 54546,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 54546,
+        "linesB": 54546,
+        "distinctA": 54546,
+        "distinctB": 54546,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "coauthored_with",
+      "schemaVersionA": "coauthored-with-edge-v1",
+      "schemaVersionB": "coauthored-with-edge-v1",
+      "manifestRowsA": 52379,
+      "manifestRowsB": 52379,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 52379,
+        "linesB": 52379,
+        "distinctA": 52379,
+        "distinctB": 52379,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "community",
+      "schemaVersionA": "community-v1",
+      "schemaVersionB": "community-v1",
+      "manifestRowsA": 1909,
+      "manifestRowsB": 1909,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 1909,
+        "linesB": 1909,
+        "distinctA": 1909,
+        "distinctB": 1909,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "community_membership",
+      "schemaVersionA": "community-membership-v1",
+      "schemaVersionB": "community-membership-v1",
+      "manifestRowsA": 14700,
+      "manifestRowsB": 14700,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 14700,
+        "linesB": 14700,
+        "distinctA": 14700,
+        "distinctB": 14700,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "component_membership",
+      "schemaVersionA": "component-membership-v1",
+      "schemaVersionB": "component-membership-v1",
+      "manifestRowsA": 14700,
+      "manifestRowsB": 14700,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 14700,
+        "linesB": 14700,
+        "distinctA": 14700,
+        "distinctB": 14700,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "component_summary",
+      "schemaVersionA": "component-summary-v1",
+      "schemaVersionB": "component-summary-v1",
+      "manifestRowsA": 1420,
+      "manifestRowsB": 1420,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 1420,
+        "linesB": 1420,
+        "distinctA": 1420,
+        "distinctB": 1420,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "component_window_summary",
+      "schemaVersionA": "component-window-summary-v1",
+      "schemaVersionB": "component-window-summary-v1",
+      "manifestRowsA": 4,
+      "manifestRowsB": 4,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 4,
+        "linesB": 4,
+        "distinctA": 4,
+        "distinctB": 4,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "cross_community_edge",
+      "schemaVersionA": "cross-community-edge-v1",
+      "schemaVersionB": "cross-community-edge-v1",
+      "manifestRowsA": 3663,
+      "manifestRowsB": 3663,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 3663,
+        "linesB": 3663,
+        "distinctA": 3663,
+        "distinctB": 3663,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "graph_coverage",
+      "schemaVersionA": "graph-coverage-v1",
+      "schemaVersionB": "graph-coverage-v1",
+      "manifestRowsA": 4,
+      "manifestRowsB": 4,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 4,
+        "linesB": 4,
+        "distinctA": 4,
+        "distinctB": 4,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "has_topic",
+      "schemaVersionA": "graph-edge-v2",
+      "schemaVersionB": "graph-edge-v2",
+      "manifestRowsA": 0,
+      "manifestRowsB": 0,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 0,
+        "linesB": 0,
+        "distinctA": 0,
+        "distinctB": 0,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "has_topic_evidence",
+      "schemaVersionA": "graph-edge-evidence-v1",
+      "schemaVersionB": "graph-edge-evidence-v1",
+      "manifestRowsA": 0,
+      "manifestRowsB": 0,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 0,
+        "linesB": 0,
+        "distinctA": 0,
+        "distinctB": 0,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "institution",
+      "schemaVersionA": "institution-v1",
+      "schemaVersionB": "institution-v1",
+      "manifestRowsA": 675,
+      "manifestRowsB": 675,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 675,
+        "linesB": 675,
+        "distinctA": 675,
+        "distinctB": 675,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "integrity_violation",
+      "schemaVersionA": "graph-integrity-violation-v2",
+      "schemaVersionB": "graph-integrity-violation-v2",
+      "manifestRowsA": 0,
+      "manifestRowsB": 0,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 0,
+        "linesB": 0,
+        "distinctA": 0,
+        "distinctB": 0,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "k_core",
+      "schemaVersionA": "k-core-v1",
+      "schemaVersionB": "k-core-v1",
+      "manifestRowsA": 14700,
+      "manifestRowsB": 14700,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 14700,
+        "linesB": 14700,
+        "distinctA": 14700,
+        "distinctB": 14700,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "maximum_team_work",
+      "schemaVersionA": "maximum-team-work-v1",
+      "schemaVersionB": "maximum-team-work-v1",
+      "manifestRowsA": 15104,
+      "manifestRowsB": 15104,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 15104,
+        "linesB": 15104,
+        "distinctA": 15104,
+        "distinctB": 15104,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "mention_decision_link",
+      "schemaVersionA": "mention-decision-link-v1",
+      "schemaVersionB": "mention-decision-link-v1",
+      "manifestRowsA": 95388,
+      "manifestRowsB": 95388,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 95388,
+        "linesB": 95388,
+        "distinctA": 95388,
+        "distinctB": 95388,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "mention_resolution",
+      "schemaVersionA": "mention-resolution-v1",
+      "schemaVersionB": "mention-resolution-v1",
+      "manifestRowsA": 8933,
+      "manifestRowsB": 8933,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 8933,
+        "linesB": 8933,
+        "distinctA": 8933,
+        "distinctB": 8933,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "pair_reconciliation",
+      "schemaVersionA": "pair-reconciliation-v1",
+      "schemaVersionB": "pair-reconciliation-v1",
+      "manifestRowsA": 1,
+      "manifestRowsB": 1,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 1,
+        "linesB": 1,
+        "distinctA": 1,
+        "distinctB": 1,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "path_evidence",
+      "schemaVersionA": "path-evidence-v1",
+      "schemaVersionB": "path-evidence-v1",
+      "manifestRowsA": 5,
+      "manifestRowsB": 5,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 5,
+        "linesB": 5,
+        "distinctA": 5,
+        "distinctB": 5,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "path_statistics",
+      "schemaVersionA": "path-statistics-v1",
+      "schemaVersionB": "path-statistics-v1",
+      "manifestRowsA": 1387,
+      "manifestRowsB": 1387,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 1387,
+        "linesB": 1387,
+        "distinctA": 1387,
+        "distinctB": 1387,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "researcher_collaboration_metrics",
+      "schemaVersionA": "researcher-collaboration-metrics-v1",
+      "schemaVersionB": "researcher-collaboration-metrics-v1",
+      "manifestRowsA": 14700,
+      "manifestRowsB": 14700,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 14700,
+        "linesB": 14700,
+        "distinctA": 14700,
+        "distinctB": 14700,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "researcher_node",
+      "schemaVersionA": "researcher-node-v1",
+      "schemaVersionB": "researcher-node-v1",
+      "manifestRowsA": 6875,
+      "manifestRowsB": 6875,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 6875,
+        "linesB": 6875,
+        "distinctA": 6875,
+        "distinctB": 6875,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "researcher_structure_change",
+      "schemaVersionA": "researcher-structure-change-v1",
+      "schemaVersionB": "researcher-structure-change-v1",
+      "manifestRowsA": 6635,
+      "manifestRowsB": 6635,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 6635,
+        "linesB": 6635,
+        "distinctA": 6635,
+        "distinctB": 6635,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "semantic_summary",
+      "schemaVersionA": "semantic-summary-v1",
+      "schemaVersionB": "semantic-summary-v1",
+      "manifestRowsA": 18153,
+      "manifestRowsB": 18153,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 18153,
+        "linesB": 18153,
+        "distinctA": 18153,
+        "distinctB": 18153,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "stage_count",
+      "schemaVersionA": "stage-count-v1",
+      "schemaVersionB": "stage-count-v1",
+      "manifestRowsA": 179,
+      "manifestRowsB": 179,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 179,
+        "linesB": 179,
+        "distinctA": 179,
+        "distinctB": 179,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "temporal_delta",
+      "schemaVersionA": "temporal-delta-v1",
+      "schemaVersionB": "temporal-delta-v1",
+      "manifestRowsA": 169248,
+      "manifestRowsB": 169248,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 169248,
+        "linesB": 169248,
+        "distinctA": 169248,
+        "distinctB": 169248,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "topic",
+      "schemaVersionA": "topic-v1",
+      "schemaVersionB": "topic-v1",
+      "manifestRowsA": 0,
+      "manifestRowsB": 0,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 0,
+        "linesB": 0,
+        "distinctA": 0,
+        "distinctB": 0,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "venue",
+      "schemaVersionA": "venue-v1",
+      "schemaVersionB": "venue-v1",
+      "manifestRowsA": 1,
+      "manifestRowsB": 1,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 1,
+        "linesB": 1,
+        "distinctA": 1,
+        "distinctB": 1,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "window_definition",
+      "schemaVersionA": "window-definition-v1",
+      "schemaVersionB": "window-definition-v1",
+      "manifestRowsA": 4,
+      "manifestRowsB": 4,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 4,
+        "linesB": 4,
+        "distinctA": 4,
+        "distinctB": 4,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "window_partition_comparison",
+      "schemaVersionA": "window-partition-comparison-v1",
+      "schemaVersionB": "window-partition-comparison-v1",
+      "manifestRowsA": 5,
+      "manifestRowsB": 5,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 5,
+        "linesB": 5,
+        "distinctA": 5,
+        "distinctB": 5,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    },
+    {
+      "table": "work_node",
+      "schemaVersionA": "work-node-v1",
+      "schemaVersionB": "work-node-v1",
+      "manifestRowsA": 1580,
+      "manifestRowsB": 1580,
+      "mode": "lines",
+      "comparison": {
+        "equal": true,
+        "linesA": 1580,
+        "linesB": 1580,
+        "distinctA": 1580,
+        "distinctB": 1580,
+        "onlyInA": 0,
+        "onlyInB": 0,
+        "samplesOnlyInA": [],
+        "samplesOnlyInB": []
+      }
+    }
+  ],
+  "stageCounterDifferences": [],
+  "manifest": {
+    "equal": true,
+    "onlyInA": [],
+    "onlyInB": []
+  },
+  "manifestProblems": [],
+  "unsupportedTables": [],
+  "allEqual": true,
+  "outcome": "EQUAL"
+}

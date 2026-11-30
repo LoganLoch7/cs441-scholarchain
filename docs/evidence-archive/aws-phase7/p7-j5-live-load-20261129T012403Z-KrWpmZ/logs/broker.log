@@ -1,0 +1,6 @@
+2026-11-29T01:24:18Z broker starting for role arn:aws:iam::<ACCOUNT_ID>:<REDACTED>; lifetime 14400 s; at most 6 sessions
+2026-11-29T01:24:22Z broker session 1 obtained: arn:aws:sts::<ACCOUNT_ID>:<REDACTED>, expires 2026-11-29T02:24:21Z (3598 s)
+2026-11-29T01:24:22Z broker serving on 127.0.0.1:46195 (one path, token required)
+2026-11-29T02:04:25Z broker session 2 obtained: arn:aws:sts::<ACCOUNT_ID>:<REDACTED>, expires 2026-11-29T03:04:25Z (3599 s)
+2026-11-29T02:27:15Z broker stopping: standard input closed (the runner exited)
+2026-11-29T02:27:15Z broker stopped; requests served 3, refused 0, answered 503 0

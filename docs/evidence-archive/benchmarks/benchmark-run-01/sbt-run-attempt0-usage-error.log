@@ -1,0 +1,9 @@
+[info] welcome to sbt 1.13.0 (Ubuntu Java 17.0.21.1)
+[info] loading project definition from <HOME>/projects/cs441-scholarchain-p9/project/project
+[info] loading settings for project cs441-scholarchain-p9-build from ledger-shared.sbt, plugins.sbt...
+[info] loading project definition from <HOME>/projects/cs441-scholarchain-p9/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/projects/cs441-scholarchain-p9/)
+[info] running scholarchain.services.p9.RunBenchmark --suite-dir <HOME>/projects/cs441-scholarchain-p9/experiments/p9-benchmark --out <HOME>/scholarchain-recovery/p9-2026-11-29/evidence/benchmark-run-01/out --commit 'uncommitted working tree FREEZE-01 on 5a92f1e'
+usage error: unexpected argument working
+RunBenchmark --suite-dir <dir> --out <new dir outside any repo> --commit <sha> [--cases id,id]

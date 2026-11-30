@@ -1,0 +1,7 @@
+2026-11-30T12:06:03Z 1s caller pid 24010 sid 3741 pgid 24007; leg er; task entityResolution/testOnly scholarchain.entityresolution.resolve.RecordTypeAndProvisionalSuite
+2026-11-30T12:06:03Z 0s launched leader 24235 start 149981 sid 24235 pgid 24235
+2026-11-30T12:06:03Z 0s session 24235 validated as separate from caller session 3741 and group 24007
+2026-11-30T12:06:03Z 0s watchdog 24300 enforces 600s
+2026-11-30T12:06:08Z 5s launcher 24240 first seen
+2026-11-30T12:07:10Z 67s classified PASSED (sbt exit 0)
+2026-11-30T12:07:11Z 68s finalize: stopping session leader 24235

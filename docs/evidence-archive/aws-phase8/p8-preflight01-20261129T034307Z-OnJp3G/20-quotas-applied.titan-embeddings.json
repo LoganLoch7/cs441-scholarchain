@@ -1,0 +1,121 @@
+[
+  {
+    "QuotaName": "Model units per provisioned model for Amazon Titan Text Embeddings V2",
+    "QuotaCode": "L-1074C53D",
+    "Value": 0,
+    "Unit": "None",
+    "Adjustable": true
+  },
+  {
+    "QuotaName": "Batch inference input file size (in GB) for Titan Text Embeddings V2",
+    "QuotaCode": "L-3CAACDCF",
+    "Value": 1,
+    "Unit": "None",
+    "Adjustable": false
+  },
+  {
+    "QuotaName": "Sum of in-progress and submitted batch inference jobs using a custom model for Titan Multimodal Embeddings G1",
+    "QuotaCode": "L-652C224A",
+    "Value": 3,
+    "Unit": "None",
+    "Adjustable": false
+  },
+  {
+    "QuotaName": "Sum of in-progress and submitted batch inference jobs using a base model for Titan Text Embeddings V2",
+    "QuotaCode": "L-1AC1CABC",
+    "Value": 100,
+    "Unit": "None",
+    "Adjustable": true
+  },
+  {
+    "QuotaName": "Sum of in-progress and submitted batch inference jobs using a custom model for Titan Text Embeddings V2",
+    "QuotaCode": "L-329D7443",
+    "Value": 3,
+    "Unit": "None",
+    "Adjustable": false
+  },
+  {
+    "QuotaName": "Records per input file per batch inference job for Titan Multimodal Embeddings G1",
+    "QuotaCode": "L-81E26054",
+    "Value": 100000,
+    "Unit": "None",
+    "Adjustable": true
+  },
+  {
+    "QuotaName": "Batch inference input file size (in GB) for Titan Multimodal Embeddings G1",
+    "QuotaCode": "L-447BB329",
+    "Value": 1,
+    "Unit": "None",
+    "Adjustable": false
+  },
+  {
+    "QuotaName": "On-demand model inference requests per minute for Amazon Titan Text Embeddings V2",
+    "QuotaCode": "L-26C560CE",
+    "Value": 0,
+    "Unit": "None",
+    "Adjustable": false
+  },
+  {
+    "QuotaName": "Records per batch inference job for Titan Text Embeddings V2",
+    "QuotaCode": "L-AAC5F6D6",
+    "Value": 100000,
+    "Unit": "None",
+    "Adjustable": true
+  },
+  {
+    "QuotaName": "Minimum number of records per batch inference job for Titan Text Embeddings V2",
+    "QuotaCode": "L-6F2B2616",
+    "Value": 100,
+    "Unit": "None",
+    "Adjustable": false
+  },
+  {
+    "QuotaName": "Sum of in-progress and submitted batch inference jobs using a base model for Titan Multimodal Embeddings G1",
+    "QuotaCode": "L-7F2C6F33",
+    "Value": 100,
+    "Unit": "None",
+    "Adjustable": true
+  },
+  {
+    "QuotaName": "Batch inference job size (in GB) for Titan Multimodal Embeddings G1",
+    "QuotaCode": "L-4C584163",
+    "Value": 5,
+    "Unit": "None",
+    "Adjustable": false
+  },
+  {
+    "QuotaName": "Records per input file per batch inference job for Titan Text Embeddings V2",
+    "QuotaCode": "L-D1151D45",
+    "Value": 100000,
+    "Unit": "None",
+    "Adjustable": true
+  },
+  {
+    "QuotaName": "Minimum number of records per batch inference job for Titan Multimodal Embeddings G1",
+    "QuotaCode": "L-1A69C08F",
+    "Value": 100,
+    "Unit": "None",
+    "Adjustable": false
+  },
+  {
+    "QuotaName": "Records per batch inference job for Titan Multimodal Embeddings G1",
+    "QuotaCode": "L-3BD2251E",
+    "Value": 100000,
+    "Unit": "None",
+    "Adjustable": true
+  },
+  {
+    "QuotaName": "On-demand model inference tokens per minute for Amazon Titan Text Embeddings V2",
+    "QuotaCode": "L-DE641971",
+    "Value": 0,
+    "Unit": "None",
+    "Adjustable": false
+  },
+  {
+    "QuotaName": "Batch inference job size (in GB) for Titan Text Embeddings V2",
+    "QuotaCode": "L-F687AD4D",
+    "Value": 5,
+    "Unit": "None",
+    "Adjustable": false
+  }
+]

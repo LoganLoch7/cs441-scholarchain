@@ -1,0 +1,13 @@
+4b1c990d17984ac4ae7344ff0e5d557d482ab8998ea35f68ebc059c54349a10e  ./archive-anchor.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./cmp-ci1-exit-code.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./cmp-r2-exit-code.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./cmp-ref-exit-code.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./diag-exit-code.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./manifest-exit-code.txt
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./wrapper-exit-code.txt
+04c702b9115e80c4bace718fee2f74a866f18027c063cbfff169d2c05b924e86  ./cmp-ci1.log
+fcc0f72f0c90f9d52c6b9a4e2074f39abfce3bcb0ae00131850e318915c047c0  ./cmp-r2.log
+668cb0200a759de758a1718441585996dab2f8b2dd9ccad443fcd7c85961d5ef  ./cmp-ref.log
+cf165ef2d68e6eae5300f9f626e2c5595082a10d4d7d27cce99a9299c0f57a85  ./diag.log
+748ed77e1d88c6f57254fc1b6e5dd4e555adbbe599ed5d38e2ddccfc0f738470  ./manifest.log
+2aa191da0f6735ea41f1713511c4560175dcd2a2f69e24888ace914804a574c9  ./used-comparison-helper.sh

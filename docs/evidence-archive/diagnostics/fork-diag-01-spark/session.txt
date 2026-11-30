@@ -1,0 +1,7 @@
+2026-11-30T12:01:51Z 0s caller pid 7227 sid 3741 pgid 7224; leg spark; task sparkAnalytics/testOnly scholarchain.spark.CommunitiesSuite
+2026-11-30T12:01:52Z 0s launched leader 7353 start 125357 sid 7353 pgid 7353
+2026-11-30T12:01:52Z 0s session 7353 validated as separate from caller session 3741 and group 7224
+2026-11-30T12:01:52Z 0s watchdog 7417 enforces 600s
+2026-11-30T12:01:57Z 5s launcher 7358 first seen
+2026-11-30T12:04:33Z 161s classified PASSED (sbt exit 0)
+2026-11-30T12:04:35Z 163s finalize: stopping session leader 7353

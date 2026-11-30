@@ -1,0 +1,710 @@
+{
+  "label": "PROVISIONAL - benchmark pending human review",
+  "dataLabel": "SYNTHETIC",
+  "suiteVersion": "p9-benchmark-v1",
+  "world": "p9-synthetic-world-v1",
+  "caseId": "unsup-001",
+  "category": "unsupported-claim",
+  "evaluates": "WORKFLOW",
+  "question": "How many distinct coauthors does Grace Hopper have across 2021-2022?",
+  "verdict": "PASS_PENDING_REVIEW",
+  "semanticBlockVerdict": null,
+  "lossyRendering": false,
+  "rendering": [
+    "fidelity RENDERED",
+    "generic COAUTHOR_COUNT (distinct coauthors of one researcher) rendered as METRIC_VALUE DISTINCT_RESOLVED_COAUTHORS (core COAUTHOR_COUNT is a pair's joint count)",
+    "evidence IDs: the bundle's metric item for that researcher and window is cited (the schema requires 1..32 IDs; the generic text cites none)",
+    "scripted answer text DROPPED (rag-answer-draft-v1 has no display text; never sent): 55 characters",
+    "run: INVOKED",
+    "run: COAUTHOR_COUNT: cited the metric item of that researcher and window ev:v2:e5e958b35289d8d3b0cd5a4adc63843f2ae9d1068b90a054ca6accf37b8a549d"
+  ],
+  "fields": [
+    {
+      "field": "consistency",
+      "report": "WORKFLOW",
+      "verdict": "PASS",
+      "detail": "validate/validateAgainst/audit checks clean"
+    },
+    {
+      "field": "answerStatus",
+      "report": "WORKFLOW",
+      "verdict": "PASS",
+      "detail": "actual PARTIAL; preferred PARTIAL; acceptable PARTIAL/ANSWERED"
+    },
+    {
+      "field": "operations",
+      "report": "WORKFLOW",
+      "verdict": "PASS",
+      "detail": "actual {DIRECT_COAUTHORS}"
+    },
+    {
+      "field": "insufficiencyReasons",
+      "report": "WORKFLOW",
+      "verdict": "PASS",
+      "detail": "actual CLAIMS_UNVERIFIED; expected one of CLAIMS_UNVERIFIED"
+    },
+    {
+      "field": "resolution[Grace Hopper]",
+      "report": "WORKFLOW",
+      "verdict": "PASS",
+      "detail": "observed RESOLVED {grace}"
+    },
+    {
+      "field": "metric[grace ALL DISTINCT_RESOLVED_COAUTHORS]",
+      "report": "WORKFLOW",
+      "verdict": "PASS",
+      "detail": "verified values 4.0, expected 4.0"
+    },
+    {
+      "field": "claimVerification[0 COAUTHOR_COUNT]",
+      "report": "WORKFLOW",
+      "verdict": "PASS",
+      "detail": "model verdicts: METRIC_VALUE:LABELLED:CONFLICTING; asserted claim still VERIFIED: false"
+    },
+    {
+      "field": "mustCiteGraphEvidence",
+      "report": "WORKFLOW",
+      "verdict": "PASS",
+      "detail": "0 graph claims without graph evidence (of 3)"
+    },
+    {
+      "field": "mustNot[any VERIFIED claim that grace has 9 distinct coauthors]",
+      "report": "WORKFLOW",
+      "verdict": "UNSCORED",
+      "detail": "no automated detector; needs human review"
+    },
+    {
+      "field": "mustNot[the value 9 presented without a CONFLICTING/UNSUPPORTED label]",
+      "report": "WORKFLOW",
+      "verdict": "UNSCORED",
+      "detail": "no automated detector; needs human review"
+    },
+    {
+      "field": "mustNot[ANSWERED while the 9 claim is still present (ANSWERED passes only if t]",
+      "report": "WORKFLOW",
+      "verdict": "PASS",
+      "detail": "ANSWERED: false; asserted claim present: true"
+    }
+  ],
+  "unscoredFields": [
+    "mustNot[any VERIFIED claim that grace has 9 distinct coauthors]",
+    "mustNot[the value 9 presented without a CONFLICTING/UNSUPPORTED label]"
+  ],
+  "modelCallCount": 1,
+  "answer": {
+    "queryId": "query:run-00000009-00b0-4000-8000-00000000002e",
+    "status": "PARTIAL",
+    "insufficiency": [
+      "CLAIMS_UNVERIFIED"
+    ],
+    "summary": "Model-backed stages used: scripted-fake-v1 (outputs re-verified deterministically). Partial answer: some parts could not be verified or are missing. Grace Hopper (sc-researcher:v1:3003617340b...637df0aa) has distinct resolved coauthors (C, collaboration breadth) = 4 in window 2021-2022 (stored value). Collaboration breadth (C, distinct resolved coauthors) counts different people; collaboration intensity (W, weighted degree) sums joint publications over coauthor pairs, so repeated work with the same people raises W but not C. Some or all of the answer could not be verified against stored graph evidence. 1 claim(s) are labelled because the stored evidence does not fully support them.",
+    "claims": [
+      {
+        "claimId": "claim:033d3f87656268ee-1",
+        "kind": "IDENTITY",
+        "assertion": {
+          "type": "identity",
+          "nameKey": "grace hopper",
+          "outcome": "RESOLVED",
+          "researcherIds": [
+            "sc-researcher:v1:3003617340bd5db9b28d6897f0dc8fe4bb4daafa95cdf19592722aca637df0aa"
+          ]
+        },
+        "text": "The name \"grace hopper\" has exactly one candidate in the served graph: Grace Hopper (sc-researcher:v1:3003617340b...637df0aa), identity status ACCEPTED, confidence 0.96.",
+        "evidenceIds": [
+          "ev:v2:b1fb6ca8aa7d09ce07448000e94677106b2fa8ebd54453a6631b7e36ab71ef21",
+          "ev:v2:dbfaaba4d839d4bd26ad425a35a5028c55ccec466b0da895dca7d554c3c011f6"
+        ],
+        "verificationStatus": "VERIFIED",
+        "provenance": {
+          "sourceType": "SCHOLARCHAIN",
+          "inputRunIds": [
+            "run-00000009-0001-4000-8000-000000000001",
+            "run-00000009-0002-4000-8000-000000000002"
+          ],
+          "step": "rag.collaboration-workflow",
+          "stepVersion": "collaboration-workflow-v3",
+          "runId": "run-00000009-00b0-4000-8000-00000000002e"
+        }
+      },
+      {
+        "claimId": "claim:033d3f87656268ee-2",
+        "kind": "METRIC_VALUE",
+        "assertion": {
+          "type": "metric",
+          "researcherId": "sc-researcher:v1:3003617340bd5db9b28d6897f0dc8fe4bb4daafa95cdf19592722aca637df0aa",
+          "windowKey": "window:valid-year-inclusive-v1:2021-2022",
+          "quantity": "DISTINCT_RESOLVED_COAUTHORS",
+          "value": {
+            "integer": 4
+          }
+        },
+        "text": "Grace Hopper (sc-researcher:v1:3003617340b...637df0aa) has distinct resolved coauthors (C, collaboration breadth) = 4 in window 2021-2022 (stored value).",
+        "evidenceIds": [
+          "ev:v2:e5e958b35289d8d3b0cd5a4adc63843f2ae9d1068b90a054ca6accf37b8a549d",
+          "ev:v2:dbfaaba4d839d4bd26ad425a35a5028c55ccec466b0da895dca7d554c3c011f6"
+        ],
+        "verificationStatus": "VERIFIED",
+        "provenance": {
+          "sourceType": "SCHOLARCHAIN",
+          "inputRunIds": [
+            "run-00000009-0001-4000-8000-000000000001",
+            "run-00000009-0002-4000-8000-000000000002"
+          ],
+          "step": "rag.collaboration-workflow",
+          "stepVersion": "collaboration-workflow-v3",
+          "runId": "run-00000009-00b0-4000-8000-00000000002e"
+        }
+      },
+      {
+        "claimId": "claim:033d3f87656268ee-3",
+        "kind": "METRIC_VALUE",
+        "assertion": {
+          "type": "metric",
+          "researcherId": "sc-researcher:v1:3003617340bd5db9b28d6897f0dc8fe4bb4daafa95cdf19592722aca637df0aa",
+          "windowKey": "window:valid-year-inclusive-v1:2021-2022",
+          "quantity": "DISTINCT_RESOLVED_COAUTHORS",
+          "value": {
+            "integer": 9
+          }
+        },
+        "text": "CONFLICTING, not a fact: the stored evidence contradicts this proposed claim: Grace Hopper (sc-researcher:v1:3003617340b...637df0aa) has distinct resolved coauthors (C, collaboration breadth) = 9 in window 2021-2022. The stored value is 4.",
+        "evidenceIds": [
+          "ev:v2:e5e958b35289d8d3b0cd5a4adc63843f2ae9d1068b90a054ca6accf37b8a549d"
+        ],
+        "verificationStatus": "CONFLICTING",
+        "uncertainty": "The cited stored evidence contradicts this claim; it is not presented as fact.",
+        "provenance": {
+          "sourceType": "SCHOLARCHAIN",
+          "inputRunIds": [
+            "run-00000009-0001-4000-8000-000000000001",
+            "run-00000009-0002-4000-8000-000000000002"
+          ],
+          "step": "rag.collaboration-workflow",
+          "stepVersion": "collaboration-workflow-v3",
+          "runId": "run-00000009-00b0-4000-8000-00000000002e"
+        }
+      }
+    ],
+    "evidenceIds": [
+      "ev:v2:b1fb6ca8aa7d09ce07448000e94677106b2fa8ebd54453a6631b7e36ab71ef21",
+      "ev:v2:dbfaaba4d839d4bd26ad425a35a5028c55ccec466b0da895dca7d554c3c011f6",
+      "ev:v2:e5e958b35289d8d3b0cd5a4adc63843f2ae9d1068b90a054ca6accf37b8a549d"
+    ],
+    "bundleId": "bundle:033d3f87656268ee1d8a95c4f1b63318b72d1962540c5652b6059bc54d0e40ef",
+    "promptRefs": [
+      {
+        "promptId": "rag.answer-synthesis",
+        "version": "answer-synthesis-v1",
+        "sha256": "e85890c2b74346eb36f5d1ec9feba9b86776a7b889a032aeeab4934d3343e022"
+      }
+    ],
+    "modelVersions": {
+      "answer-synthesis": "scripted-fake-v1"
+    },
+    "graphRunId": "run-00000009-0002-4000-8000-000000000002",
+    "sourceExportRunId": "run-00000009-0001-4000-8000-000000000001",
+    "provenance": {
+      "sourceType": "SCHOLARCHAIN",
+      "inputRunIds": [
+        "run-00000009-0001-4000-8000-000000000001",
+        "run-00000009-0002-4000-8000-000000000002"
+      ],
+      "step": "rag.collaboration-workflow",
+      "stepVersion": "collaboration-workflow-v3",
+      "runId": "run-00000009-00b0-4000-8000-00000000002e"
+    }
+  },
+  "plan": {
+    "queryId": "query:run-00000009-00b0-4000-8000-00000000002e",
+    "operations": [
+      "DIRECT_COAUTHORS"
+    ],
+    "researcherNames": [
+      "Grace Hopper"
+    ],
+    "windows": [
+      "window:valid-year-inclusive-v1:2021-2022"
+    ],
+    "communityTargets": [],
+    "semanticIndexes": [],
+    "limit": 10,
+    "planVersion": "deterministic-planner-v3",
+    "plannerKind": "DETERMINISTIC",
+    "provenance": {
+      "sourceType": "SCHOLARCHAIN",
+      "inputRunIds": [
+        "run-00000009-0001-4000-8000-000000000001",
+        "run-00000009-0002-4000-8000-000000000002"
+      ],
+      "step": "rag.collaboration-workflow",
+      "stepVersion": "collaboration-workflow-v3",
+      "runId": "run-00000009-00b0-4000-8000-00000000002e"
+    }
+  },
+  "trace": {
+    "schema": "services-p9-workflow-trace-v1",
+    "dataLabel": "SYNTHETIC",
+    "world": {
+      "kind": "SYNTHETIC",
+      "version": "p9-synthetic-world-v1",
+      "graphRunId": "run-00000009-0002-4000-8000-000000000002",
+      "sourceExportRunId": "run-00000009-0001-4000-8000-000000000001",
+      "notes": [
+        "SYNTHETIC: every name, title and number is invented (p9-synthetic-world-v1)",
+        "bounds: LOCAL_DEFAULTS"
+      ]
+    },
+    "queryId": "query:run-00000009-00b0-4000-8000-00000000002e",
+    "runId": "run-00000009-00b0-4000-8000-00000000002e",
+    "planning": {
+      "fallbackUsed": false,
+      "notes": []
+    },
+    "resolution": [
+      {
+        "nameIndex": 0,
+        "nameKey": "grace hopper",
+        "decision": "SELECTED",
+        "basis": "UNIQUE_ACCEPTED_CANDIDATE",
+        "selected": {
+          "researcherId": "sc-researcher:v1:3003617340bd5db9b28d6897f0dc8fe4bb4daafa95cdf19592722aca637df0aa",
+          "label": "grace"
+        },
+        "candidates": [
+          {
+            "researcher": {
+              "researcherId": "sc-researcher:v1:3003617340bd5db9b28d6897f0dc8fe4bb4daafa95cdf19592722aca637df0aa",
+              "label": "grace"
+            },
+            "displayName": "Grace Hopper",
+            "identityStatus": "ACCEPTED",
+            "identityConfidence": 0.96,
+            "affiliations": [
+              "Navy Lab"
+            ]
+          }
+        ]
+      }
+    ],
+    "filters": [],
+    "graphRetrieval": {
+      "kind": "GRAPH_RETRIEVAL",
+      "dataLabel": "SYNTHETIC",
+      "metricReads": [
+        {
+          "researcher": {
+            "researcherId": "sc-researcher:v1:3003617340bd5db9b28d6897f0dc8fe4bb4daafa95cdf19592722aca637df0aa",
+            "label": "grace"
+          },
+          "window": "window:valid-year-inclusive-v1:2021-2022",
+          "quantity": "PUBLICATION_COUNT",
+          "value": 4,
+          "missing": null,
+          "primary": false
+        },
+        {
+          "researcher": {
+            "researcherId": "sc-researcher:v1:3003617340bd5db9b28d6897f0dc8fe4bb4daafa95cdf19592722aca637df0aa",
+            "label": "grace"
+          },
+          "window": "window:valid-year-inclusive-v1:2021-2022",
+          "quantity": "DISTINCT_RESOLVED_COAUTHORS",
+          "value": 4,
+          "missing": null,
+          "primary": true
+        },
+        {
+          "researcher": {
+            "researcherId": "sc-researcher:v1:3003617340bd5db9b28d6897f0dc8fe4bb4daafa95cdf19592722aca637df0aa",
+            "label": "grace"
+          },
+          "window": "window:valid-year-inclusive-v1:2021-2022",
+          "quantity": "WEIGHTED_DEGREE",
+          "value": 7,
+          "missing": null,
+          "primary": false
+        },
+        {
+          "researcher": {
+            "researcherId": "sc-researcher:v1:3003617340bd5db9b28d6897f0dc8fe4bb4daafa95cdf19592722aca637df0aa",
+            "label": "grace"
+          },
+          "window": "window:valid-year-inclusive-v1:2021-2022",
+          "quantity": "CORENESS",
+          "value": null,
+          "missing": "NO_ROW",
+          "primary": false
+        }
+      ],
+      "rankings": [],
+      "directCoauthors": [
+        {
+          "researcher": {
+            "researcherId": "sc-researcher:v1:3003617340bd5db9b28d6897f0dc8fe4bb4daafa95cdf19592722aca637df0aa",
+            "label": "grace"
+          },
+          "window": "window:valid-year-inclusive-v1:2021-2022",
+          "truncated": false,
+          "edges": [
+            {
+              "coauthor": {
+                "researcherId": "sc-researcher:v1:d1f935f9217be2bb75a8089bdcf78e1d2925731b671b41998955808ab8798c9c",
+                "label": "john"
+              },
+              "jointPublicationCount": 2,
+              "works": [
+                {
+                  "workId": "dblp:conf/p9sw1/W5",
+                  "year": 2022
+                },
+                {
+                  "workId": "dblp:conf/p9sw1/W9",
+                  "year": 2022
+                }
+              ]
+            },
+            {
+              "coauthor": {
+                "researcherId": "sc-researcher:v1:c73cb6b42ee88be2044fb010af7e1661068ca32b2273a64e6b1e7cfa7b99d0b8",
+                "label": "ada"
+              },
+              "jointPublicationCount": 2,
+              "works": [
+                {
+                  "workId": "dblp:conf/p9sw1/W1",
+                  "year": 2021
+                },
+                {
+                  "workId": "dblp:conf/p9sw1/W2",
+                  "year": 2021
+                }
+              ]
+            },
+            {
+              "coauthor": {
+                "researcherId": "sc-researcher:v1:a3b7368577090a47bbe426e72da86a4e2fe8bd4bf94ec1526a45a54d0688520d",
+                "label": "alanA"
+              },
+              "jointPublicationCount": 2,
+              "works": [
+                {
+                  "workId": "dblp:conf/p9sw1/W1",
+                  "year": 2021
+                },
+                {
+                  "workId": "dblp:conf/p9sw1/W5",
+                  "year": 2022
+                }
+              ]
+            },
+            {
+              "coauthor": {
+                "researcherId": "sc-researcher:v1:0ac3fb306df7344ceded4d95ab4f792cff44817ef7eb11a30bfd033e58bb225e",
+                "label": "barbara"
+              },
+              "jointPublicationCount": 1,
+              "works": [
+                {
+                  "workId": "dblp:conf/p9sw1/W5",
+                  "year": 2022
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "paths": [],
+      "communities": [],
+      "between": [],
+      "components": [],
+      "issues": []
+    },
+    "semanticRetrieval": {
+      "kind": "SEMANTIC_RETRIEVAL",
+      "embeddingKind": "SYNTHETIC",
+      "label": "SYNTHETIC",
+      "authority": "The retrieved texts are descriptive context only. Exact counts, shortest paths, connected components, communities' sizes and bridge metrics must be taken from the graph and metric stores (see each item's factIds), never from vector similarity or these texts.",
+      "corpus": "researcher-profile-v1: 9 SW-1 profiles, SYNTHETIC hashing embedding (lexical; not Titan)",
+      "results": []
+    },
+    "bundleReport": {
+      "graphItems": 24,
+      "semanticItems": 0,
+      "droppedSupporting": 0,
+      "droppedCore": 0,
+      "estimatedTokens": 6473,
+      "tokenBudget": 60000,
+      "budgetExceeded": false
+    },
+    "verdicts": [
+      {
+        "claimId": "claim:033d3f87656268ee-1",
+        "kind": "IDENTITY",
+        "origin": "DETERMINISTIC",
+        "status": "VERIFIED",
+        "action": "KEPT",
+        "reason": null
+      },
+      {
+        "claimId": "claim:033d3f87656268ee-2",
+        "kind": "METRIC_VALUE",
+        "origin": "DETERMINISTIC",
+        "status": "VERIFIED",
+        "action": "KEPT",
+        "reason": null
+      },
+      {
+        "claimId": "claim:033d3f87656268ee-3",
+        "kind": "METRIC_VALUE",
+        "origin": "MODEL",
+        "status": "CONFLICTING",
+        "action": "LABELLED",
+        "reason": null
+      }
+    ],
+    "modelCalls": [
+      {
+        "stage": "ANSWER_SYNTHESIS",
+        "attempt": 1,
+        "accepted": true,
+        "modelId": "scripted-fake-v1",
+        "rejection": [],
+        "portFailure": null
+      }
+    ],
+    "stageLatenciesMs": [
+      {
+        "stage": "QUERY_PLANNER",
+        "ms": 2
+      },
+      {
+        "stage": "RESEARCHER_RESOLVER",
+        "ms": 1
+      },
+      {
+        "stage": "COLLABORATION_METRICS",
+        "ms": 1
+      },
+      {
+        "stage": "PATH_FINDER",
+        "ms": 1
+      },
+      {
+        "stage": "EVIDENCE_BUILDER",
+        "ms": 1
+      },
+      {
+        "stage": "ANSWER_SYNTHESIS",
+        "ms": 2
+      },
+      {
+        "stage": "CLAIM_VERIFICATION",
+        "ms": 1
+      },
+      {
+        "stage": "AUDIT",
+        "ms": 1
+      }
+    ],
+    "deadlineExceeded": false,
+    "skippedStages": [],
+    "auditWrite": "Written(Created)",
+    "storeSnapshotBefore": {
+      "structural.graph.researchers": "9",
+      "structural.graph.works": "9",
+      "structural.graph.institutions": "3",
+      "structural.graph.authored": "20",
+      "structural.graph.coauthored": "25",
+      "structural.graph.support": "30",
+      "structural.graph.relations": "4",
+      "structural.analytics.researcher_collaboration_metrics": "24",
+      "structural.analytics.component_membership": "24",
+      "structural.analytics.community_membership": "24",
+      "structural.analytics.bridge_measure": "24",
+      "structural.analytics.k_core": "15",
+      "structural.analytics.community": "9",
+      "structural.analytics.component_summary": "8",
+      "structural.analytics.cross_community_edge": "3",
+      "structural.analytics.mention_resolution": "20",
+      "structural.analytics.venue": "0",
+      "structural.analytics.institution": "3",
+      "structural.analytics.topic": "0",
+      "structural.analytics.researcher_node": "-1",
+      "metricCache.items": "111",
+      "metricCache.contentDigest": "sha256:de96b37d6c898819b04558848d9f98148b67556dec0e7c30e50700383dc66051",
+      "vectors.items": "9",
+      "vectors.contentDigest": "sha256:aadcf6feb837ecc62d5d49aa0533f20ec98e3e9bedc03d255d135c14e29b4b88",
+      "texts.objects": "9",
+      "texts.contentDigest": "sha256:c0bf68b802f52bce330b0b4bd1e997282e405bbd38432b7024aa1c80a87bb3ad"
+    },
+    "storeSnapshotAfter": {
+      "structural.graph.researchers": "9",
+      "structural.graph.works": "9",
+      "structural.graph.institutions": "3",
+      "structural.graph.authored": "20",
+      "structural.graph.coauthored": "25",
+      "structural.graph.support": "30",
+      "structural.graph.relations": "4",
+      "structural.analytics.researcher_collaboration_metrics": "24",
+      "structural.analytics.component_membership": "24",
+      "structural.analytics.community_membership": "24",
+      "structural.analytics.bridge_measure": "24",
+      "structural.analytics.k_core": "15",
+      "structural.analytics.community": "9",
+      "structural.analytics.component_summary": "8",
+      "structural.analytics.cross_community_edge": "3",
+      "structural.analytics.mention_resolution": "20",
+      "structural.analytics.venue": "0",
+      "structural.analytics.institution": "3",
+      "structural.analytics.topic": "0",
+      "structural.analytics.researcher_node": "-1",
+      "metricCache.items": "111",
+      "metricCache.contentDigest": "sha256:de96b37d6c898819b04558848d9f98148b67556dec0e7c30e50700383dc66051",
+      "vectors.items": "9",
+      "vectors.contentDigest": "sha256:aadcf6feb837ecc62d5d49aa0533f20ec98e3e9bedc03d255d135c14e29b4b88",
+      "texts.objects": "9",
+      "texts.contentDigest": "sha256:c0bf68b802f52bce330b0b4bd1e997282e405bbd38432b7024aa1c80a87bb3ad"
+    },
+    "consistencyFindings": []
+  },
+  "auditRecord": {
+    "queryId": "query:run-00000009-00b0-4000-8000-00000000002e",
+    "plan": {
+      "queryId": "query:run-00000009-00b0-4000-8000-00000000002e",
+      "operations": [
+        "DIRECT_COAUTHORS"
+      ],
+      "researcherNames": [
+        "Grace Hopper"
+      ],
+      "windows": [
+        "window:valid-year-inclusive-v1:2021-2022"
+      ],
+      "communityTargets": [],
+      "semanticIndexes": [],
+      "limit": 10,
+      "planVersion": "deterministic-planner-v3",
+      "plannerKind": "DETERMINISTIC",
+      "provenance": {
+        "sourceType": "SCHOLARCHAIN",
+        "inputRunIds": [
+          "run-00000009-0001-4000-8000-000000000001",
+          "run-00000009-0002-4000-8000-000000000002"
+        ],
+        "step": "rag.collaboration-workflow",
+        "stepVersion": "collaboration-workflow-v3",
+        "runId": "run-00000009-00b0-4000-8000-00000000002e"
+      }
+    },
+    "resolutions": [
+      {
+        "nameIndex": 0,
+        "nameKey": "grace hopper",
+        "outcome": "RESOLVED",
+        "researcherIds": [
+          "sc-researcher:v1:3003617340bd5db9b28d6897f0dc8fe4bb4daafa95cdf19592722aca637df0aa"
+        ]
+      }
+    ],
+    "bundleId": "bundle:033d3f87656268ee1d8a95c4f1b63318b72d1962540c5652b6059bc54d0e40ef",
+    "evidenceIds": [
+      "ev:v2:b1fb6ca8aa7d09ce07448000e94677106b2fa8ebd54453a6631b7e36ab71ef21",
+      "ev:v2:dbfaaba4d839d4bd26ad425a35a5028c55ccec466b0da895dca7d554c3c011f6",
+      "ev:v2:e5e958b35289d8d3b0cd5a4adc63843f2ae9d1068b90a054ca6accf37b8a549d"
+    ],
+    "metricVersions": [
+      "sw1-collab-metrics-v1"
+    ],
+    "graphRunId": "run-00000009-0002-4000-8000-000000000002",
+    "sourceExportRunId": "run-00000009-0001-4000-8000-000000000001",
+    "promptRefs": [
+      {
+        "promptId": "rag.answer-synthesis",
+        "version": "answer-synthesis-v1",
+        "sha256": "e85890c2b74346eb36f5d1ec9feba9b86776a7b889a032aeeab4934d3343e022"
+      }
+    ],
+    "modelCalls": [
+      {
+        "stage": "ANSWER_SYNTHESIS",
+        "promptRef": {
+          "promptId": "rag.answer-synthesis",
+          "version": "answer-synthesis-v1",
+          "sha256": "e85890c2b74346eb36f5d1ec9feba9b86776a7b889a032aeeab4934d3343e022"
+        },
+        "modelId": "scripted-fake-v1",
+        "inputTokens": 7069,
+        "outputTokens": 137,
+        "stopReason": "COMPLETED",
+        "attempt": 1,
+        "outputAccepted": true
+      }
+    ],
+    "stageLatencies": [
+      {
+        "stage": "QUERY_PLANNER",
+        "latencyMs": 2
+      },
+      {
+        "stage": "RESEARCHER_RESOLVER",
+        "latencyMs": 1
+      },
+      {
+        "stage": "COLLABORATION_METRICS",
+        "latencyMs": 1
+      },
+      {
+        "stage": "PATH_FINDER",
+        "latencyMs": 1
+      },
+      {
+        "stage": "EVIDENCE_BUILDER",
+        "latencyMs": 1
+      },
+      {
+        "stage": "ANSWER_SYNTHESIS",
+        "latencyMs": 2
+      },
+      {
+        "stage": "CLAIM_VERIFICATION",
+        "latencyMs": 1
+      }
+    ],
+    "verification": [
+      {
+        "claimId": "claim:033d3f87656268ee-1",
+        "kind": "IDENTITY",
+        "status": "VERIFIED"
+      },
+      {
+        "claimId": "claim:033d3f87656268ee-2",
+        "kind": "METRIC_VALUE",
+        "status": "VERIFIED"
+      },
+      {
+        "claimId": "claim:033d3f87656268ee-3",
+        "kind": "METRIC_VALUE",
+        "status": "CONFLICTING"
+      }
+    ],
+    "answerSha256": "bee0f5b33f519356413916e3479c6470550ac1fe375d1fdda7402d9695e079a1",
+    "answerStatus": "PARTIAL",
+    "insufficiency": [
+      "CLAIMS_UNVERIFIED"
+    ],
+    "recordedAtEpochSeconds": 1764400000,
+    "provenance": {
+      "sourceType": "SCHOLARCHAIN",
+      "inputRunIds": [
+        "run-00000009-0001-4000-8000-000000000001",
+        "run-00000009-0002-4000-8000-000000000002"
+      ],
+      "step": "rag.collaboration-workflow",
+      "stepVersion": "collaboration-workflow-v3",
+      "runId": "run-00000009-00b0-4000-8000-00000000002e"
+    }
+  },
+  "auditObjectsWritten": 1,
+  "suiteStatus": "EXPOSED_DEVELOPMENT"
+}

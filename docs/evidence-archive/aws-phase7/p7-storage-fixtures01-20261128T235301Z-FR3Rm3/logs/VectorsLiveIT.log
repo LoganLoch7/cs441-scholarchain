@@ -1,0 +1,23 @@
+[info] welcome to sbt 1.13.0 (Ubuntu Java 17.0.21.1)
+[info] loading project definition from <HOME>/projects/cs441-scholarchain/project/project
+[info] loading settings for project cs441-scholarchain-build from ledger-shared.sbt, plugins.sbt...
+[info] loading project definition from <HOME>/projects/cs441-scholarchain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/projects/cs441-scholarchain/)
+LIVE-WROTE VectorsLiveIT: 10 entries attempted or written, left behind (no delete is performed)
+LIVE-WROTE VectorsLiveIT: vector researcher-profile-v1 key=chunk:v1:2ae50a96531944d7b2f1b68ef93043d69f5449a0ebfc117b0b6ded608c47d7c5
+LIVE-WROTE VectorsLiveIT: vector researcher-profile-v1 key=chunk:v1:e8c233cd100727a47786a2692a908abfd413178976e6b8dcf1c76ec55512e42d
+LIVE-WROTE VectorsLiveIT: vector researcher-profile-v1 key=chunk:v1:87116088dad42d797a784fc2be86fed5fb763de844847d6a3fb6c20d250e5a6a
+LIVE-WROTE VectorsLiveIT: vector researcher-profile-v1 key=chunk:v1:eb0479de2e2f30b24f97ecbdbbc632beabaec9e8f88c602144742a50842f2ef6
+LIVE-WROTE VectorsLiveIT: vector researcher-profile-v1 key=chunk:v1:92d3ae562d81be101288784ffc7afeeddbbaba13d480d7d610015f953222205c
+LIVE-WROTE VectorsLiveIT: vector researcher-profile-v1 key=chunk:v1:ec2c331c0df18bb0f8346bde61f3d0f56e3fbc3089275c721f388723527fca0c
+LIVE-WROTE VectorsLiveIT: vector researcher-profile-v1 key=chunk:v1:81244b7aca666f92c1336ee0dcc02249180472900b4297304d8b57da2a786c6a
+LIVE-WROTE VectorsLiveIT: vector researcher-profile-v1 key=chunk:v1:552954e8317c0134548716db4db4aec6fb51aa3eec200ae5b8627baaded762ce
+LIVE-WROTE VectorsLiveIT: vector researcher-profile-v1 key=chunk:v1:05a4f866b33ea8ca39517a08aba47afd8d8eae1b20b8f0cf78cb2aa4f13e964c
+LIVE-WROTE VectorsLiveIT: vector researcher-profile-v1 key=chunk:v1:bcab597cda4e396a1236b82657f6294bdddc8c93b1e865cd587b3a5665140957
+LIVE-WROTE VectorsLiveIT: 8 requests (cap 120)
+Test run [36mscholarchain.storage.live.VectorsLiveIT[0m started
+[32mscholarchain.storage.live.VectorsLiveIT[0m: finished [90m3.581s[0m
+Test run [36mscholarchain.storage.live.VectorsLiveIT[0m finished: 0 failed, 0 ignored, 5 total [90m3.625s[0m
+[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
+[success] Total time: 6 s, completed Nov 28, 2026, 5:53:53 PM

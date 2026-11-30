@@ -1,0 +1,16 @@
+REVIEWED: aws_dynamodb_table.state["artifactRegistry"]: tags
+REVIEWED: aws_dynamodb_table.state["entityLinkCache"]: tags
+REVIEWED: aws_dynamodb_table.state["evidence"]: tags
+REVIEWED: aws_dynamodb_table.state["querySessions"]: tags
+REVIEWED: aws_dynamodb_table.state["researcherMetrics"]: tags
+REVIEWED: aws_dynamodb_table.state["runLedger"]: tags
+REVIEWED: aws_iam_policy.loader: attachment_count, tags
+REVIEWED: aws_iam_policy.runtime_read: attachment_count, tags
+REVIEWED: aws_iam_policy.runtime_state_write[0]: tags
+REVIEWED: aws_iam_role.test_loader[0]: managed_policy_arns, tags
+REVIEWED: aws_iam_role.test_runtime_read[0]: managed_policy_arns, tags
+REVIEWED: aws_s3_bucket.data: lifecycle_rule, policy, tags, versioning
+PASS: all 26 resources and all outputs are no-op; original state was unchanged.
+REVIEW: exact pinned JSON independently checked by two reviewers. IAM counts/role policy lists match the two separately managed attachments; the unattached policy remains unattached.
+REVIEW: bucket policy, versioning and two lifecycle rules match the separate TLS-only policy, enabled versioning, 7-day noncurrent expiry and 1-day incomplete-upload rule. All other refreshed values are unchanged.
+The original failed wrapper result remains preserved; this is a separate reviewed continuation.

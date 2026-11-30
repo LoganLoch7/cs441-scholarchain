@@ -1,0 +1,30 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p9-2026-11-29/reports/14-holdout-run-02-triage.md
+# original sha256: 593e14d4dc146ad2c42308b1d5fa706bfdf88d69be74d6cc1a432c922d042196
+# original lines: 72
+# taken: markdown sections starting with ['## Result', '## Wrong VERIFIED', '## Separate measure'] (line ranges [(8, 16), (17, 27), (63, 65)])
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0008] ## Result
+[L0009] | Category | PASS | PASS_PENDING_REVIEW | FAIL |
+[L0010] |---|---|---|---|
+[L0011] | GRAPH (19) | 0 | 7 | 12 |
+[L0012] | SEMANTIC (3) | 0 | 0 | 3 |
+[L0013] | WORKFLOW (14) | 0 | 10 | 4 |
+[L0014] 
+[L0015] **NOT a pass.** No case reached automatic PASS.
+[L0016] 
+[L0017] ## Wrong VERIFIED claims
+[L0018] **None found.** Every VERIFIED value matches SW-1 for the window it is labelled with.
+[L0019] 
+[L0020] **Near-misses: true values that answer the wrong question (acceptance-relevant):**
+[L0021] - **ho-filt-002 (most serious).** A single-quoted topic phrase was not recognised as a filter. The result was an unfiltered ALL ranking, ANSWERED, with **no UNFILTERED label**.
+[L0022]   - This narrows limitation L-F1: the UNFILTERED label is guaranteed only when the planner recognises the filter phrase.
+[L0023] - **ho-miss-001.** Two separately mentioned years were read as one union window, so an ALL-window C=0 was given for a 2021 question.
+[L0024] - **ho-miss-002.** Same union window. The requested coreness, missing for that window, was silently omitted, because the quantity named in the question is not treated as primary.
+[L0025] - **ho-path-002.** "a single hop" was not parsed, so the default bound of 4 was used and a VERIFIED 2-hop path was returned.
+[L0026] - **ho-brdg-001.** A VERIFIED bridge value about UNRESOLVED donald (0.0) appears in a ranking. This is the conflict README H2 predicted; ruling B3.
+[L0027] 
+[.....] (lines 28-62 omitted)
+[L0063] ## Separate measure: semantic retrieval
+[L0064] Top-1 correct in 5 of 5 held-out semantic retrievals, measured with the SYNTHETIC lexical embedding only. It is not evidence about Titan or Voyage. The answer status still FAILs for the core-contract reason above.
+[L0065] 

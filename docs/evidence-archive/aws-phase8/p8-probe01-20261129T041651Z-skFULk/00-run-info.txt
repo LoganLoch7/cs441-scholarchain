@@ -1,0 +1,5 @@
+script: <HOME>/scholarchain-recovery/p8-2026-11-28/cloud-packet/probe-01/01-titan-single-invoke.sh
+folder_created_utc: 20261129T041651Z
+aws_cli: aws-cli/2.38.5 Python/3.14.8 Linux/6.18.58.1-microsoft-standard-WSL2 script-exe/x86_64.ubuntu.22
+jq: jq-1.6
+environment_names: HTTPS_PROXY=unset HTTP_PROXY=unset https_proxy=unset http_proxy=unset NO_PROXY=unset AWS_CA_BUNDLE=unset AWS_CONFIG_FILE=unset AWS_SHARED_CREDENTIALS_FILE=unset

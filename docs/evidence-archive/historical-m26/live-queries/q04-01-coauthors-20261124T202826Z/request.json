@@ -1,0 +1,8 @@
+{
+  "question": "Who are the coauthors of Quintin Fettes from 2021 to 2023?",
+  "output": {
+    "includeEvidence": true,
+    "includeScores": true,
+    "includeUncertainty": true
+  }
+}

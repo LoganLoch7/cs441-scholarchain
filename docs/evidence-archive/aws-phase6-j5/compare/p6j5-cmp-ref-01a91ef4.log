@@ -1,0 +1,19 @@
+# p6sbt 2026-11-28T07:51:13Z repo: /tmp/scholarchain-p6-repair02/repo timeout: 3600s cmd: sparkAnalytics/Test/runMain scholarchain.spark.independent.CompareLogicalRows --a <HOME>/scholarchain-recovery/p6-2026-11-11-wiEM73lD/work/accept/phase06-drafts-20261124-fresh/repair01-evidence/tmp-runs-copy-01/spark-mw-01/cand/out --b <HOME>/scholarchain-evidence/p6-emr-job5-archive-20261128T074131Z/s3/outputs/p6emr-20261128T071305Z-01a91ef4 --report <HOME>/scholarchain-evidence/p6-emr-job5-compare-p6emr-20261128T071305Z-01a91ef4/compare-ref.json
+# git HEAD 59df25f0dbfda9a2bbf806f2542237c5f3c5fd93 dirty-paths: 72
+# disk: 808G free; mem: 6157 MiB available
+# lock acquired 2026-11-28T07:51:13Z
+# netns links: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> ;
+[info] welcome to sbt 1.13.0 (Ubuntu Java 17.0.21.1)
+[info] loading project definition from /tmp/scholarchain-p6-repair02/repo/project/project
+[info] loading settings for project repo-build from ledger-shared.sbt, plugins.sbt...
+[info] loading project definition from /tmp/scholarchain-p6-repair02/repo/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/tmp/scholarchain-p6-repair02/repo/)
+[info] running (fork) scholarchain.spark.independent.CompareLogicalRows --a <HOME>/scholarchain-recovery/p6-2026-11-11-wiEM73lD/work/accept/phase06-drafts-20261124-fresh/repair01-evidence/tmp-runs-copy-01/spark-mw-01/cand/out --b <HOME>/scholarchain-evidence/p6-emr-job5-archive-20261128T074131Z/s3/outputs/p6emr-20261128T071305Z-01a91ef4 --report <HOME>/scholarchain-evidence/p6-emr-job5-compare-p6emr-20261128T071305Z-01a91ef4/compare-ref.json
+[error] 01:51:33 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in standalone/kubernetes and LOCAL_DIRS in YARN).
+[error] 01:51:34 WARN MacAddressUtil: Failed to find a usable hardware address from the network interfaces; using random bytes: <IP>
+[info] report: <HOME>/scholarchain-evidence/p6-emr-job5-compare-p6emr-20261128T071305Z-01a91ef4/compare-ref.json
+[info] allEqual=true; tables not equal: ; unsupported tables: ; manifest equal=true; stage counter differences: 0; manifest problems: 0
+[info] outcome=EQUAL (exit 0)
+[success] Total time: 144 s (0:02:24.0), completed Nov 28, 2026, 1:53:43 AM
+# rc=0 2026-11-28T07:53:44Z

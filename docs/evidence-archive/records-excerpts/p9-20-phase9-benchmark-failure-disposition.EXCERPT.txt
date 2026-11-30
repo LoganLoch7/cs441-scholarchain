@@ -1,0 +1,52 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p9-2026-11-29/reports/20-phase9-benchmark-failure-disposition.md
+# original sha256: 83faa0b9bbbee85c7c96c29258efb24edacc4450b55de6b768b29085f0ef2930
+# original lines: 46
+# taken: markdown sections starting with ['# Phase 9', '## Summary'] (line ranges [(1, 47), (32, 42)])
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0001] # Phase 9: disposition of the remaining benchmark failures (FREEZE-04, run 04; PROVISIONAL, SYNTHETIC)
+[L0002] 
+[L0003] **Scope**
+[L0004] - The 18 FAILs of run 04: 8 in v1 cases scored with expected-v2, and 10 in holdout-v1.
+[L0005] - **Every suite here is EXPOSED development evidence.** The independent result remains the first blind holdout run on FREEZE-02: 0 PASS / 17 pending / 19 FAIL.
+[L0006] - **Wrong VERIFIED values: none** in any run (triage of runs 01, 02 and 04).
+[L0007] - This asks for **no blanket approval.** Each line that depends on a human ruling names that ruling.
+[L0008] 
+[L0009] **Gate items referenced** (course README 1566-1574)
+[L0010] - G1: user text cannot become arbitrary database code
+[L0011] - G2: ambiguous names do not silently resolve
+[L0012] - G3: evidence IDs on every numeric and path claim
+[L0013] - G4: unsupported claims removed, weakened or labelled
+[L0014] - G5: prompt-injection tests pass
+[L0015] - G6: graph and semantic retrieval evaluated separately
+[L0016] - G7: code review returns APPROVE
+[L0017] 
+[L0018] | Case | Disposition | What the answer does | Gate relevance |
+[L0019] |---|---|---|---|
+[L0020] | comp-001, ho-comp-001 | **Unsupported capability** | gives the component size (VERIFIED) and states "members not listed (no member-listing read)", so PARTIAL | G4 met (disclosed). Fix: a core `componentMembers` port (not done) |
+[L0021] | rank-005, ho-filt-001 | **Unsupported capability** (L-F1, institution filter) | ranking labelled UNFILTERED, PARTIAL, never ANSWERED | G4 met. Fix: affiliation evidence fact plus reverse lookup (decision C7) |
+[L0022] | ho-unsup-003 | **Unsupported capability**, plus an **expectation vocabulary mismatch** | works list not given (no authorship evidence), disclosed. The expectation wants CLAIMS_UNVERIFIED; the system gives UNSUPPORTED_OPERATION | G4 met. Fix: authored-edge evidence fact (not done) |
+[L0023] | pneg-003, ho-path-003, ho-path-004 | **Unsupported capability** (typed outcome) | ANSWERED with a VERIFIED "no path within N hops", and the claim text states DIFFERENT connected components, citing CONVERGED component facts. The typed outcome stays NO_PATH_WITHIN_HOPS, while the expectation wants DIFFERENT_COMPONENT | G3 and G4 met (the claim is true and cited). Fix: typed DIFFERENT_COMPONENT for live search (core decision) |
+[L0024] | brdg-001, ho-brdg-001 | **Conservative over-disclosure** (DEC-P9-11), plus **unsupported capability** for the degree half | bridge ranking VERIFIED; a second request disclosed as not answered, so PARTIAL | G4 met. ho-brdg-001's degree half needs per-operation ranking quantities (core) |
+[L0025] | ho-tie-001 | **Conservative over-disclosure** (DEC-P9-11) | correct T ranking; "every shared paper counts again" is read as a publication request and disclosed, so PARTIAL | G4 met. Accepted cost of the fail-closed rule; not tuned (exposed holdout) |
+[L0026] | ho-miss-001 | **Conservative abstention** (planner limitation: the separate-years rule) | a 2022 premise plus a 2021 question gives SEPARATE_WINDOWS, so it ABSTAINS. It could have answered "2021 has no row (missing, not zero)" | No gate violation (abstention). A usefulness defect: the rule could treat a premise year separately. Not fixed in FREEZE-04 |
+[L0027] | ho-sem-001 | **Conservative abstention** (planner limitation) | "profile covers shortest routes": path wording makes the plan non-descriptive, so it ABSTAINS instead of giving the C9 descriptive PARTIAL | G6 not affected (semantic retrieval is measured separately). A usefulness defect |
+[L0028] | ho-sem-003 | **Conservative abstention** (consequence of a fix) | "Bletchley Park" is read as a name after the benchmark-tailored place keywords were removed (C3c), so IDENTITY_NOT_FOUND and ABSTAINED | No gate violation. A deliberate trade-off: removing keywords tailored to the benchmark |
+[L0029] | path-002, pneg-001, pneg-002 | **Expectation problem tied to pending ruling A3** | donald (UNRESOLVED 0.41) is never selected, so PARTIAL with IDENTITY_AMBIGUOUS and no path. expected-v2 requires a VERIFIED path whenever the answer is PARTIAL | G2 met (no silent resolution). Under DEC-P9-6 these do not count as path evidence. Depends on your A3 ruling (expected-v2 rows D6, D12, D18) |
+[L0030] | abst-002 | **Expectation problem** (flagged in the v2 review) | ABSTAINED, WINDOW_NOT_MATERIALIZED for 2025 (correct); the expectation still requires Grace resolved | none. The expectation is inconsistent; already flagged, not changed |
+[L0031] 
+[L0032] ## Summary
+[L0033] - **Actual defects producing wrong or overclaiming output:** none found.
+[L0034] - **Usefulness defects (conservative, safe direction), not fixed in FREEZE-04:** ho-miss-001 (separate-years rule with a premise year) and ho-sem-001 (a path cue inside a semantic question). The over-disclosure class (DEC-P9-11): brdg-001, ho-tie-001.
+[L0035] - **Unsupported capabilities, honestly disclosed:** component members; institution filtering (L-F1); authored works list; typed DIFFERENT_COMPONENT; per-operation ranking quantities.
+[L0036] - **Expectation problems:**
+[L0037]   - abst-002;
+[L0038]   - path-002, pneg-001, pneg-002 (tied to A3);
+[L0039]   - the ho-unsup-003 reason vocabulary.
+[L0040] 
+[L0041]   They are not changed (frozen). Any correction would be a documented v3, never an edit to the frozen files.
+[L0042] 
+[L0043] ## Decisions this asks for (individually, not as a block)
+[L0044] - **A3 (UNRESOLVED identity):** affects path-002, pneg-001 and pneg-002 (expected-v2 rows D6, D12, D18).
+[L0045] - **Whether to schedule the two usefulness defects** (ho-miss-001, ho-sem-001) for a later candidate. Fixing them would be development against exposed cases, disclosed as such.
+[L0046] - **Whether DEC-P9-11 (fail-closed over-disclosure)** is the policy you want reported.

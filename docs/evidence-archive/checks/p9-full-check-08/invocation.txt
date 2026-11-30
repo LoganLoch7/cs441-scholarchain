@@ -1,0 +1,1 @@
+sbt -batch clean check; JAVA_TOOL_OPTIONS adds -Djava.net.preferIPv4Stack=true; timeout 10800 seconds, TERM then KILL after 30 seconds; no automatic retry

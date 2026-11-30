@@ -1,0 +1,7 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-evidence/p7-storage-verify01-20261128T234325Z-f8CJs8/plan.log
+# original sha256: d900e8c6430f70ec8a46739a04161ac3b68be0bbd3004972e2dedbfc35674261
+# original lines: 31
+# taken: only lines matching /Plan:|Apply complete|Destroy complete|No changes/ (Terraform summary lines; never the full plan)
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0028] No changes. Your infrastructure matches the configuration.

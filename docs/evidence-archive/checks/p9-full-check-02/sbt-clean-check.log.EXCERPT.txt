@@ -1,0 +1,91 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p9-2026-11-29/evidence/full-check-02/sbt-clean-check.log
+# original sha256: 8dde735bbebba1141f7bf045105f2587c8378f4d82a15f4f5bb24dfbfe4628e2
+# original lines: 14312
+# taken: all lines matching /Passed: Total|Failed: Total|\[error\]|finished: [1-9][0-9]* failed|TimeoutException|Total time/ plus the last 60 lines
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+# exit-code (<HOME>/scholarchain-recovery/p9-2026-11-29/evidence/full-check-02/exit-code.txt, sha256 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865): 1
+# start-utc (<HOME>/scholarchain-recovery/p9-2026-11-29/evidence/full-check-02/start-utc.txt, sha256 da1101cbe3c4e417cf873a9765f69759ac8478529338e0d73b2b86c00e9d2ec0): 2026-11-29T12:13:55Z
+# end-utc (<HOME>/scholarchain-recovery/p9-2026-11-29/evidence/full-check-02/end-utc.txt, sha256 012babba239822a282e4c91785624d63a9137fde96e4639b02472cdb24b30e45): 2026-11-29T14:13:48Z
+[L0007] [success] Total time: 3 s, completed Nov 29, 2026, 6:14:03 AM
+[.....] (lines 8-8 omitted)
+[L0009] [success] Total time: 0 s, completed Nov 29, 2026, 6:14:03 AM
+[.....] (lines 10-10 omitted)
+[L0011] [success] Total time: 0 s, completed Nov 29, 2026, 6:14:03 AM
+[.....] (lines 12-12 omitted)
+[L0013] [success] Total time: 0 s, completed Nov 29, 2026, 6:14:03 AM
+[.....] (lines 14-104 omitted)
+[L0105] [info] Passed: Total 156, Failed 0, Errors 0, Passed 156
+[.....] (lines 106-207 omitted)
+[L0208] [91m==> X [0m[91mscholarchain.hadooptests.BlockOverflowSuite[0m.[91mexactly the hand-derived blocks, statuses, levels and exact member counts[0m [90m32.207s[0m java.util.concurrent.TimeoutException: test timed out after 30 seconds
+[.....] (lines 209-418 omitted)
+[L0419] [91m==> X [0m[91mscholarchain.core.p6.GraphEdgeV2Suite[0m.[91mhub edge: 100000 evidence IDs stay consistent and spread over at most 4096 buckets[0m [90m31.562s[0m java.util.concurrent.TimeoutException: test timed out after 30 seconds
+[.....] (lines 420-515 omitted)
+[L0516] [error] Failed: Total 1393, Failed 1, Errors 0, Passed 1391, Skipped 1
+[L0517] [error] Failed tests:
+[L0518] [error] 	scholarchain.core.p6.GraphEdgeV2Suite
+[.....] (lines 519-569 omitted)
+[L0570] [info] Passed: Total 91, Failed 0, Errors 0, Passed 91
+[.....] (lines 571-650 omitted)
+[L0651] [info] Passed: Total 603, Failed 0, Errors 0, Passed 577, Skipped 26
+[.....] (lines 652-14252 omitted)
+[L14253] [32mscholarchain.entityresolution.upstream.ErRunReaderStreamingSuite[0m: finished [90m0.577s[0m
+[L14254] Test run [36mscholarchain.entityresolution.upstream.ErRunReaderStreamingSuite[0m finished: 0 failed, 0 ignored, 22 total [90m0.577s[0m
+[L14255] Test run [36mscholarchain.entityresolutiontests.LibraryIdentityV5AdversarialSuite[0m started
+[L14256] [32mscholarchain.entityresolutiontests.LibraryIdentityV5AdversarialSuite[0m: finished [90m0.261s[0m
+[L14257] Test run [36mscholarchain.entityresolutiontests.LibraryIdentityV5AdversarialSuite[0m finished: 0 failed, 0 ignored, 14 total [90m0.261s[0m
+[L14258] Test run [36mscholarchain.entityresolutiontests.CommonNameSuite[0m started
+[L14259] [32mscholarchain.entityresolutiontests.CommonNameSuite[0m: finished [90m0.017s[0m
+[L14260] Test run [36mscholarchain.entityresolutiontests.CommonNameSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.017s[0m
+[L14261] Test run [36mscholarchain.entityresolutiontests.VersionSemanticsP0r7Suite[0m started
+[L14262] [32mscholarchain.entityresolutiontests.VersionSemanticsP0r7Suite[0m: finished [90m0.09s[0m
+[L14263] Test run [36mscholarchain.entityresolutiontests.VersionSemanticsP0r7Suite[0m finished: 0 failed, 0 ignored, 12 total [90m0.09s[0m
+[L14264] Test run [36mscholarchain.entityresolutiontests.StreamingOutputAdversarialSuite[0m started
+[L14265] [33m==> s [0m[33mscholarchain.entityresolutiontests.StreamingOutputAdversarialSuite[0m.[33mopt-in: export the c11 fixture input run directories (scholarchain.er.c11.fixtureOut)[0m[33m skipped[0m [90m0.001s[0m
+[L14266] [32mscholarchain.entityresolutiontests.StreamingOutputAdversarialSuite[0m: finished [90m10.43s[0m
+[L14267] Test run [36mscholarchain.entityresolutiontests.StreamingOutputAdversarialSuite[0m finished: 0 failed, 0 ignored, 21 total [90m10.43s[0m
+[L14268] Test run [36mscholarchain.entityresolutiontests.AffiliationAdversarialSuite[0m started
+[L14269] [32mscholarchain.entityresolutiontests.AffiliationAdversarialSuite[0m: finished [90m0.062s[0m
+[L14270] Test run [36mscholarchain.entityresolutiontests.AffiliationAdversarialSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.062s[0m
+[L14271] Test run [36mscholarchain.entityresolutiontests.MetadataSharingAdversarialSuite[0m started
+[L14272] [32mscholarchain.entityresolutiontests.MetadataSharingAdversarialSuite[0m: finished [90m1.301s[0m
+[L14273] Test run [36mscholarchain.entityresolutiontests.MetadataSharingAdversarialSuite[0m finished: 0 failed, 0 ignored, 15 total [90m1.301s[0m
+[L14274] Test run [36mscholarchain.entityresolutiontests.WorkVersionAdversarialSuite[0m started
+[L14275] [32mscholarchain.entityresolutiontests.WorkVersionAdversarialSuite[0m: finished [90m0.078s[0m
+[L14276] Test run [36mscholarchain.entityresolutiontests.WorkVersionAdversarialSuite[0m finished: 0 failed, 0 ignored, 18 total [90m0.078s[0m
+[L14277] Test run [36mscholarchain.entityresolutiontests.ProjectionReadingAdversarialSuite[0m started
+[L14278] [33m==> s [0m[33mscholarchain.entityresolutiontests.ProjectionReadingAdversarialSuite[0m.[33mopt-in: generate an amplified projection input pair (scholarchain.er.c12.largeOut)[0m[33m skipped[0m [90m0.001s[0m
+[L14279] [32mscholarchain.entityresolutiontests.ProjectionReadingAdversarialSuite[0m: finished [90m0.74s[0m
+[L14280] Test run [36mscholarchain.entityresolutiontests.ProjectionReadingAdversarialSuite[0m finished: 0 failed, 0 ignored, 10 total [90m0.74s[0m
+[L14281] Test run [36mscholarchain.entityresolution.eval.MetricsSuite[0m started
+[L14282] [32mscholarchain.entityresolution.eval.MetricsSuite[0m: finished [90m0.01s[0m
+[L14283] Test run [36mscholarchain.entityresolution.eval.MetricsSuite[0m finished: 0 failed, 0 ignored, 9 total [90m0.01s[0m
+[L14284] Test run [36mscholarchain.entityresolution.review.QueueBuilderSuite[0m started
+[L14285] [32mscholarchain.entityresolution.review.QueueBuilderSuite[0m: finished [90m0.436s[0m
+[L14286] Test run [36mscholarchain.entityresolution.review.QueueBuilderSuite[0m finished: 0 failed, 0 ignored, 20 total [90m0.436s[0m
+[L14287] Test run [36mscholarchain.entityresolutiontests.MissingEvidenceSuite[0m started
+[L14288] [32mscholarchain.entityresolutiontests.MissingEvidenceSuite[0m: finished [90m0.016s[0m
+[L14289] Test run [36mscholarchain.entityresolutiontests.MissingEvidenceSuite[0m finished: 0 failed, 0 ignored, 7 total [90m0.016s[0m
+[L14290] Test run [36mscholarchain.entityresolutiontests.ClusteringAdversarialSuite[0m started
+[L14291] [32mscholarchain.entityresolutiontests.ClusteringAdversarialSuite[0m: finished [90m0.027s[0m
+[L14292] Test run [36mscholarchain.entityresolutiontests.ClusteringAdversarialSuite[0m finished: 0 failed, 0 ignored, 14 total [90m0.028s[0m
+[L14293] Test run [36mscholarchain.entityresolutiontests.LabelsEvaluationSuite[0m started
+[L14294] [32mscholarchain.entityresolutiontests.LabelsEvaluationSuite[0m: finished [90m0.058s[0m
+[L14295] Test run [36mscholarchain.entityresolutiontests.LabelsEvaluationSuite[0m finished: 0 failed, 0 ignored, 19 total [90m0.058s[0m
+[L14296] Test run [36mscholarchain.entityresolutiontests.AdjudicationAdversarialSuite[0m started
+[L14297] [32mscholarchain.entityresolutiontests.AdjudicationAdversarialSuite[0m: finished [90m0.046s[0m
+[L14298] Test run [36mscholarchain.entityresolutiontests.AdjudicationAdversarialSuite[0m finished: 0 failed, 0 ignored, 15 total [90m0.046s[0m
+[L14299] Test run [36mscholarchain.entityresolution.resolve.DblpRouteSuite[0m started
+[L14300] [32mscholarchain.entityresolution.resolve.DblpRouteSuite[0m: finished [90m0.612s[0m
+[L14301] Test run [36mscholarchain.entityresolution.resolve.DblpRouteSuite[0m finished: 0 failed, 0 ignored, 14 total [90m0.612s[0m
+[L14302] Test run [36mscholarchain.entityresolution.upstream.ProjectionSuite[0m started
+[L14303] [32mscholarchain.entityresolution.upstream.ProjectionSuite[0m: finished [90m7.871s[0m
+[L14304] Test run [36mscholarchain.entityresolution.upstream.ProjectionSuite[0m finished: 0 failed, 0 ignored, 15 total [90m7.871s[0m
+[L14305] [info] Passed: Total 513, Failed 0, Errors 0, Passed 482, Skipped 31
+[L14306] [info] Passed: Total 717, Failed 0, Errors 0, Passed 713, Skipped 4
+[L14307] [error] Failed: Total 269, Failed 1, Errors 0, Passed 268
+[L14308] [error] Failed tests:
+[L14309] [error] 	scholarchain.hadooptests.BlockOverflowSuite
+[L14310] [error] (core / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[L14311] [error] (hadoop / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[L14312] [error] Total time: 7185 s (01:59:45.0), completed Nov 29, 2026, 8:13:48 AM

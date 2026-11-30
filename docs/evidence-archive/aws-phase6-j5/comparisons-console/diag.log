@@ -1,0 +1,25 @@
+job state (get-job-run) SUCCESS; run-record final_state SUCCESS
+INFO	job final state (from run-record)	SUCCESS
+INFO	GC request mode (C = pinned, no GC key; A = NOT-PINNED driverEnv.JDK_JAVA_OPTIONS alternative)	C
+PASS	event-log files archived	34 files
+PASS	SparkListenerEnvironmentUpdate present	
+PASS	EMR's spark.driver.defaultJavaOptions unchanged: keeps OnOutOfMemoryError, no -Xlog (J4b never sets it)	-XX:OnOutOfMemoryError='kill -9 %p'
+PASS	spark.driver.extraJavaOptions still carries the EMR --add-opens list (J4b never sets it)	
+INFO	driverEnv / executorEnv keys listed in Spark Properties (INFO: EMR lists its OWN spark.emr-serverless.driverEnv.SPARK_LOCAL_IP (J3 events_0 line 4) and strips the user's driverEnv keys before spark-submit (J3's driverEnv.JAVA_HOME is not listed), so a user driverEnv key's absence proves nothing)	['spark.emr-serverless.driverEnv.SPARK_LOCAL_IP', 'spark.executorEnv.JAVA_HOME']
+INFO	spark.eventLog.* (J4b sets none; EMR defaults)	{'spark.eventLog.enabled': 'true', 'spark.eventLog.rotation.minFileSize': '1m', 'spark.eventLog.rotation.maxFilesToRetain': '2', 'spark.eventLog.rotation.enabled': 'true', 'spark.eventLog.dir': 'file:///var/log/spark/apps', 'spark.eventLog.compress': 'false', 'spark.eventLog.rotation.interval': '300s', 'spark.eventLog.rolling.enabled': 'false'}
+INFO	spark.sql.shuffle.partitions / spark.sql.emr.internal.extensions / spark.sql.maxPlanStringLength	8 / com.amazonaws.emr.spark.EmrSparkSessionExtensions / default
+PASS	event log complete (SparkListenerApplicationEnd present)	2026-11-28T07:30:38.188Z
+INFO	job state / startedAt / endedAt	SUCCESS / 2026-11-28T01:24:21.242000-06:00 / 2026-11-28T01:30:43.530000-06:00
+INFO	last event time in the archived event log (compare with endedAt: the uncovered tail)	2026-11-28T07:30:38.188Z
+PASS	communities SQL executions 'collect at Communities.scala:129': 16 started, 16 ended	16 started, 16 ended
+INFO	communities per-iteration physical-plan description length (chars, in execution order; r2)	['3600', '4014', '4428', '4842', '4842', '4842', '4842', '4842', '4637', '4637', '4432', '4432', '4318', '4319', '4319', '4319']
+INFO	communities plan length min / max / max-to-min ratio (REF interval 4: up to 219,286 and ~4x growth per block; CI1 interval 1: 2,863-3,973 flat)	3600 / 4842 / 1.3
+INFO	Spark jobs submitted / longest 5 gaps without a job submission (s @ UTC)	2186 / [('4.0', '2026-11-28T07:28:33.932Z'), ('4.2', '2026-11-28T07:24:35.610Z'), ('4.6', '2026-11-28T07:28:56.850Z'), ('6.1', '2026-11-28T07:24:40.199Z'), ('17.1', '2026-11-28T07:30:21.099Z')]
+INFO	driver gaps > 20 s (record 98: a healthy run shows none beyond ~10-20 s)	0
+PASS	SPARK_DRIVER/stderr.gz archived	
+INFO	JDK notice 'Picked up JDK_JAVA_OPTIONS' - N/A (option C pinned: no GC key requested)	0 line(s); first: -
+INFO	driver JVM GC coverage - N/A (option C pinned: no GC key requested)	0 Pause line(s), 0 driver-sized line(s), 0 [gc] line(s)
+INFO	OutOfMemoryError lines in driver stderr	0
+INFO	driver stderr lines	103910
+SUMMARY 7 pass, 0 fail
+mode diag (job state SUCCESS) exit 0; results in <HOME>/scholarchain-evidence/p6-emr-job5-compare-p6emr-20261128T071305Z-01a91ef4

@@ -1,0 +1,70 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p8-2026-11-28/reports/00-running-log.md
+# original sha256: ca131be71a6765519f90c95a0aaabbfc46d27ecae9acee14c55d0fb851f23873
+# original lines: 372
+# taken: lines 79-86, 186-232, 366-372 (the ranges the drafts cite: preflight 01, preflight 02, probe 01, full check 01)
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0079] ## Preflight 01 (human-run 2026-11-29T03:43:07Z) - read by the orchestrator only
+[L0080] Evidence `<HOME>/scholarchain-evidence/p8-preflight01-20261129T034307Z-OnJp3G`, SHA256SUMS sha256
+[L0081] `9523362585e49aca6ab525f7f233c2299da0803b9c8a48095472a92f27d3fab1`, `sha256sum -c` OK; 37 calls, all rc 0.
+[L0082] - Q1/Q2: `amazon.titan-embed-text-v2:0` ACTIVE, ON_DEMAND, outputs EMBEDDING; availability AVAILABLE, AUTHORIZED.
+[L0083] - Q3: USD 0.0000200000 per 1K input tokens, US East (Ohio), usagetype `USE2-TitanEmbeddingV2-Text-input-tokens`.
+[L0084] - **Q4: APPLIED account-level quotas for Titan V2 on-demand are 0 requests/min (L-26C560CE) and 0 tokens/min
+[L0085]   (L-DE641971), Adjustable=false; AWS defaults 6,000 RPM / 300,000 TPM.** Batch-inference quotas are non-zero
+[L0086]   (100 jobs, 100,000 records per job, minimum 100 records). BLOCKER for an on-demand run; reported to the human.
+[.....] (lines 87-185 omitted)
+[L0186] ## Preflight 02 r4 (human-run 2026-11-29T04:12:44Z) - read by the orchestrator only
+[L0187] Human attempts before it: r3-pinned hash with a region-exporting wrapper -> `sha256sum -c` FAILED, nothing ran (as
+[L0188] expected; file was r4). r4 run: evidence `<HOME>/scholarchain-evidence/p8-preflight02-20261129T041244Z-mN0vCs`,
+[L0189] SHA256SUMS sha256 `7494334a6ac35b3f96d0735ab210659a512e941c5a3bf9aa7f6da80b64cc47e5`, `sha256sum -c` OK; 27 calls, all rc 0.
+[L0190] - **Q8 settled:** raw response rc 0 / 0 bytes (again); `--query loggingConfig` rc 0 -> `null` (5 bytes). The
+[L0191]   loggingConfig member is absent: no model-invocation logging configuration in us-east-2 (docs: disabled by default).
+[L0192] - **Quotas:** L-26C560CE (RPM) and L-DE641971 (TPM) APPLIED Value 0, QuotaAppliedAtLevel ACCOUNT, Adjustable false,
+[L0193]   ErrorReason null, in us-east-2, us-east-1 AND us-west-2; defaults 6,000 / 300,000; no quota-change requests in any
+[L0194]   of the three regions. Model ACTIVE / ON_DEMAND / AUTHORIZED / agreement AVAILABLE in all three.
+[L0195] - Reading: the zero is account-wide (not region-specific) and not a retrieval error (no ErrorReason). Whether it is
+[L0196]   enforced remains UNRESOLVED by read-only means; another region would not help even if chosen. Next diagnostic is
+[L0197]   the paid probe 01 (human's separate decision) and/or an AWS Support case.
+[L0198] 
+[L0199] ## Probe 01 (human decision and human run, 2026-11-29T04:16:51Z) - read by the orchestrator only
+[L0200] The human ran the approved probe (script sha256 `f65f0dc9…0584` verified by the human's `sha256sum -c`; typed
+[L0201] INVOKE-ONE). Evidence `<HOME>/scholarchain-evidence/p8-probe01-20261129T041651Z-skFULk`, SHA256SUMS sha256
+[L0202] `b85d4c0605d031d7e4f8b192994119d0fc6d931ba5bb31694ace131f76e5a977`, `sha256sum -c` OK.
+[L0203] - Exactly one InvokeModel, `amazon.titan-embed-text-v2:0`, us-east-2, as the admin user; invoke_utc
+[L0204]   2026-11-29T04:16:56.343239355Z; CLI rc 254 (reached Bedrock); latency 3,996 ms; error text "An error occurred
+[L0205]   (ThrottlingException) when calling the InvokeModel operation (reached max retries: 0): Too many requests, please
+[L0206]   wait before trying again." No response file (no embedding returned); `11-cli-meta.json` empty.
+[L0207] - Reading: an isolated FIRST on-demand call throttled, together with the applied account-level 0 RPM / 0 TPM in three
+[L0208]   regions -> the zero quota is very likely ENFORCED. One sample; not proof (Bedrock also throttles on capacity), but
+[L0209]   sufficient to treat on-demand Titan V2 as UNUSABLE for this account until AWS changes the quota.
+[L0210] - Cost: a throttled request is not expected to be billed (UNVERIFIED); at most about USD 0.0000002.
+[L0211] - Draft AWS Support case text for the human: `reports/03-aws-support-case-DRAFT.md` (nothing sent by the orchestrator).
+[L0212] - Storage review: REQUEST CHANGES. MUST-FIX: FAILED ledger entries lose retry counts; failed live runs report no cost
+[L0213]   / object counts. SHOULD-FIX: authorization scope (run id, ceilings, notAfter during run), region pin (orchestrator
+[L0214]   decision: us-east-2 only), LiveIT bedrock tier gating, ValidationException circuit breaker, read-back failure fails
+[L0215]   the run, refuse Phase 7 run ids, test gaps (a)-(g). Sent to storage-engineer with the throttle fact; storage dry run
+[L0216]   on render-02 afterwards.
+[L0217] - rag fix DONE: smoke derivation `rag-smoke-derivation-v2` (exact windowKey filter for shared-endpoint paths; all 5
+[L0218]   J5 paths affected); report adds known limitations + Phase 6 parity line. `rag/test` 58/58; scalafmtCheckAll success.
+[L0219]   render-02 (run `run-82559873-…`): orchestrator verified manifest sha256
+[L0220]   `e43e4ac2fa802a0aebd95842e99020c42c5383dcee27718e5d52f195b977772b`, smoke cases `17c04371…04d1`; sorted
+[L0221]   (chunkId, textHash) lists of render-01 and render-02 hash identically (`789aa595…845b`, 11,467). Local SYNTHETIC
+[L0222]   smoke 24/25. render-01 untouched.
+[L0223] - Backup `backups/ckpt-07-rag` (23 files), `sha256sum -c` OK, manifest sha256 `777d00e7…e3e3`. rag review started.
+[L0224] - rag review: REQUEST CHANGES. MUST-FIX: the 5 path smoke cases are vacuous (filtered pool <= topK); honest local
+[L0225]   reading of render-02 smoke = 10 cross-document, 10 self-lookup, 5 vacuous - the "24/25" overstated it (correction
+[L0226]   recorded). SHOULD-FIX: normalisation order, versioning coexistence (orchestrator decision: template/chunk change
+[L0227]   requires a new index version), self-lookup labelling, excerpt budget, ignored put result. Wording fixes 8/9 deferred
+[L0228]   as disclosed limitations (key stability). Sent to rag; render-03 to follow with key equality check.
+[L0229] - Human ruling (2026-11-29): preserve probe 01 as a failed access probe; no retry, no bulk embedding; continue local
+[L0230]   work; Support draft must separate observed facts from suspected enforcement; no provider/region/index/paid-scope
+[L0231]   change without the human; report requirements blocked by live Titan access.
+[L0232] - Orchestrator found an extra smoke weakness: `work-title-authors` passes with ANY of 3-11 expected ids (e.g. 4 of 10
+[.....] (lines 233-365 omitted)
+[L0366] ## 2026-11-29T07:42:12Z - full check 01 finished
+[L0367] - exit-code.txt = 0; end-utc 2026-11-29T07:42:12Z (start 05:08:49Z; sbt Total time 9190 s). 0 `[error]` lines; log ends with `[success]`. Log sha256 795aa0e7dc1723c81b8f05810c99ab6658a90c1ddbaf6e5664ea0ff9e3f64e63.
+[L0368] - Test summaries (7 lines): 68/0/0; 28/0/0; 1243 (1242 passed, 1 skipped); 551 (526, 25 skipped); 513 (482, 31 skipped); 717 (713, 4 skipped); 269/0/0. Total 3,389: 3,328 passed, 0 failed, 0 errors, 61 skipped.
+[L0369] - markTestRun: ledger re-validation passed (sha256 8d819995…ebf); marker 2026-11-28 16:40:18.687156142 -0600 -> 2026-11-29 01:42:08.444657327 -0600 (epoch 1795938128; before exit-code mtime 1795938132).
+[L0370] - Freeze: `sha256sum -c --quiet ckpt-10/SHA256SUMS` OK (SHA256SUMS 02bdb4b3…c483); porcelain set = candidate-manifest.tsv (70); index empty.
+[L0371] - HEAD = refs/heads/main = 00e109a01c6812c20a63ce64d018752def80bab3, on main; no p8-*/p9-* branch; one worktree; <HOME>/projects/cs441-scholarchain-p9 absent.
+[L0372] - Adoption hashes re-verified: 01 ad69e3bb…c7b, 02 b42c3fea…3e78, 03 f70001b9…87d5, manifest cc25dee0…5e53. Nothing executed: no commit, no branch, no worktree.

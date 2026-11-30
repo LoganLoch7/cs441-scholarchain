@@ -1,0 +1,115 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p9-2026-11-29/reports/03-submission-appendix-DRAFT.md
+# original sha256: 746ea011cfec53932ab5285a5ec80094eca086b1234d86bfb04ce6161357776b
+# original lines: 223
+# taken: markdown sections starting with ['## 3.', '### 5.1', '### 5.3', '### 5.4', '## 6.', '## 7.'] (line ranges [(64, 77), (103, 126), (137, 145), (146, 156), (157, 170), (171, 206)]); WITHHELD lines 167-168 (private course-communication content (instructor guidance from Teams transcripts); third-party data)
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0064] ## 3. Verified accomplishments
+[L0065] 
+[L0066] | Phase | Built | Evidence |
+[L0067] |---|---|---|
+[L0068] | 1 | 18 agents, hooks, settings, MCP config (MCP unverified), one-writer map | At ratification: guard 250/250, write-scope 103/103, audit PASS, stop gate 22 fixtures. Probes 1, 2a, 2b, 3, 5-9 PASS; probe 4 (MCP) BLOCKED. After R7j: guard 1252/1252, write-scope 188/188. (`R/phase-01/test-report.md:31-35`, `post-ratification-probes.md:28-37`, `r7j-post-ratification-probes.md:138-141`) |
+[L0069] | 2 | sbt build, ledger, `check`, `markTestRun` | check rc 0, bootstrap only (`R/phase-02/test-report.md:48-49`) |
+[L0070] | 3 | Core contracts; datasets: DBLP SPARQL, OpenAlex, Crossref, ORCID sample of 10 | check rc 0, 176 tests; checksums 38/38. Deployment validation FAILED (`deployment.raw_bucket`). (`R/phase-03/human-gate.md:41-44`) |
+[L0071] | 4 | Hadoop MapReduce ingestion | check rc 0, 543 tests. No EMR/HDFS/YARN. (`R/phase-04/human-gate.md:30-31,51`) |
+[L0072] | 5 | Entity resolution | check rc 0, 1,095 tests. LLM path not evaluated (0 calls). (`R/phase-05/human-gate.md:40-43,54`) |
+[L0073] | 6 | Spark jobs 1-11, export, handoff descriptors; EMR validation | check PASSED, 2,405 tests. **J5 on EMR Serverless SUCCESS:** run `<RESOURCE_ID:2>`, 382 s; CompareLogicalRows EQUAL against three local runs; archive `E/p6-emr-job5-archive-20261128T074131Z`. Graph: 6,875 researchers, 52,379 coauthor edges, 1,909 communities. (`R/phase-06/test-report.md:10`, `human-gate.md:69-77,95-97`, `agent-report.md:63-69`) |
+[L0074] | 7 | S3, DynamoDB, S3 Vectors and Neptune adapters; loader; Terraform (tiers default OFF) | Full check 02 PASSED, 3,136 tests. Live: S3 4/4, DynamoDB 5/5, Vectors 5/5, Neptune 6/6. **J5 live load:** 72,615 vertices, 126,375 edges, read-back counts matched. (`R/phase-07/completion-addendum.md` §6, `evidence-index.md` §A) |
+[L0075] | 8 (provisional) | EmbeddingModel port, renders, Titan adapter, manifest-driven embedding stage, smoke runner; Terraform proposal NOT applied | Full check 01 PASSED: 3,389 tests (3,328 passed, 61 skipped). Dry run SYNTHETIC: 11,467 documents. The local smoke run is SYNTHETIC and FAILED 21/24; it is not evidence. **No live embedding exists.** (`P8/reports/00-running-log.md:366-369`, `04-…` §D) |
+[L0076] | 9 (provisional, local only) | All ten runtime stages over core v2 contracts; local analytics store; services CLI and benchmark runner; deterministic planner and synthesizer; scripted fake model only | Focused tests on FREEZE-02: core 1410, storage 613, rag 203, services 117. Synthetic benchmark (PROVISIONAL): exposed v1 GRAPH 1/23/5 (PASS / pending / FAIL); **blind held-out run: 0 PASS, 17 pending, 19 FAIL** (manual reading: 15 acceptable, 21 fail); no wrong VERIFIED value found. No live LLM, Neptune or vector retrieval. (`P9/reports/13-…`, `14-…`, `15-…`) |
+[L0077] 
+[.....] (lines 78-102 omitted)
+[L0103] ### 5.1 What happened
+[L0104] - **Phase 6 ran as one prolonged session.** "one prolonged provisional session (2026-11-11 onward), ending at the provisional checkpoint M17R `59df25f0…`". The record adds: "It is not presented as a series of fresh per-phase sessions." (`R/phase-06/prompt.md:113`)
+[L0105] - **Later-phase work was absorbed before Phase 6 had a gate or a fresh-session handoff.** The M17R→M25 delta adds 248 paths: services 59, storage 45, rag 39, infra/terraform 38, core 37, experiments 12, and others. (`P6W/p6-plan/87-handoff-fresh-phase6-session-r2.md` §1; the review notes "Early adoption of Phase 12/13 work", `P6D/13-review-composition.md:158`)
+[L0106] - **Unaccepted code was deployed on AWS.** Runtime images M21-M26 were built and deployed; the M26 digest is `sha256:f8d05fdd…`.
+[L0107] - **Four live queries ran on 2026-11-24.** The ledger `E/p6-runtime-live-queries/ledger.jsonl` (append-only, never reset) records 4 of a 10-query cap. Seq 1, 3 and 4 returned HTTP 200 with explain/evidence GETs 200; seq 2 returned HTTP 502.
+[L0108]   - For seq 4, `answer_kind=UNLABELLED`.
+[L0109]   - **Correction (2026-11-29, evidence audit, verified by the orchestrator against the raw files):** an earlier draft read the scope note as a finding that q04 was template fallback. That was wrong.
+[L0110]     - The sentence "TEMPLATE_FALLBACK is not live synthesis; a plausible answer is not proof of vector use" is a fixed note the helper script prints on every query (`live-query.sh:643`).
+[L0111]     - None of the four response bodies contains the fallback marker `template-fallback-v1`.
+[L0112]     - The q04 audit (`q04-…/explain.body`) records:
+[L0113]       - planner and synthesis `anthropic:claude-haiku-5-5`;
+[L0114]       - 8,314 input and 2,972 output tokens;
+[L0115]       - verification VERIFIED 8, PARTIALLY_SUPPORTED 3, CONFLICTING 1, UNSUPPORTED 1;
+[L0116]       - **`indexesQueried: []`**.
+[L0117]     - So q04 was **live LLM synthesis with graph-only retrieval (no vector retrieval)**, on **unaccepted** M26 code. It is historical evidence only and validates nothing in the current code.
+[L0118]   - Seq 1 and 3 ABSTAINED (seq 1: model output malformed).
+[L0119] - **Screen recordings from the same day exist,** at `<WINHOME>/Videos/Screen Recordings/441recording1-4.mp4` (14:29-15:28 CST). They show unaccepted code, and their content is not verified by the orchestrator. sha256, computed 2026-11-29:
+[L0120]   - 1: `dae76c22…6463`
+[L0121]   - 2: `1f56a8b1…99e2a7`
+[L0122]   - 3: `6f8230dc…2fd11`
+[L0123]   - 4: `84586abf…5f571`
+[L0124] - **Teardown** ran 2026-11-24 17:50-19:06 CST. (`P6W/p6-plan/94-closing-handoff.md` §1-2)
+[L0125] - **The accepted repository stayed at Phase 5** (`4a9bcc3`) throughout.
+[L0126] 
+[.....] (lines 127-136 omitted)
+[L0137] ### 5.3 Resulting evidence and revision problems
+[L0138] - **M17R did not meet the Phase 6 work order.** The verdict was REQUEST CHANGES. (`P6D/40-decision-packet.md`)
+[L0139] - **Reviews were not cumulative.** "the last cumulative APPROVE was at M16". (`P6D/13-review-composition.md` §7)
+[L0140] - **Ancestry was tangled.** M17R is a side branch, not an ancestor of M18/M26, and an orchestrator count error had to be corrected. (`P6D/01-…:28`; `87-…` §1)
+[L0141] - **Phase 4/5 corrections were carried under the Phase 6 label.** The ER code digest changed, so earlier freezes will not reproduce.
+[L0142] - **Rework followed:** repair-01 and repair-02, repeated EMR attempts under separate exceptions, and Phase 7 treating the M26 storage code as an "unaccepted reference … Do not merge the provisional history wholesale". (`R/phase-07/prompt.md:26-28`)
+[L0143] - **The M26 deployment, the live queries and the 11-24 recordings are historical evidence only, not accepted phase evidence.** (`P6D/01-…:44`)
+[L0144] - **Time and cost:** the records attribute none to the scope expansion, so none is computed here.
+[L0145] 
+[L0146] ### 5.4 Recovery
+[L0147] | Step | Date | Source |
+[L0148] |---|---|---|
+[L0149] | Closing operational handoff (teardown, retained-resource inventory) | 2026-11-24 about 19:20 CST | `P6W/p6-plan/94-closing-handoff.md` |
+[L0150] | Fresh corrective-review session ("restoring prospective phase-scoped review … Do not backdate") | 2026-11-24 19:20:12 CST | `P6D/00-session-start-record.md` |
+[L0151] | repair-01, "corrective implementation scope only—not Phase 6 acceptance", in an isolated M17R clone | 2026-11-24 19:45 CST | `R/phase-06/prompt.md` §3 |
+[L0152] | repair-02 in a new isolated candidate; frozen tree `9baa51c9…` | 2026-11-27 | `R/phase-06/repair-02.md` |
+[L0153] | Corrective Phase 6 ACCEPT WITH RECORDED DEVIATIONS; squashed commit; identity proof on a fresh remote clone | 2026-11-28 | `R/phase-06/human-gate.md` |
+[L0154] | Phase 7 in a fresh session from the accepted commit; frozen ckpt-08 | 2026-11-28 | `R/phase-07/*` |
+[L0155] | Phase 8 as an explicit PROVISIONAL checkpoint; Phase 9 in an isolated worktree; departures disclosed | 2026-11-29 | `P8/reports/09-…`; `P9/reports/00-…` |
+[L0156] 
+[L0157] ## 6. AWS access blocker (external; separate from §5)
+[L0158] 
+[L0159] | Fact | Status | Source |
+[L0160] |---|---|---|
+[L0161] | Titan V2 on-demand applied quota 0 RPM / 0 TPM, account level, Adjustable false (defaults 6,000 / 300,000) | VERIFIED, preflight 01, 2026-11-29T03:43Z | `P8/reports/00-running-log.md:79-86` |
+[L0162] | Same in us-east-2, us-east-1 and us-west-2; no open change requests | VERIFIED, preflight 02 r4 | `:186-197` |
+[L0163] | Titan and Nova Lite zero quotas seen earlier in a browser check | VERIFIED as a human check, HA65, 2026-11-20 | `P6W/p6-plan/72-…:202-203` |
+[L0164] | Probe 01: InvokeModel at 2026-11-29T04:16:56.343Z returned ThrottlingException, no embedding | VERIFIED | `P8/reports/00-running-log.md:199-210` |
+[L0165] | Earlier Bedrock Haiku 4.5 quota requests, cases <SUPPORT_CASE> and <SUPPORT_CASE>: DECLINED and CLOSED | VERIFIED as human checks, HA63, 2026-11-20 | `P6W/p6-plan/72-…:127` |
+[L0166] | Titan support case: draft r2 plus the human's own text. Submission time and case id: **not found in records** | DRAFTED; submission UNKNOWN | `P8/reports/03-…`; `00-…:275-278` |
+[.....] (lines 167-168 withheld (private course-communication content (instructor guidance from Teams transcripts); third-party data))
+[L0169] | Neptune stopped since 2026-11-29T02:49:06Z; AWS auto-restarts it about **2026-12-06T02:49Z** | VERIFIED | `P8/reports/04-…` §G |
+[L0170] 
+[L0171] ## 7. Documented costs
+[L0172] 
+[L0173] ### 7a. AWS (budget: USD 25 cumulative, pre-credit, AWS + Anthropic + Voyage; human accounting rule 2026-11-24)
+[L0174] | Item | USD | Type | Source |
+[L0175] |---|---|---|---|
+[L0176] | November usage before credits, Cost Explorer at 2026-11-25T22:59Z | 20.0422061071 (credit −20.0422062865; net about 0) | **Cost Explorer, estimated=true; not a settled bill** | `P6D/92-cost-snapshot-record.md:13-16` (VERIFIED) |
+[L0177] | Daily breakdown | 11-22: 0.5547; 11-23: 2.9908; 11-24: 16.0428 (runtime and teardown day); 11-25 partial: 0.4537 | same | `P6D/92` |
+[L0178] | EMR compute: J1 / J2 / J3 / J4b / J5 | 0.0163 / 0.0291 / 0.8737 / 0.0760 / 0.0919 | list-price calculations from billed usage; S3 excluded | `E/p6-emr-job*-post-*/checks.txt`; `P6D/95:44`; `P6D/120:178-179` |
+[L0179] | Phase 7 cloud run | estimate about 1.1-1.5; actual UNKNOWN | ESTIMATE | `R/phase-07/cloud-test-proposal.md:226` |
+[L0180] | Stopped Neptune tier | about 0.72/day; about 2.2/day if restarted | ESTIMATE | `R/phase-07/cleanup-proposal.md:41-52` |
+[L0181] | Titan probe | at most about 0.0000002; billing UNVERIFIED | ESTIMATE | `P8/reports/00-…:210` |
+[L0182] | Neptune free trial (db.t3.medium) | 0 for data billed to about 11-23 | VERIFIED | `P6W/review/budget-update-…:10-16` |
+[L0183] 
+[L0184] The only recorded total is the November pre-credit **USD 20.04 (estimated)**. There is no total covering 11-26 to 11-29.
+[L0185] 
+[L0186] ### 7b. External APIs and personal subscriptions (kept separate from AWS)
+[L0187] | Item | Records |
+[L0188] |---|---|
+[L0189] | Anthropic API (2026-11-24 runtime) | forecast ≤ 0.50; actual UNKNOWN. "about 0 (no live synthesis)" (`P6W/p6-plan/84-…:65`) |
+[L0190] | Voyage embeddings | list value about 0.05-0.07, "likely 0 within the 200 M free-token allowance"; actual UNKNOWN |
+[L0191] | Namecheap domain (HTTPS demo) | 12.28, disclosed separately; no receipt found |
+[L0192] | Claude subscription plan | **not found in records** |
+[L0193] | ChatGPT / Codex (named as an external assistant) | plan and cost **not found in records** |
+[L0194] 
+[L0195] ### 7c. Missing receipts and totals
+[L0196] 1. No AWS invoice; only Cost Explorer estimates and list-price calculations.
+[L0197] 2. No Cost Explorer snapshot after 2026-11-25T22:59Z (missing J3-J5, Phase 7, Phase 8, standing costs).
+[L0198] 3. October and earlier AWS usage are not snapshotted.
+[L0199] 4. No Anthropic or Voyage billing figures.
+[L0200] 5. No Claude, ChatGPT or Codex subscription receipts or amounts.
+[L0201] 6. No Namecheap receipt.
+[L0202] 7. Phase 7 actual cost UNKNOWN.
+[L0203] 8. EMR S3 and transfer costs not measured.
+[L0204] 9. Whether the throttled Titan call was billed: UNVERIFIED.
+[L0205] 10. Cumulative spend against USD 25: **UNKNOWN**.
+[L0206] 

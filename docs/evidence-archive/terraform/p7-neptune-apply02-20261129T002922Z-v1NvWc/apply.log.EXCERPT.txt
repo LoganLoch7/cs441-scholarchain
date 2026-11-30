@@ -1,0 +1,7 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-evidence/p7-neptune-apply02-20261129T002922Z-v1NvWc/apply.log
+# original sha256: b7db405e8ac6a55fee3dfb2565093bd0ecec91175d0effd826419192ac896448
+# original lines: 329
+# taken: only lines matching /Plan:|Apply complete|Destroy complete|No changes/ (Terraform summary lines; never the full plan)
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0122] Apply complete! Resources: 33 added, 4 changed, 0 destroyed.

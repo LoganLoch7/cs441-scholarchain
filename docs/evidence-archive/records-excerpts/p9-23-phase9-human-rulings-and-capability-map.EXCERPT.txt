@@ -1,0 +1,37 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p9-2026-11-29/reports/23-phase9-human-rulings-and-capability-map.md
+# original sha256: 1251f84f2b92e7f1ec09c073879b824385bbe845efeee1dc1bfaa44d6642703f
+# original lines: 41
+# taken: markdown sections starting with ['## 1.', '## 2.'] (line ranges [(8, 21), (22, 38)])
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0008] ## 1. Rulings recorded (verbatim intent)
+[L0009] - **A3:** "do not select an UNRESOLVED or CONFLICT identity to produce a path. Abstain or return explicitly incomplete results. Do not count those cases as successful path evidence."
+[L0010]   - FREEZE-04 conforms: donald (UNRESOLVED 0.41) is never selected, and the path cases end PARTIAL with IDENTITY_AMBIGUOUS, or ABSTAINED.
+[L0011]   - **Interpretation of path-002, pneg-001, pneg-002 (run 04 FAIL):** behaviour consistent with A3. They are counted as **neither** path evidence nor passes, and their raw FAIL stays.
+[L0012]   - expected-v2 rows D6, D12 and D18 (path required under PARTIAL) are **not edited**. Their tension with A3 is recorded here only.
+[L0013] - **DEC-P9-11 retained for this candidate:** conservative over-disclosure. **Usefulness limitations:**
+[L0014]   - premise clauses that mention another quantity, and incidental words such as "every shared paper", produce a "Not answered" disclosure and PARTIAL even when the question was fully answered (brdg-001, ho-tie-001);
+[L0015]   - users may get fewer ANSWERED results than the data supports;
+[L0016]   - the safety property is that a genuine unanswered request is never hidden.
+[L0017] - **Deferred to follow-up (not waived):**
+[L0018]   - ho-miss-001 (separate-years rule with a premise year: abstains);
+[L0019]   - ho-sem-001 (a path cue inside a semantic question: abstains).
+[L0020]   - Both stay raw FAILs.
+[L0021] 
+[L0022] ## 2. Unsupported Phase 9 capabilities → the exact requirement each affects
+[L0023] **Safe behaviour ≠ fulfilled functionality.** Every row below is **NOT FULFILLED**, even where the system behaves safely.
+[L0024] 
+[L0025] | Capability not implemented | Exact requirement text (course README line) | Current safe behaviour | Fulfilled? |
+[L0026] |---|---|---|---|
+[L0027] | Institution / topic / venue filtering of rankings | 1503 "Classify requested operations such as … topic filter, institution filter …"; 1504 "Extract … topic, venue, institution …"; REST 2403-2405 `constraints.topics / institutions / venues` | the filter is recognised but not applied; values labelled UNFILTERED; PARTIAL; an unrecognised filter cue gives PARTIAL with disclosure | **NO** (extraction yes; application no) |
+[L0028] | Component member listing | 1515 "Retrieve … component …"; 1524 "community membership"; REST `componentId` 2444 | size VERIFIED; members disclosed as not listed (PARTIAL) | **NO** (membership listing) |
+[L0029] | Authored-works listing for a researcher | 1520 "supporting publication IDs" (per path hop: met for paths); 1533 "publication support"; 1545 "publication title" | works shared with listed coauthors are shown; a full list is disclosed as not given | **PARTIAL** (path-hop support yes; per-researcher works no) |
+[L0030] | Typed DIFFERENT_COMPONENT for a live path search | 1519-1521 "shortest coauthorship paths … Enforce depth …" | VERIFIED "no path within N hops", plus a text statement of different components with cited facts | **PARTIAL** (true and cited, but not a typed outcome) |
+[L0031] | Two ranking quantities in one question (e.g. degree and bridge) | 1564 "When a user asks for researchers with the most distinct coauthors, rank by C_r … bridge … use the selected bridge metric"; 1525 "Distinguish high direct degree from high structural bridge importance" | the first quantity is ranked; the second is disclosed as not answered (PARTIAL) | **NO** for multi-ranking in one answer (degree vs bridge are explained, not jointly ranked) |
+[L0032] | Approximate betweenness / composite bridge metric | REST example 2445 `approxBetweenness`; 1564 (a composite only if explicit) | participation coefficient and cross-community degree used (Phase 6 metrics) | acceptable alternative ("selected bridge metric"). **Not a gap**, stated for clarity |
+[L0033] | Live LLM synthesis | 1536-1539; minimum criterion 9 "The LLM returns evidence-backed claims." | deterministic synthesizer plus scripted fake; the model path is validated, but no live model | **NO** (live). Offline adapters prepared (reports/21) |
+[L0034] | Live S3 Vectors semantic retrieval | 1528 "Query the appropriate S3 Vectors indexes …"; criterion 7 | SYNTHETIC lexical embedding only; labelled | **NO** (live) |
+[L0035] | Live Neptune path templates | 1519 "Execute bounded parameterized Neptune query templates …" | in-memory GraphStore with bounded templates; the Neptune adapter exists (Phase 7) but is not wired into the Phase 9 composition | **NO** (live) |
+[L0036] | Descriptive-only questions | 1527-1530 | C9: PARTIAL with DESCRIPTIVE_ONLY, pointers only, never a numeric claim | **YES within scope** (synthetic) |
+[L0037] | Separate-years and premise-year questions; path cues in semantic questions | 1503-1504 (planning) | abstains (deferred usefulness defects) | **NO** for those phrasings |
+[L0038] 

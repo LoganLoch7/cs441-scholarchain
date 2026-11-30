@@ -1,0 +1,7 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-evidence/p7-storage-neptune-plan02-20261128T235908Z-zriJH9/plan/neptune-plan02.txt
+# original sha256: 0d53c04a5d6f2665d7934aab5de656f74d2a4a4d8d683091de0735895cfc2ba3
+# original lines: 1314
+# taken: only lines matching /Plan:|Apply complete|Destroy complete|No changes/ (Terraform summary lines; never the full plan)
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L1274] Plan: 33 to add, 4 to change, 0 to destroy.

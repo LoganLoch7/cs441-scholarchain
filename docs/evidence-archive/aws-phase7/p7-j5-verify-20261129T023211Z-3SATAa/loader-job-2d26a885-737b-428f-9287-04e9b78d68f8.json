@@ -1,0 +1,23 @@
+{
+    "status": "200 OK",
+    "payload": {
+        "feedCount": [
+            {
+                "LOAD_COMPLETED": 15
+            }
+        ],
+        "overallStatus": {
+            "fullUri": "s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/graph/runs/run-23af5b4f-6e99-4088-8b9a-0c7e365ff600/neptune/csv/",
+            "runNumber": 1,
+            "retryNumber": 0,
+            "status": "LOAD_COMPLETED",
+            "totalTimeSpent": 260,
+            "startTime": 1795918967,
+            "totalRecords": 1604111,
+            "totalDuplicates": 0,
+            "parsingErrors": 0,
+            "datatypeMismatchErrors": 0,
+            "insertErrors": 0
+        }
+    }
+}

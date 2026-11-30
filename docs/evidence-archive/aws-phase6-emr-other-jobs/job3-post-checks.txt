@@ -1,0 +1,18 @@
+PASS	run-record jar_sha256 = the pinned final jar	e09bbad52b898be8b154178a2f041c35aea5aad7f132d7d374a3ebbcfe8295cb
+PASS	caller account	<ACCOUNT_ID>
+PASS	application STOPPED or CREATED	STOPPED
+PASS	no active job run	[]
+PASS	job-run listing readable	
+PASS	job runs = attempt 1 FAILED + J2 SUCCESS + job runs named this RUN_ID	[('<RESOURCE_ID:6>', 'FAILED'), ('<RESOURCE_ID:5>', 'SUCCESS'), ('<RESOURCE_ID:4>', 'CANCELLED')]
+PASS	bucket listings readable (now and at pre-check)	
+PASS	pre-existing objects unchanged (key, size, ETag)	
+PASS	pre-existing objects absent only where their lifecycle expiry is already due	
+INFO	pre-existing objects expired since the pre-check (lifecycle)	2
+PASS	new objects only under this run's prefixes	
+INFO	objects now (pre-existing kept / new)	423 / 603
+PASS	job run <RESOURCE_ID:4> terminal	CANCELLED
+INFO	<RESOURCE_ID:4> state / attempt / stateDetails	CANCELLED / 1 / The job execution time has reached the timeout and has been cancelled.
+INFO	totalExecutionDurationSeconds	3601
+INFO	billedResourceUtilization	{"vCPUHour": 11.993, "memoryGBHour": 41.977, "storageGBHour": 0.0}
+INFO	compute cost at list price (USD, before credits; rates: J2-era list rates, price list version 20261117171432 (not re-verified))	0.8737
+SUMMARY 11 pass, 0 fail

@@ -1,0 +1,14 @@
+LIVE-WROTE J5LiveLoadIT: 11 entries attempted or written, left behind (no delete is performed)
+LIVE-WROTE J5LiveLoadIT: s3-prefix s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/raw/runs/run-23af5b4f-6e99-4088-8b9a-0c7e365ff600/
+LIVE-WROTE J5LiveLoadIT: s3-prefix s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/curated/runs/run-23af5b4f-6e99-4088-8b9a-0c7e365ff600/
+LIVE-WROTE J5LiveLoadIT: s3-prefix s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/graph/runs/run-23af5b4f-6e99-4088-8b9a-0c7e365ff600/
+LIVE-WROTE J5LiveLoadIT: s3-prefix s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/semantic-context/runs/run-23af5b4f-6e99-4088-8b9a-0c7e365ff600/
+LIVE-WROTE J5LiveLoadIT: s3-prefix s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/reports/runs/run-23af5b4f-6e99-4088-8b9a-0c7e365ff600/
+LIVE-WROTE J5LiveLoadIT: s3-prefix s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/logs/runs/run-23af5b4f-6e99-4088-8b9a-0c7e365ff600/
+LIVE-WROTE J5LiveLoadIT: s3-prefix s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/graph/runs/run-90041c77-fe61-4ebf-9202-d0be0a195e4f/neptune/submission/
+LIVE-WROTE J5LiveLoadIT: dynamodb-partition scholarchain-p7-storage-test-run-ledger pk=run-23af5b4f-6e99-4088-8b9a-0c7e365ff600
+LIVE-WROTE J5LiveLoadIT: dynamodb-partition scholarchain-p7-storage-test-artifact-registry pk=run-23af5b4f-6e99-4088-8b9a-0c7e365ff600
+LIVE-WROTE J5LiveLoadIT: dynamodb-partitions scholarchain-p7-storage-test-researcher-metrics pk begins with run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b|
+LIVE-WROTE J5LiveLoadIT: neptune-graph cluster scholarchain-p7-storage-test.<RESOURCE_ID:7>.us-east-2.neptune.amazonaws.com:8182: one bulk load of the exchange's graph (no delete)
+LIVE-WROTE J5LiveLoadIT: 91858 requests sent (cap 400000)
+LIVE-OBSERVED J5LiveLoadIT bulk load: state LOADED job 2d26a885-737b-428f-9287-04e9b78d68f8

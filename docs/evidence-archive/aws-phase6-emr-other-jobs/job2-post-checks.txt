@@ -1,0 +1,19 @@
+PASS	caller account	<ACCOUNT_ID>
+PASS	application STOPPED or CREATED	STOPPED
+PASS	no active job run	[]
+PASS	job-run listing readable	
+INFO	job runs on the application (all states)	2
+INFO	job runs named p6emr-20261122T181155Z-db46c35f	[('<RESOURCE_ID:5>', 'SUCCESS')]
+PASS	job runs = exactly attempt 1 (FAILED) + job runs named this RUN_ID	[('<RESOURCE_ID:6>', 'FAILED'), ('<RESOURCE_ID:5>', 'SUCCESS')]
+PASS	bucket listing readable and complete	
+PASS	attempt 1's 167 objects unchanged (key, size, ETag)	
+PASS	run-record jar_sha256 = pinned job-2 jar	9f2454ed515aa5048a83d268ee35d2766d376462dad071c4d254b2ac258282dd
+PASS	new objects only under this run's prefixes (artifacts/<jar>/ 3 keys, inputs|outputs|checkpoints/<RUN_ID>/, logs of its job runs)	
+PASS	the 3 job-2 artifact keys present with the package's size and ETag	[('artifacts/9f2454ed515aa5048a83d268ee35d2766d376462dad071c4d254b2ac258282dd/emr-assembly-check.txt', (2102, '"0d9eaf07bfe28888b47bc33ec8b6d235"')), ('artifacts/9f2454ed515aa5048a83d268ee35d2766d376462dad071c4d254b2ac258282dd/package-manifest.txt', (633, '"f75bb11fb383737fcb8b20a47fd9de4a"')), ('artifacts/9f2454ed515aa5048a83d268ee35d2766d376462dad071c4d254b2ac258282dd/scholarchain-spark-emr-0.1.0.jar', (7544317, '"437672171c2e491ba5903ffc99f526ac"'))]
+INFO	objects in the bucket (attempt 1 / new)	167 / 258
+PASS	job run <RESOURCE_ID:5> terminal	SUCCESS
+INFO	<RESOURCE_ID:5> state / attempt / stateDetails	SUCCESS / 1 / 
+INFO	totalExecutionDurationSeconds	124
+INFO	billedResourceUtilization	{"vCPUHour": 0.4, "memoryGBHour": 1.4, "storageGBHour": 0.0}
+INFO	compute cost at list price (USD, before credits)	0.0291
+SUMMARY 11 pass, 0 fail

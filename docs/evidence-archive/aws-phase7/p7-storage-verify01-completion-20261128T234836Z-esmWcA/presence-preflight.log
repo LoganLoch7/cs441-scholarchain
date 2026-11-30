@@ -1,0 +1,35 @@
+INFO  NOTICE: this output shows the caller's account id and caller ARN and no other identity data; the ARN may contain a session name (for example a sign-in name or e-mail address). Review before sharing the output
+INFO  ScholarChain p7-storage-test read-only preflight; region us-east-2; zone us-east-2a; nothing is created, changed or written
+PASS  tools: aws-cli/2.38.5 Python/3.14.8 Linux/6.18.58.1-microsoft-standard-WSL2 script-exe/x86_64.ubuntu.22
+PASS  tools: Terraform v1.17.0 satisfies the stack's requirement >= 1.10.0, < 2.0.0
+PASS  tools: Session Manager plugin 1.2.896.0
+PASS  identity: caller account equals the expected account <ACCOUNT_ID>
+INFO  identity: caller ARN arn:aws:iam::<ACCOUNT_ID>:<REDACTED>
+INFO  identity: the caller is an IAM user (not chained): a test-role session may last up to test_role_max_session_seconds
+PASS  region: us-east-2 is the approved region
+PASS  region: zone us-east-2a is available
+FAIL  exists: S3 bucket scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2 ALREADY EXISTS and is accessible
+FAIL  exists: DynamoDB tables named scholarchain-p7-storage-test-*: ALREADY EXISTS: scholarchain-p7-storage-test-artifact-registry scholarchain-p7-storage-test-entity-link-cache scholarchain-p7-storage-test-evidence scholarchain-p7-storage-test-query-sessions scholarchain-p7-storage-test-researcher-metrics scholarchain-p7-storage-test-run-ledger
+FAIL  exists: S3 Vectors buckets named scholarchain-p7-storage-test*: ALREADY EXISTS: scholarchain-p7-storage-test-vectors
+PASS  exists: Neptune clusters named scholarchain-p7-storage-test*: none found
+PASS  exists: Neptune instances named scholarchain-p7-storage-test*: none found
+PASS  exists: Neptune subnet groups named scholarchain-p7-storage-test*: none found
+PASS  exists: Neptune cluster snapshots of scholarchain-p7-storage-test* (manual and automated): none found
+PASS  exists: VPCs tagged Environment=p7-storage-test: none found
+PASS  exists: VPC endpoints tagged Environment=p7-storage-test: none found
+PASS  exists: EC2 instances tagged Environment=p7-storage-test (not terminated): none found
+FAIL  exists: IAM roles named scholarchain-p7-storage-test-*: ALREADY EXISTS: scholarchain-p7-storage-test-test-loader scholarchain-p7-storage-test-test-runtime-read
+FAIL  exists: IAM customer-managed policies named scholarchain-p7-storage-test-*: ALREADY EXISTS: scholarchain-p7-storage-test-runtime-state-write scholarchain-p7-storage-test-runtime-read scholarchain-p7-storage-test-loader
+PASS  exists: IAM instance profiles named scholarchain-p7-storage-test-*: none found
+PASS  exists: EventBridge Scheduler schedules named scholarchain-p7-storage-test-*: none found
+PASS  exists: AWS Budgets budgets named scholarchain-p7-storage-test-*: none found
+FAIL  exists: any resource tagged Environment=p7-storage-test (tag sweep; sees taggable, tagged resources only): ALREADY EXISTS: arn:aws:s3vectors:us-east-2:<ACCOUNT_ID>:<REDACTED> arn:aws:s3vectors:us-east-2:<ACCOUNT_ID>:<REDACTED> arn:aws:s3vectors:us-east-2:<ACCOUNT_ID>:<REDACTED>
+PASS  neptune: engine versions available in us-east-2: <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP>
+INFO  neptune: choose neptune_engine_version from that list; public_endpoint needs <IP> or later
+PASS  neptune: db.t3.medium is orderable in us-east-2 for engine versions: <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> 
+PASS  neptune: db.t4g.medium is orderable in us-east-2 for engine versions: <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> <IP> 
+PASS  ssm host: t4g.nano is offered in us-east-2a
+PASS  ssm host: public image parameter /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64 resolves to <RESOURCE_ID:12>
+INFO  ssm host: that the image ships a working SSM agent is NOT checked here (documentation: 'likely' preinstalled)
+INFO  rates: EC2 t4g.nano and EBS gp3 list rates NOT read (--with-pricing is opt-in: the cost status of the Price List Query API is unconfirmed)
+RESULT  6 check(s) FAILED

@@ -1,0 +1,20 @@
+2026-11-29T02:43:40Z INFO  now 2026-11-29T02:43:40Z; the scheduled stop was planned for 2026-11-29T07:59:08Z
+2026-11-29T02:43:40Z INFO  Neptune cluster scholarchain-p7-storage-test: reported state 'available' -> STILL RUNNING
+2026-11-29T02:43:40Z INFO  SSM host (<RESOURCE_ID:8>): reported state 'running' -> STILL RUNNING
+2026-11-29T02:43:44Z INFO  schedule scholarchain-p7-storage-test-neptune-stop: ENABLED at(2026-11-29T07:59:08)
+2026-11-29T02:43:48Z INFO  schedule scholarchain-p7-storage-test-ssm-host-stop: ENABLED at(2026-11-29T07:59:08)
+2026-11-29T02:43:55Z OK    cluster stop request ACCEPTED (this is not yet a confirmed shutdown)
+2026-11-29T02:44:00Z OK    host stop request ACCEPTED (this is not yet a confirmed shutdown)
+2026-11-29T02:44:00Z WAIT  read-back every 30s, at most 30 times
+2026-11-29T02:44:38Z poll 1 cluster=stopping host=stopped
+2026-11-29T02:45:16Z poll 2 cluster=stopping host=stopped
+2026-11-29T02:45:53Z poll 3 cluster=stopping host=stopped
+2026-11-29T02:46:31Z poll 4 cluster=stopping host=stopped
+2026-11-29T02:47:10Z poll 5 cluster=stopping host=stopped
+2026-11-29T02:47:49Z poll 6 cluster=stopping host=stopped
+2026-11-29T02:48:27Z poll 7 cluster=stopping host=stopped
+2026-11-29T02:49:05Z poll 8 cluster=stopping host=stopped
+2026-11-29T02:49:43Z poll 9 cluster=stopped host=stopped
+2026-11-29T02:49:43Z RESULT  Neptune cluster: SHUTDOWN CONFIRMED   (last reported state 'stopped'; stop request: ACCEPTED)
+2026-11-29T02:49:43Z RESULT  SSM host:        SHUTDOWN CONFIRMED   (last reported state 'stopped'; stop request: ACCEPTED)
+2026-11-29T02:49:43Z RESULT  both resources are confirmed stopped (or absent). The endpoints, the volume and cluster storage still bill until teardown

@@ -1,0 +1,21 @@
+[info] welcome to sbt 1.13.0 (Ubuntu Java 17.0.21.1)
+[info] loading project definition from <HOME>/projects/cs441-scholarchain/project/project
+[info] loading settings for project cs441-scholarchain-build from ledger-shared.sbt, plugins.sbt...
+[info] loading project definition from <HOME>/projects/cs441-scholarchain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/projects/cs441-scholarchain/)
+LIVE-OBSERVED S3LiveIT missing-object behaviour: get=Right(true) head=Right(true); the service answered 404 2 time(s), 403 confirmed absent by an exact-key listing 0 time(s), 403 kept as AccessDenied 0 time(s)
+LIVE-WROTE S3LiveIT: 7 entries attempted or written, left behind (no delete is performed)
+LIVE-WROTE S3LiveIT: s3-object s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/reports/runs/run-08aaa0ae-469b-4ba3-b4b7-b82830863527/live-it/one.txt
+LIVE-WROTE S3LiveIT: s3-object s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/reports/runs/run-08aaa0ae-469b-4ba3-b4b7-b82830863527/live-it/page/1.txt
+LIVE-WROTE S3LiveIT: s3-object s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/reports/runs/run-08aaa0ae-469b-4ba3-b4b7-b82830863527/live-it/page/2.txt
+LIVE-WROTE S3LiveIT: s3-object s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/reports/runs/run-08aaa0ae-469b-4ba3-b4b7-b82830863527/live-it/page/3.txt
+LIVE-WROTE S3LiveIT: s3-object s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/reports/runs/run-08aaa0ae-469b-4ba3-b4b7-b82830863527/live-it/page/4.txt
+LIVE-WROTE S3LiveIT: observation missing-object behaviour: get=Right(true) head=Right(true); the service answered 404 2 time(s), 403 confirmed absent by an exact-key listing 0 time(s), 403 kept as AccessDenied 0 time(s)
+LIVE-WROTE S3LiveIT: s3-object s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/reports/runs/run-08aaa0ae-469b-4ba3-b4b7-b82830863527/live-it/present.txt
+LIVE-WROTE S3LiveIT: 17 requests sent (cap 80)
+Test run [36mscholarchain.storage.live.S3LiveIT[0m started
+[32mscholarchain.storage.live.S3LiveIT[0m: finished [90m2.907s[0m
+Test run [36mscholarchain.storage.live.S3LiveIT[0m finished: 0 failed, 0 ignored, 4 total [90m2.962s[0m
+[info] Passed: Total 4, Failed 0, Errors 0, Passed 4
+[success] Total time: 6 s, completed Nov 28, 2026, 5:53:24 PM

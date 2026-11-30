@@ -1,0 +1,100 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p9-2026-11-29/reports/00-running-log.md
+# original sha256: 7bd090df30ccc38283cea48d0358c68bf597c0bd29799bb33e6401b0daa3b543
+# original lines: 799
+# taken: lines 101-118, 140-168, 491-499, 708-713, 753-768, 777-787 (the ranges the drafts cite)
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0101] ## 2026-11-29T12:11:29Z: FULL CHECK 01 RESULT: FAIL (exit 1)
+[L0102] - `sbt -batch clean check` on FREEZE-01. Ran 10:09:53Z to 12:11:29Z (7289 s). Log: evidence/full-check-01/sbt-clean-check.log.
+[L0103] - Module test totals:
+[L0104]   - rag 156/156
+[L0105]   - core 1393 total (1392 passed, 1 skipped)
+[L0106]   - services 91/91
+[L0107]   - storage 603 total (577 passed, 26 skipped)
+[L0108]   - 717 total (713 passed, 4 skipped)
+[L0109]   - 513 total (482 passed, 31 skipped)
+[L0110]   - **hadoop 269 total, 1 FAILED**
+[L0111] - The failure: `scholarchain.hadooptests.BlockOverflowSuite` "exactly the hand-derived blocks, statuses, levels and exact member counts" threw `java.util.concurrent.TimeoutException: test timed out after 30 seconds` at 36.614 s. (sbt aggregates module tests in parallel.)
+[L0112] - modules/hadoop is NOT in the Phase 9 change set (`git status -- modules/hadoop` is empty).
+[L0113] - Precedent: the same suite timed out in Phase 6 delivery checks c34 (36.2 s) and c37 (42.8 s), and passed on the c37-r2 rerun. Normal runtime is about 10-22 s. This is a known pre-existing timing flake, not a P9 regression; recorded as F-P9-3.
+[L0114] - Marker NOT created (correct, because the check failed). evidence/full-check-01/marker-after.txt records this.
+[L0115] - Freeze unchanged (`sha256sum -c freeze-01-SHA256SUMS` OK). main = 00e109a. The primary checkout is clean on p8-provisional-checkpoint.
+[L0116] - Next steps:
+[L0117]   - Run the recorded benchmark under the lock, on the same freeze, before check 02.
+[L0118]   - Then run FULL CHECK 02 on the unchanged freeze, following the c37-r2 precedent.
+[.....] (lines 119-139 omitted)
+[L0140] ## 2026-11-29T14:13:48Z: FULL CHECK 02 RESULT: FAIL (exit 1)
+[L0141] - Ran 12:13:55Z to 14:13:48Z (7185 s) on the unchanged FREEZE-01 (verified before and after).
+[L0142] - Test results:
+[L0143]   - rag 156/156
+[L0144]   - core 1393 total, **1 FAILED**
+[L0145]   - services 91/91
+[L0146]   - storage 603 total (577 passed, 26 skipped)
+[L0147]   - 513 total (482 passed, 31 skipped)
+[L0148]   - 717 total (713 passed, 4 skipped)
+[L0149]   - hadoop 269 total, **1 FAILED**
+[L0150] - The core failure:
+[L0151]   - `scholarchain.core.p6.GraphEdgeV2Suite` "hub edge: 100000 evidence IDs stay consistent and spread over at most 4096 buckets" threw TimeoutException after 30 s (31.6 s).
+[L0152]   - This is a Phase 6 test and is not in the P9 change set.
+[L0153]   - Earlier runtimes for the suite: 3.3 s and 6.6 s (P7 checks), 27.1 s (check 01).
+[L0154] - The hadoop failure: BlockOverflowSuite timed out again (32.2 s).
+[L0155] - F-P9-3 extended: two timing-sensitive pre-existing tests fail under parallel module tests on this 8-core / 7 GB WSL host. No assertion failure anywhere.
+[L0156] - Marker absent (correct). main = 00e109a. The primary checkout is clean.
+[L0157] - Next: start FULL CHECK 03 on the unchanged freeze. Raising the timeouts or reducing test parallelism is a test or build change, so it is PARKED for the human (hadoop-, domain- and build-engineer, plus review).
+[L0158] 
+[L0159] ## 2026-11-29T16:20:45Z: FULL CHECK 03 RESULT: FAIL (exit 1)
+[L0160] - Ran 14:14:36Z to 16:20:45Z (7560 s) on the unchanged FREEZE-01 (verified before and after).
+[L0161] - Passing: rag 156/156; core 1393 total (1392 passed, 1 skipped); services 91/91; storage 603 total (577 passed, 26 skipped); 513 total (482 passed, 31 skipped); 717 total (713 passed, 4 skipped).
+[L0162] - **Failing:** hadoop 269 total, 1 failed (BlockOverflowSuite timeout, 33.1 s). This is the third consecutive occurrence.
+[L0163] - Diagnostic: `hadoop/testOnly scholarchain.hadooptests.BlockOverflowSuite` run alone PASSES (8/8, 13.1 s). Log: logs/orch-hadoop-blockoverflow-isolated-1.log.
+[L0164] - Conclusion: contention under the parallel module tests of `check` on this host. Not a defect, and not a P9 change.
+[L0165] - That isolated run is NOT a substitute for `sbt check`. The marker is absent.
+[L0166] - **Now genuinely BLOCKED on a human decision (F-P9-3).** Further identical reruns are not useful. No fourth check started.
+[L0167] - main = 00e109a. The primary checkout is clean on p8-provisional-checkpoint.
+[L0168] 
+[.....] (lines 169-490 omitted)
+[L0491] ## 2026-11-29T19:57:50Z: FULL CHECK 04 on FREEZE-02: PASS (exit 0)
+[L0492] - `sbt -batch clean check`, 17:56:26Z to 19:57:50Z (7276 s).
+[L0493] - Totals: hadoop 269/269; 513 total (482 passed, 31 skipped); services 117/117; rag 203/203; core 1410 total (1409 passed, 1 skipped); storage 613 total (587 passed, 26 skipped); 717 total (713 passed, 4 skipped).
+[L0494] - markTestRun wrote .claude/.last-test-run (mtime 13:57:33 CST). Freeze verified unchanged before and after.
+[L0495] - The previously timing-out suites passed: BlockOverflowSuite 12.3 s; GraphEdgeV2Suite 1.7 s.
+[L0496] - This is consistent with the scheduling fix. Contention is still not claimed as the proven root cause; this is one passing run.
+[L0497] - sbt GC: 0.2% of time, 1 GiB heap.
+[L0498] - Evidence is read-only; preserved even if a later candidate supersedes it.
+[L0499] - main = 00e109a. The primary checkout is clean.
+[.....] (lines 500-707 omitted)
+[L0708] - Run 04 results (PASS / pending review / FAIL):
+[L0709] 
+[L0710] | Suite | GRAPH | SEMANTIC | WORKFLOW |
+[L0711] |---|---|---|---|
+[L0712] | v1 | 1/21/7 | 0/3/0 | 3/9/6 |
+[L0713] | v2 | 1/21/7 | 0/3/0 | 3/14/1 |
+[.....] (lines 714-752 omitted)
+[L0753] ## 2026-11-30T01:41:23Z (19:41 CST): FULL CHECK 05 on FREEZE-04: FAIL (exit 1)
+[L0754] - 22:55:21Z to 01:41:23Z (9931 s, against 7276 s for check 04). Log sha256 240a5a52…7ea1 (read-only).
+[L0755] - Results:
+[L0756]   - hadoop: 269 total, **2 FAILED**. hadooptests.BlockOverflowSuite (33.7 s) and TeamExpansionSuite (30.8 s): TimeoutException after 30 s. No assertion failed.
+[L0757]   - all other modules PASS: 513 (31 skipped), storage 613 (26 skipped), rag 255, services 121, core 1431 (1 skipped), 717 (4 skipped).
+[L0758] - Marker NOT updated (still 13:57:33 CST from check 04). FREEZE-04 verified unchanged.
+[L0759] - **Diagnosis (new evidence):**
+[L0760]   - Suite timings are uniformly slower than check 04 (301 suites, median ×1.34). Spark runs alone in its forked JVM and is ×1.34 too; hadooptests ×2.38; storage ×2.47.
+[L0761]   - Exclusive test scheduling (WO-C5) was in effect, so intra-sbt contention does not explain it.
+[L0762]   - LIKELY: host-wide slowdown during this run (cause UNKNOWN, e.g. power or thermal state of the travelling laptop). Not provable from here.
+[L0763]   - **Root test defect (PROVEN by reading the code):** tests/hadoop BoundedSuite documents and enforces a 5-minute per-test bound ("human ruling", TestBound = 5.minutes, its own worker thread), but does not override munit's 30 s default munitTimeout. So munit stops these integration tests at 30 s, contradicting the ruled bound. Both failing suites extend BoundedSuite. The module-local trait (modules/hadoop .../pipeline/BoundedSuite.scala:28) does override it.
+[L0764]   - The test code is accepted Phase 4 (3b0a689), owned by test-engineer (tests/**).
+[L0765] - **No rerun started.** Decision needed (human): see the final report.
+[L0766] 
+[L0767] ## 19:50 CST: Human chooses option A (BoundedSuite framework timeout)
+[L0768] - Correction to my wording: the cause of the host-wide slowdown in check 05 is UNKNOWN. No evidence attributes it to the laptop's power or temperature, and none is claimed (the earlier "e.g." was an unverified example only).
+[.....] (lines 769-776 omitted)
+[L0777] ## WO-T1: BoundedSuite framework timeout fixed; focused and full hadoop tests PASS; review dispatched
+[L0778] - test-engineer's Edit to tests/hadoop BoundedSuite: `override val munitTimeout = TestBound + 1.minute` (6 min) plus a comment stating the change from the 30 s default. Nothing else changed.
+[L0779] - P9-HB-18 blocked the agent's commands. The orchestrator ran the authorized runs:
+[L0780]   - focused (orch-t1-focused-1.log): BlockOverflowSuite 13.0 s, TeamExpansionSuite 20.0 s, CompletionStatusFaultSuite, PipelineCleanupSuite, PipelineDeadlineSuite, TerminationSuite; 44/44;
+[L0781]   - full hadoop/test 269/269 plus scalafmtCheckAll success (orch-t1-hadoop-full-1.log).
+[L0782] - Checkpoint helper draft written: reports/24-provisional-checkpoint-helper.sh (bash -n OK; the marker is gitignored). NOT released; the manifest hash and check 06 are to be filled at release, after review.
+[L0783] 
+[L0784] ## 01:59:54Z (19:59 CST): WO-T1 review APPROVE WITH MINORS; FREEZE-05; full check 06 started
+[L0785] - Review: only the override and comment changed; a 6-min backstop with about 65 s of margin over the internal worst case (about 4m55s); no conflicting overrides among the 12 extenders; the comment is accurate.
+[L0786]   - Minors recorded: the author was test-engineer (Edit); the command lines were `hadoop/testOnly <6 suites>` and `hadoop/test` + `hadoop/scalafmtCheckAll` (orchestrator, under the lock); the full check is the definition of done; this is an accepted-Phase-4 file edited under human authorization (option A).
+[L0787] - FREEZE-05: 101 paths (FREEZE-04 plus tests/hadoop BoundedSuite.scala); SHA256SUMS 883d68e1…dfd6; bundle backups/freeze-05-bundle.json 57641f84…0b21 (verified, read-only).

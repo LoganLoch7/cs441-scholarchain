@@ -1,0 +1,8 @@
+utc 2026-11-30T12:03:56Z elapsed 124s role launcher pid 7358 tag nofork+120
+exe /usr/lib/jvm/java-17-openjdk-amd64/bin/java
+State:	S (sleeping)
+VmHWM:	  990284 kB
+VmRSS:	  980748 kB
+Threads:	65
+wchan futex_do_wait
+jcmd Thread.print rc=0

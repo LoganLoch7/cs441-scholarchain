@@ -1,0 +1,7 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p7-2026-11-28/cloud-packet/neptune-01/09-verify-j5-result.sh
+# original sha256: 5be3303b4e2a5ad9541b24801d022f567cded834398ee5f440763172a96bcd3e
+# original lines: 210
+# taken: line 108 only (the openCypher COAUTHORED_WITH count query)
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0108]   expect "COAUTHORED_WITH edges" "$(count e-coauthored 'MATCH ()-[r:COAUTHORED_WITH]->() RETURN count(r) AS n')" 52379

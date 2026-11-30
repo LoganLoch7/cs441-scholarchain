@@ -1,0 +1,120 @@
+{
+    "jobRun": {
+        "applicationId": "<RESOURCE_ID:1>",
+        "jobRunId": "<RESOURCE_ID:2>",
+        "name": "p6emr-20261128T071305Z-01a91ef4",
+        "arn": "arn:aws:emr-serverless:us-east-2:<ACCOUNT_ID>:<REDACTED>",
+        "createdBy": "arn:aws:iam::<ACCOUNT_ID>:<REDACTED>",
+        "createdAt": "2026-11-28T01:22:00.927000-06:00",
+        "updatedAt": "2026-11-28T01:30:43.530000-06:00",
+        "executionRole": "arn:aws:iam::<ACCOUNT_ID>:<REDACTED>",
+        "state": "SUCCESS",
+        "stateDetails": "",
+        "releaseLabel": "emr-spark-8.1.0",
+        "configurationOverrides": {
+            "monitoringConfiguration": {
+                "s3MonitoringConfiguration": {
+                    "logUri": "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/logs/"
+                },
+                "managedPersistenceMonitoringConfiguration": {
+                    "enabled": true
+                }
+            }
+        },
+        "jobDriver": {
+            "sparkSubmit": {
+                "entryPoint": "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/artifacts/3d071f275b09b5b2731feaf8478d9fede458d6e453c6fe95125cc508ef547383/scholarchain-spark-emr-0.1.0.jar",
+                "entryPointArguments": [
+                    "--ingest-run",
+                    "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/inputs/p6emr-20261128T071305Z-01a91ef4/run-bbfdae08-d9f6-4f13-863a-3ad75a25e919",
+                    "--derive-run",
+                    "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/inputs/p6emr-20261128T071305Z-01a91ef4/run-edec792d-501d-4066-a575-49ec3d250b0b",
+                    "--er-researcher-run",
+                    "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/inputs/p6emr-20261128T071305Z-01a91ef4/run-3e56273a-65ba-4ad7-a030-793513bd89e0",
+                    "--er-work-run",
+                    "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/inputs/p6emr-20261128T071305Z-01a91ef4/run-2518d3c6-2464-4049-bc17-42a593513922",
+                    "--er-link-run",
+                    "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/inputs/p6emr-20261128T071305Z-01a91ef4/run-1f4367c2-5dd7-4649-a341-3045bbf50ef7",
+                    "--path-pairs",
+                    "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/inputs/p6emr-20261128T071305Z-01a91ef4/params/path-pairs.txt",
+                    "--out",
+                    "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/outputs/p6emr-20261128T071305Z-01a91ef4",
+                    "--checkpoint-dir",
+                    "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/checkpoints/p6emr-20261128T071305Z-01a91ef4",
+                    "--checkpoint-interval",
+                    "1",
+                    "--run-id",
+                    "run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b",
+                    "--code-revision",
+                    "59df25f0dbfda9a2bbf806f2542237c5f3c5fd93",
+                    "--tree-state",
+                    "dirty",
+                    "--code-inventory-sha256",
+                    "49b8eee6be7f29c8138678d1c928e4066d5124da679db4c0621b34215e523d47",
+                    "--windows",
+                    "all known years=2021-2023;2021=2021-2021;2022=2022-2022;2023=2023-2023",
+                    "--max-pair-expansion-team-size",
+                    "500",
+                    "--representative-work-limit",
+                    "3",
+                    "--maximum-team-representative-limit",
+                    "3",
+                    "--component-iteration-cap",
+                    "50",
+                    "--kcore-iteration-cap",
+                    "50",
+                    "--community-self-weight",
+                    "1",
+                    "--community-iteration-cap",
+                    "50",
+                    "--community-cycle-lookback",
+                    "4",
+                    "--path-max-depth",
+                    "6",
+                    "--path-sample-size",
+                    "10",
+                    "--path-sample-seed",
+                    "42",
+                    "--effective-diameter-percentile",
+                    "0.9",
+                    "--exact-path-max-scope-size",
+                    "100",
+                    "--data-scope",
+                    "REAL_SAMPLE",
+                    "--scratch-candidate",
+                    "true",
+                    "--community-algorithm",
+                    "label-propagation-v2",
+                    "--deployment",
+                    "emr-serverless",
+                    "--application-artifact-sha256",
+                    "3d071f275b09b5b2731feaf8478d9fede458d6e453c6fe95125cc508ef547383"
+                ],
+                "sparkSubmitParameters": "--class scholarchain.spark.RunCollaborationAnalysis --conf spark.dynamicAllocation.enabled=false --conf spark.executor.instances=2 --conf spark.driver.cores=4 --conf spark.executor.cores=4 --conf spark.driver.memory=12g --conf spark.executor.memory=12g --conf spark.emr-serverless.driver.disk=20G --conf spark.emr-serverless.executor.disk=20G --conf spark.sql.shuffle.partitions=8 --conf spark.default.parallelism=8 --conf spark.sql.session.timeZone=UTC --conf spark.io.compression.codec=zstd --conf spark.sql.catalogImplementation=in-memory --conf spark.emr-serverless.driverEnv.JAVA_HOME=/usr/lib/jvm/java-17-amazon-corretto.x86_64/ --conf spark.executorEnv.JAVA_HOME=/usr/lib/jvm/java-17-amazon-corretto.x86_64/"
+            }
+        },
+        "tags": {},
+        "totalResourceUtilization": {
+            "vCPUHour": 1.262,
+            "memoryGBHour": 4.418,
+            "storageGBHour": 6.311
+        },
+        "totalExecutionDurationSeconds": 382,
+        "executionTimeoutMinutes": 40,
+        "billedResourceUtilization": {
+            "vCPUHour": 1.262,
+            "memoryGBHour": 4.418,
+            "storageGBHour": 0.0
+        },
+        "mode": "BATCH",
+        "retryPolicy": {
+            "maxAttempts": 1
+        },
+        "attempt": 1,
+        "attemptCreatedAt": "2026-11-28T01:22:00.927000-06:00",
+        "attemptUpdatedAt": "2026-11-28T01:30:43.530000-06:00",
+        "startedAt": "2026-11-28T01:24:21.242000-06:00",
+        "endedAt": "2026-11-28T01:30:43.530000-06:00",
+        "queuedDurationMilliseconds": 37
+    }
+}

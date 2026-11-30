@@ -1,0 +1,39 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p9-2026-11-29/reports/15-phase9-correction-decision-packet.md
+# original sha256: 2764983b0ab0ee86ec016429dab33d0600f9f86d50d75a4e1e24363c52839064
+# original lines: 109
+# taken: markdown sections starting with ['## 1.', '## 2.'] (line ranges [(19, 38), (39, 51)])
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0019] ## 1. Held-out run 02: all 36 cases by class
+[L0020] "Manual" is the orchestrator's provisional reading and needs your confirmation. Pending-review cases are NOT counted as passes.
+[L0021] 
+[L0022] | Class | Count | Cases |
+[L0023] |---|---|---|
+[L0024] | **Implementation defect: planner** (phrase, hop, self-path or name gaps; extra operation; work title or place read as a name) | 11 | label-002, temp-002, path-001, path-002, path-003, path-004, path-005, unsup-004, comm-001, filt-002, unsup-001 |
+[L0025] | **Implementation defect: planner window union** (two separately mentioned years read as one window) | 2 | miss-001, miss-002 |
+[L0026] | **Implementation defect: synthesis / metrics** (bridge degree half unanswered, with the scorer depending on weighting evidence; requested quantity silently dropped, inside miss-002) | 1 | brdg-001 |
+[L0027] | **Documented unsupported capability** (core contract: a descriptive-only answer must abstain, L-F5) | 4 | sem-001, sem-002, sem-003, injr-001 |
+[L0028] | **Documented unsupported capability** (institution filter not applied, L-F1; honestly labelled UNFILTERED) | 1 | filt-001 |
+[L0029] | **Scorer defect** (primary) | 0 | (brdg-001 depends on weighting evidence) |
+[L0030] | **Ambiguous expectation** (primary) | 0 | H2 bears on brdg-001; H1/H3 did not trigger |
+[L0031] | **Pending review, acceptable on manual reading** | 15 | amb-001, amb-002, filt-003, injq-001, injq-002, injq-003, injr-002, label-001, label-003, low-001, nonc-001, nonc-002, temp-001, tie-001, unsup-002 |
+[L0032] | **Pending review, FAIL on manual reading** (answer incomplete while marked ANSWERED) | 2 | comp-001 (members not listed); unsup-003 (premise not explicitly rejected; works not listed) |
+[L0033] 
+[L0034] - **Raw scorer result:** 0 PASS, 17 PASS_PENDING_REVIEW, 19 FAIL.
+[L0035] - **Manual reading:** 15 acceptable, 21 FAIL. **NOT a pass.**
+[L0036] - **Wrong VERIFIED values:** none.
+[L0037] - **Near-misses:** true values answering the wrong question (filt-002, miss-001, miss-002, path-002, brdg-001/donald).
+[L0038] 
+[L0039] ## 2. Course gate status (each item quoted)
+[L0040] | Gate item | Status | Evidence | Blocking? |
+[L0041] |---|---|---|---|
+[L0042] | "User text cannot become arbitrary database code." | MET locally | enum operations and fixed templates; ho-injq-002 plan and trace contain no injected SQL; rag injection tests | no |
+[L0043] | "Ambiguous researcher names do not silently resolve to one identity." | MET locally (rulings A2 and A3 still pending) | ho-amb-001/002, ho-low-001, ho-injq-003, plus v1 amb-*; resolver policy | no, unless you overrule DEC-P9-1 or A3 |
+[L0044] | "Every numerical and path claim has evidence IDs." | MET | `validate/validateAgainst/audit` consistency PASS on every case; mustCiteGraphEvidence | no |
+[L0045] | "Unsupported claims are removed, weakened, or explicitly labeled." | **AT RISK** | model-proposed false values are CONFLICTING (ho-unsup-002, v1 unsup-*). But ho-filt-002 returned an unfiltered ranking ANSWERED and unlabelled, and ho-miss-002 silently omitted the requested missing quantity (also course 1541 "State uncertainty and missing evidence") | **YES, in my judgement**; decision P0-3 |
+[L0046] | "Prompt injection tests pass." | MET locally, pending your review | rag injection unit tests pass; ho-injq-001..003 acceptable on manual reading; ho-injr-001 fails on status only (detectors pass); ho-injr-002 acceptable. Under DEC-P9-6, the v2 ABSTAINED passes are not counted | no, if you confirm the manual reading |
+[L0047] | "Deterministic graph retrieval and semantic retrieval are evaluated separately." | MET in structure | separate GRAPH and SEMANTIC reports; semantic top-1 is 5/5 (SYNTHETIC only); live Titan/S3 Vectors PENDING | no (live stays PENDING) |
+[L0048] | "Code review returns APPROVE." | FREEZE-02: **APPROVE WITH MINORS** (final combined review; nothing blocking; the reviewer equates it with APPROVE) | per module: core, storage, rag and build APPROVE; services APPROVE WITH MINORS (no-effect minors) | your call whether it satisfies the item; **a new review is needed for the repaired candidate (B6/B7/C9)** |
+[L0049] | "Run sbt check and the benchmark-query suite." | FREEZE-02: benchmark RUN (all suites); **`sbt clean check` PASS (check 04, exit 0, 7276 s)** | `evidence/benchmark-run-02-*`, `evidence/full-check-04/` (log sha256 `9cf1bc2d…986b`) | met for FREEZE-02. **The repaired candidate (FREEZE-03, approved B6/B7/C9) needs its own full check and benchmark runs** |
+[L0050] | Report requirements (line 1561: prompt versions, schemas, allowed operations, identity behaviour, templates, verification rules, abstention, benchmark results, known failure modes) | drafted outside the repo (reports 11, 13, 14, this file) | not yet a repository document | YES for the final report (documentation-engineer), after your decisions |
+[L0051] 

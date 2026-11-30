@@ -1,0 +1,79 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p7-2026-11-28/evidence/full-check-02/sbt-check.log
+# original sha256: fe6070c61d29c0faab745b58849dacf3e67baa80f0a35170a2d300126b91cf0f
+# original lines: 14102
+# taken: all lines matching /Passed: Total|Failed: Total|\[error\]|finished: [1-9][0-9]* failed|TimeoutException|Total time/ plus the last 60 lines
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+# exit-code (<HOME>/scholarchain-recovery/p7-2026-11-28/evidence/full-check-02/exit-code.txt, sha256 8031682c55bb800c782b8d1ad06a2247cacfac448df7a6d8914184647083c827): sbt rc=0
+# start-utc (<HOME>/scholarchain-recovery/p7-2026-11-28/evidence/full-check-02/start-utc.txt, sha256 c5c2c150a7302b5fafc13f683040d65050f47dc4c9f58250b6f5784ee6ca5b05): 2026-11-28T20:33:40Z
+# end-utc (<HOME>/scholarchain-recovery/p7-2026-11-28/evidence/full-check-02/end-utc.txt, sha256 ca999f20bc86c9f379f958a7e51e98e317d7dbbdb255851e6bfd38265885b0c8): 2026-11-28T22:40:21Z
+[L0008] [success] Total time: 0 s, completed Nov 28, 2026, 2:33:49 PM
+[.....] (lines 9-9 omitted)
+[L0010] [success] Total time: 2 s, completed Nov 28, 2026, 2:33:51 PM
+[.....] (lines 11-11 omitted)
+[L0012] [success] Total time: 0 s, completed Nov 28, 2026, 2:33:51 PM
+[.....] (lines 13-369 omitted)
+[L0370] [info] Passed: Total 1162, Failed 0, Errors 0, Passed 1162
+[.....] (lines 371-438 omitted)
+[L0439] [info] Passed: Total 475, Failed 0, Errors 0, Passed 452, Skipped 23
+[.....] (lines 440-14042 omitted)
+[L14043] 16:40:06 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 14443906 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14044] 16:40:06 WARN DAGScheduler: Broadcasting large task binary with size 1141.7 KiB
+[L14045] 16:40:06 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 14444404 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14046] 16:40:06 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 14444763 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14047] 16:40:06 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 14444793 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14048] 16:40:07 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 3995452 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14049] 16:40:07 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 7474715 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14050] 16:40:07 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 7475107 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14051] 16:40:07 WARN DAGScheduler: Broadcasting large task binary with size 1137.0 KiB
+[L14052] 16:40:07 WARN DAGScheduler: Broadcasting large task binary with size 1137.0 KiB
+[L14053] 16:40:07 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 7475137 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14054] 16:40:07 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 3994487 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14055] 16:40:07 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 7472877 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14056] 16:40:07 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 7473139 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14057] 16:40:07 WARN DAGScheduler: Broadcasting large task binary with size 1125.5 KiB
+[L14058] 16:40:08 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 7473614 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14059] 16:40:08 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 7473644 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14060] 16:40:08 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 3994674 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14061] 16:40:08 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 7473230 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14062] 16:40:08 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 7473549 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14063] 16:40:08 WARN DAGScheduler: Broadcasting large task binary with size 1107.6 KiB
+[L14064] 16:40:08 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 7473730 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14065] 16:40:09 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 7473760 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14066] 16:40:11 WARN DAGScheduler: Broadcasting large task binary with size 1115.6 KiB
+[L14067] 16:40:13 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 369982 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14068] 16:40:13 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 370012 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14069] 16:40:13 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 710140 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14070] 16:40:13 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 1204057 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14071] 16:40:14 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 1217473 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14072] 16:40:14 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 1230700 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14073] 16:40:15 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 1237399 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14074] 16:40:15 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 1250683 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14075] 16:40:15 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 1277076 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14076] 16:40:15 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 1277106 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14077] 16:40:15 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 289913 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14078] 16:40:15 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 373907 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14079] 16:40:15 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 377250 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14080] 16:40:15 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 380577 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14081] 16:40:15 WARN StringUtils: Truncated the string representation of a plan since it was too long. The plan had length 380607 and the maximum is 262114. This behavior can be adjusted by setting 'spark.sql.maxPlanStringLength'.
+[L14082] graphCompleteness window:valid-year-inclusive-v1:2021-2021 COMPLETE
+[L14083] graphCompleteness window:valid-year-inclusive-v1:2022-2022 INCOMPLETE_EXPANSION_CAP
+[L14084] graphCompleteness window:valid-year-inclusive-v1:2023-2023 INCOMPLETE_EXPANSION_CAP
+[L14085] graphCompleteness window:valid-year-inclusive-v1:2024-2024 COMPLETE
+[L14086] graphCompleteness window:valid-year-inclusive-v1:2025-2025 INCOMPLETE_EXPANSION_CAP
+[L14087] graphCompleteness window:valid-year-inclusive-v1:2026-2026 COMPLETE
+[L14088] graphCompleteness window:valid-year-inclusive-v1:2027-2027 INCOMPLETE_EXPANSION_CAP
+[L14089] graphCompleteness window:valid-year-inclusive-v1:2028-2028 INCOMPLETE_EXPANSION_CAP
+[L14090] graphCompleteness window:valid-year-inclusive-v1:2029-2029 INCOMPLETE_EXPANSION_CAP
+[L14091] graphCompleteness window:valid-year-inclusive-v1:2030-2030 INCOMPLETE_EXPANSION_CAP
+[L14092] graphCompleteness window:valid-year-inclusive-v1:2021-2030 INCOMPLETE_EXPANSION_CAP
+[L14093] runId run-00000000-0000-4000-8000-000000007003 gate FAILED: integrity violation EXPANSION_CAP_INCOMPLETE: 8 rows, 26 occurrences
+[L14094] Test run [36mscholarchain.spark.independent.RandomGraphPropertySuite[0m started
+[L14095] [32mscholarchain.spark.independent.RandomGraphPropertySuite[0m: finished [90m237.397s[0m
+[L14096] Test run [36mscholarchain.spark.independent.RandomGraphPropertySuite[0m finished: 0 failed, 0 ignored, 25 total [90m237.397s[0m
+[L14097] [info] Passed: Total 717, Failed 0, Errors 0, Passed 713, Skipped 4
+[L14098] [info] Passed: Total 513, Failed 0, Errors 0, Passed 482, Skipped 31
+[L14099] [info] Passed: Total 269, Failed 0, Errors 0, Passed 269
+[L14100] [info] markTestRun: pre-write ledger re-validation passed (sha256 8d819995251cbc9101fcff7f6f31a3275491fad316665f27f87c7925adeb4ebf)
+[L14101] [info] markTestRun: wrote <HOME>/projects/cs441-scholarchain/.claude/.last-test-run
+[L14102] [success] Total time: 7590 s (02:06:30.0), completed Nov 28, 2026, 4:40:20 PM

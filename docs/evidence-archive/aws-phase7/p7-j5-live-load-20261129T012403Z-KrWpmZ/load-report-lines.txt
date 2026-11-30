@@ -1,0 +1,173 @@
+LIVE-REPORT J5LiveLoadIT: *** LIVE LOAD (dryRun = false): the stores named under 'targets' were written ***
+LIVE-REPORT J5LiveLoadIT: *** SCRATCH CANDIDATE (scratchCandidate = true): not accepted data ***
+LIVE-REPORT J5LiveLoadIT: *** data scope: REAL_SAMPLE ***
+LIVE-REPORT J5LiveLoadIT: load report (load-report-v1) outcome COMPLETED
+LIVE-REPORT J5LiveLoadIT: loadRunId run-23af5b4f-6e99-4088-8b9a-0c7e365ff600
+LIVE-REPORT J5LiveLoadIT: converterRunId run-dd213dd4-d4af-4076-9f7a-d6095fd338c0
+LIVE-REPORT J5LiveLoadIT: sourceExportRunId run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b
+LIVE-REPORT J5LiveLoadIT: exchangeManifestSha256 1678557fa881df9a7abf6a9a8ef402954e2ecc6802b5efc61e6c783c3511f699
+LIVE-REPORT J5LiveLoadIT: sourceExportManifestSha256 059f0c5523d73a4ab2648f6861cdf852874497fce0f0ccd2c070bf42776c9350
+LIVE-REPORT J5LiveLoadIT: targets LIVE (dryRun=false) region us-east-2: S3 scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2; DynamoDB scholarchain-p7-storage-test-run-ledger,scholarchain-p7-storage-test-artifact-registry,scholarchain-p7-storage-test-researcher-metrics; Neptune bulk loader scholarchain-p7-storage-test.<RESOURCE_ID:7>.us-east-2.neptune.amazonaws.com:8182 (IAM auth); S3 Vectors NOT WRITTEN (not embedded)
+LIVE-REPORT J5LiveLoadIT: 
+LIVE-REPORT J5LiveLoadIT: EXCHANGE TABLES (verified): table rows files storedBytes maxLineBytes
+LIVE-REPORT J5LiveLoadIT:   window_definition 4 1 3361 846
+LIVE-REPORT J5LiveLoadIT:   mention_resolution 8933 1 7320741 878
+LIVE-REPORT J5LiveLoadIT:   mention_decision_link 95388 1 82254777 957
+LIVE-REPORT J5LiveLoadIT:   researcher_node 6875 1 5438897 862
+LIVE-REPORT J5LiveLoadIT:   work_node 1580 1 1275373 905
+LIVE-REPORT J5LiveLoadIT:   author_mention_node 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   authored_edge 8933 1 8682775 1063
+LIVE-REPORT J5LiveLoadIT:   researcher_collaboration_metrics 14700 1 19835572 1417
+LIVE-REPORT J5LiveLoadIT:   coauthored_with 52379 1 63309521 1273
+LIVE-REPORT J5LiveLoadIT:   coauthor_edge_support 54546 1 42281582 782
+LIVE-REPORT J5LiveLoadIT:   component_membership 14700 1 12444712 873
+LIVE-REPORT J5LiveLoadIT:   component_summary 1420 1 1329721 977
+LIVE-REPORT J5LiveLoadIT:   community_membership 14700 1 12915112 905
+LIVE-REPORT J5LiveLoadIT:   community 1909 1 2097512 1145
+LIVE-REPORT J5LiveLoadIT:   bridge_measure 14700 1 15844834 1148
+LIVE-REPORT J5LiveLoadIT:   k_core 14700 1 12399003 899
+LIVE-REPORT J5LiveLoadIT:   path_evidence 5 1 6200 1458
+LIVE-REPORT J5LiveLoadIT:   semantic_summary 18153 1 34989566 2622
+LIVE-REPORT J5LiveLoadIT:   venue 1 1 579 578
+LIVE-REPORT J5LiveLoadIT:   institution 675 1 939495 1529
+LIVE-REPORT J5LiveLoadIT:   affiliated_with 4 1 5020 1254
+LIVE-REPORT J5LiveLoadIT:   affiliated_with_evidence 4 1 2828 706
+LIVE-REPORT J5LiveLoadIT:   topic 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   has_topic 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   has_topic_evidence 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   authorship_affiliation 17416 1 24065437 1569
+LIVE-REPORT J5LiveLoadIT:   total 341725 rows, 347442618 bytes
+LIVE-REPORT J5LiveLoadIT: 
+LIVE-REPORT J5LiveLoadIT: STEPS: step loadKey status disposition attempt producedBy counts
+LIVE-REPORT J5LiveLoadIT:   storage.load.verify exchange SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 files=22 rows=341725 storedBytes=347442618 tables=26
+LIVE-REPORT J5LiveLoadIT:   storage.load.run-manifest run SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 bytes=2960 objects=1
+LIVE-REPORT J5LiveLoadIT:   storage.load.archive exchange SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 alreadyPresent=0 bytes=347568380 created=24 objects=24
+LIVE-REPORT J5LiveLoadIT:   storage.load.neptune-csv bulk-load SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 checks=31 csvBytes=222651447 csvFiles=15 edge.AFFILIATED_WITH=4 edge.AUTHORED=8933 edge.COAUTHORED_WITH=52379 edge.HAS_TOPIC=0 edge.PUBLISHED_IN=1580 edge.RESOLVES_TO=8933 edge.SUPPORTED_BY=54546 edges=126375 mentionDecisionLinkRowsNotLoaded=95388 mentionResolutionsResolved=8933 mentionResolutionsUnresolved=0 vertex.AuthorMention=0 vertex.CoauthorSupport=54546 vertex.EdgeEvidence=4 vertex.GraphRun=1 vertex.Institution=675 vertex.MentionResolution=8933 vertex.Researcher=6875 vertex.Topic=0 vertex.Venue=1 vertex.Work=1580 vertices=72615 warnings=0
+LIVE-REPORT J5LiveLoadIT:   storage.load.metric-cache researcher_collaboration_metrics SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 batches=30 rows=14700 skippedUnchanged=0 written=14700
+LIVE-REPORT J5LiveLoadIT:   storage.load.metric-cache component_membership SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 batches=30 rows=14700 skippedUnchanged=0 written=14700
+LIVE-REPORT J5LiveLoadIT:   storage.load.metric-cache community_membership SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 batches=30 communityStatus.CONVERGED=14700 rows=14700 skippedUnchanged=0 written=14700
+LIVE-REPORT J5LiveLoadIT:   storage.load.metric-cache bridge_measure SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 batches=30 communityStatus.CONVERGED=14700 rows=14700 skippedUnchanged=0 written=14700
+LIVE-REPORT J5LiveLoadIT:   storage.load.metric-cache k_core SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 batches=30 rows=14700 skippedUnchanged=0 written=14700
+LIVE-REPORT J5LiveLoadIT:   storage.load.semantic-text semantic_summary SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 alreadyPresent=0 created=18153 rows=18153 textBytes=11640783 texts=18153
+LIVE-REPORT J5LiveLoadIT:   storage.load.vector-input semantic_summary SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 index.collaboration-community-v1=1868 index.collaboration-path-v1=5 index.paper-abstract-v1=1580 index.researcher-profile-v1=14700 index.topic-institution-summary-v1=0 inputs=18153 notIndexed=0 rejectedInputs=0 vectorsWritten=0
+LIVE-REPORT J5LiveLoadIT:   storage.load.neptune-submit bulk-load SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 attempt=1 graphPointerServed=1 insertErrors=0 journalRecords=4 journalRecordsWritten=4 parsingErrors=0 polls=27 state.LOADED=1 submitted=1 totalDuplicates=0 totalRecords=1604111
+LIVE-REPORT J5LiveLoadIT:   storage.load.report run SUCCEEDED EXECUTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 bytes=28267 objects=2
+LIVE-REPORT J5LiveLoadIT: 
+LIVE-REPORT J5LiveLoadIT: GRAPH (bulk load neptune-bulk-load:v1:67c9cbfbf5b4ca293ab764999a7b268695e7d9ca098630fc7ae246c4283b96b1; PREPARED_NOT_SUBMITTED; reload idempotency UNVERIFIED)
+LIVE-REPORT J5LiveLoadIT:   openCypher templates UNVERIFIED against Neptune
+LIVE-REPORT J5LiveLoadIT:   graphRunId (graph content) run-90041c77-fe61-4ebf-9202-d0be0a195e4f prepared by load run run-23af5b4f-6e99-4088-8b9a-0c7e365ff600
+LIVE-REPORT J5LiveLoadIT:   manifest s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/graph/runs/run-23af5b4f-6e99-4088-8b9a-0c7e365ff600/neptune/neptune-bulk-load-manifest.json
+LIVE-REPORT J5LiveLoadIT:   kind label rows files bytes maxRecordBytes
+LIVE-REPORT J5LiveLoadIT:   vertex Researcher 6875 1 7548521 862
+LIVE-REPORT J5LiveLoadIT:   vertex Work 1580 1 1703781 905
+LIVE-REPORT J5LiveLoadIT:   vertex AuthorMention 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   vertex Venue 1 1 871 578
+LIVE-REPORT J5LiveLoadIT:   vertex Institution 675 1 1150111 1529
+LIVE-REPORT J5LiveLoadIT:   vertex Topic 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   vertex CoauthorSupport 54546 1 63735176 782
+LIVE-REPORT J5LiveLoadIT:   vertex EdgeEvidence 4 1 4427 706
+LIVE-REPORT J5LiveLoadIT:   vertex MentionResolution 8933 1 10282548 878
+LIVE-REPORT J5LiveLoadIT:   vertex GraphRun 1 1 768 387
+LIVE-REPORT J5LiveLoadIT:   edge AUTHORED 8933 1 12160948 1063
+LIVE-REPORT J5LiveLoadIT:   edge COAUTHORED_WITH 52379 2 99024119 1273
+LIVE-REPORT J5LiveLoadIT:   edge AFFILIATED_WITH 4 1 7030 1254
+LIVE-REPORT J5LiveLoadIT:   edge HAS_TOPIC 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   edge SUPPORTED_BY 54546 1 23597674 0
+LIVE-REPORT J5LiveLoadIT:   edge PUBLISHED_IN 1580 1 291589 0
+LIVE-REPORT J5LiveLoadIT:   edge RESOLVES_TO 8933 1 3143884 0
+LIVE-REPORT J5LiveLoadIT:   LOADER RISK counters (String values per label): label backslash semicolon lineBreak nonAscii emptyString
+LIVE-REPORT J5LiveLoadIT:   risk vertex Researcher 0 0 0 216 0
+LIVE-REPORT J5LiveLoadIT:   risk vertex Work 2 2 0 2 0
+LIVE-REPORT J5LiveLoadIT:   risk vertex AuthorMention 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk vertex Venue 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk vertex Institution 0 0 0 123 0
+LIVE-REPORT J5LiveLoadIT:   risk vertex Topic 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk vertex CoauthorSupport 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk vertex EdgeEvidence 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk vertex MentionResolution 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk vertex GraphRun 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk edge AUTHORED 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk edge COAUTHORED_WITH 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk edge AFFILIATED_WITH 0 4 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk edge HAS_TOPIC 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk edge SUPPORTED_BY 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk edge PUBLISHED_IN 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   risk edge RESOLVES_TO 0 0 0 0 0
+LIVE-REPORT J5LiveLoadIT:   NOTE: documented: ';' separates values only in array-typed columns (none here) and other escape characters are stored verbatim. NOT OBSERVED on a real loader: checking the rows counted above must be the FIRST check on a live load.
+LIVE-REPORT J5LiveLoadIT:   works with venueId 1580, without 0, with venueId but no venue row 0 (no PUBLISHED_IN derived for those)
+LIVE-REPORT J5LiveLoadIT:   mention_resolution rows: RESOLVED 8933 (one MentionResolution vertex and one RESOLVES_TO edge each), UNRESOLVED 0 (no element); mention_decision_link rows 95388 (JOINED 30902), checked, NOT loaded
+LIVE-REPORT J5LiveLoadIT:   edge labels NOT BUILT (explicit gap): DERIVED_FROM
+LIVE-REPORT J5LiveLoadIT:   checks: name severity examined violations
+LIVE-REPORT J5LiveLoadIT:   model-conformance FAIL 198990 0
+LIVE-REPORT J5LiveLoadIT:   record-is-source-line FAIL 133930 0
+LIVE-REPORT J5LiveLoadIT:   vertex-ids-unique FAIL 72615 0
+LIVE-REPORT J5LiveLoadIT:   vertex-id-namespaces-disjoint FAIL 8 0
+LIVE-REPORT J5LiveLoadIT:   edge-ids-unique FAIL 126375 0
+LIVE-REPORT J5LiveLoadIT:   window-definitions-unique FAIL 4 0
+LIVE-REPORT J5LiveLoadIT:   author-mention-work-exists FAIL 0 0
+LIVE-REPORT J5LiveLoadIT:   authored-endpoints FAIL 8933 0
+LIVE-REPORT J5LiveLoadIT:   coauthor-endpoints FAIL 52379 0
+LIVE-REPORT J5LiveLoadIT:   coauthor-canonical-pair FAIL 52379 0
+LIVE-REPORT J5LiveLoadIT:   coauthor-window-defined FAIL 52379 0
+LIVE-REPORT J5LiveLoadIT:   coauthor-support-ref FAIL 52379 0
+LIVE-REPORT J5LiveLoadIT:   coauthor-support-count FAIL 52379 0
+LIVE-REPORT J5LiveLoadIT:   coauthor-support-years FAIL 52379 0
+LIVE-REPORT J5LiveLoadIT:   coauthor-representative-works FAIL 52379 0
+LIVE-REPORT J5LiveLoadIT:   support-edge-exists FAIL 54546 0
+LIVE-REPORT J5LiveLoadIT:   support-work-exists FAIL 54546 0
+LIVE-REPORT J5LiveLoadIT:   relation-endpoints FAIL 4 0
+LIVE-REPORT J5LiveLoadIT:   relation-evidence FAIL 4 0
+LIVE-REPORT J5LiveLoadIT:   evidence-edge-exists FAIL 4 0
+LIVE-REPORT J5LiveLoadIT:   resolves-to-endpoints FAIL 8933 0
+LIVE-REPORT J5LiveLoadIT:   resolves-to-identity FAIL 8933 0
+LIVE-REPORT J5LiveLoadIT:   resolves-to-authored FAIL 8933 0
+LIVE-REPORT J5LiveLoadIT:   resolves-to-decision-count FAIL 8933 0
+LIVE-REPORT J5LiveLoadIT:   resolution-unresolved-mention-exists FAIL 0 0
+LIVE-REPORT J5LiveLoadIT:   decision-link-mention-resolved FAIL 95388 0
+LIVE-REPORT J5LiveLoadIT:   graph-policy-single FAIL 1 0
+LIVE-REPORT J5LiveLoadIT:   graph-run-valid FAIL 1 0
+LIVE-REPORT J5LiveLoadIT:   empty-string-required-properties FAIL 1131183 0
+LIVE-REPORT J5LiveLoadIT:   published-in-venue-exists WARN 1580 0
+LIVE-REPORT J5LiveLoadIT:   empty-string-properties WARN 2255 0
+LIVE-REPORT J5LiveLoadIT: 
+LIVE-REPORT J5LiveLoadIT: BULK LOAD (submission journal; state LOADED; attempts 1)
+LIVE-REPORT J5LiveLoadIT:   cluster scholarchain-p7-storage-test.<RESOURCE_ID:7>.us-east-2.neptune.amazonaws.com:8182
+LIVE-REPORT J5LiveLoadIT:   journal s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/graph/runs/run-90041c77-fe61-4ebf-9202-d0be0a195e4f/neptune/submission/cluster-80c1d304febd7ca7/
+LIVE-REPORT J5LiveLoadIT:   loader job 2d26a885-737b-428f-9287-04e9b78d68f8 status LOAD_COMPLETED totalRecords 1604111 totalDuplicates 0 parsingErrors 0 insertErrors 0
+LIVE-REPORT J5LiveLoadIT:   transitions: seq state attempt recordedBy loadId loaderStatus errorCodes
+LIVE-REPORT J5LiveLoadIT:   1 SUBMIT_INTENT 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 - - -
+LIVE-REPORT J5LiveLoadIT:   2 SUBMITTED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 2d26a885-737b-428f-9287-04e9b78d68f8 - -
+LIVE-REPORT J5LiveLoadIT:   3 IN_PROGRESS 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 2d26a885-737b-428f-9287-04e9b78d68f8 LOAD_IN_PROGRESS -
+LIVE-REPORT J5LiveLoadIT:   4 LOADED 1 run-23af5b4f-6e99-4088-8b9a-0c7e365ff600 2d26a885-737b-428f-9287-04e9b78d68f8 LOAD_COMPLETED -
+LIVE-REPORT J5LiveLoadIT: 
+LIVE-REPORT J5LiveLoadIT: VECTORS (NOT_EMBEDDED_PHASE_8; model NOT_EMBEDDED_PHASE_8:0; paperAbstractFromWorkSummary true)
+LIVE-REPORT J5LiveLoadIT:   researcher-profile-v1 source RESEARCHER_PROFILE rows 14700 communityId=14700 dataScope=14700 documentType=14700 embeddingModel=14700 institutionIds=12246 researcherIds=14700 runId=14700 sourceDataset=14700 sourceVersion=14700 subjectId=14700 textHash=14700 textS3Uri=14700 topicIds=0 windowEndYear=14700 windowKey=14700 windowStartYear=14700
+LIVE-REPORT J5LiveLoadIT:   collaboration-community-v1 source COMMUNITY_PROFILE rows 1868 communityId=1868 dataScope=1868 documentType=1868 embeddingModel=1868 institutionIds=0 researcherIds=0 runId=1868 sourceDataset=1868 sourceVersion=1868 subjectId=1868 textHash=1868 textS3Uri=1868 topicIds=0 windowEndYear=1868 windowKey=1868 windowStartYear=1868
+LIVE-REPORT J5LiveLoadIT:   paper-abstract-v1 source WORK_SUMMARY rows 1580 communityId=0 dataScope=1580 documentType=1580 embeddingModel=1580 institutionIds=1396 researcherIds=0 runId=1580 sourceDataset=1580 sourceVersion=1580 subjectId=1580 textHash=1580 textS3Uri=1580 topicIds=0 windowEndYear=0 windowKey=0 windowStartYear=0
+LIVE-REPORT J5LiveLoadIT:   collaboration-path-v1 source PATH_EXPLANATION rows 5 communityId=0 dataScope=5 documentType=5 embeddingModel=5 institutionIds=0 researcherIds=5 runId=5 sourceDataset=5 sourceVersion=5 subjectId=5 textHash=5 textS3Uri=5 topicIds=0 windowEndYear=5 windowKey=5 windowStartYear=5
+LIVE-REPORT J5LiveLoadIT:   topic-institution-summary-v1 source NO_SOURCE rows 0 communityId=0 dataScope=0 documentType=0 embeddingModel=0 institutionIds=0 researcherIds=0 runId=0 sourceDataset=0 sourceVersion=0 subjectId=0 textHash=0 textS3Uri=0 topicIds=0 windowEndYear=0 windowKey=0 windowStartYear=0
+LIVE-REPORT J5LiveLoadIT:   NOTE: paper-abstract-v1 holds GENERATED WORK_SUMMARY texts (documentType work-summary on every input); they are NOT abstracts (the export has none).
+LIVE-REPORT J5LiveLoadIT:   NOTE: topic-institution-summary-v1 has NO SOURCE (0 inputs); topicIds is on 0 inputs.
+LIVE-REPORT J5LiveLoadIT:   dataset identity (metadata sourceDataset) run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b
+LIVE-REPORT J5LiveLoadIT:     basis: the Spark export run: provenance.runId of every summary row = sourceExportRunId of the verified load-exchange manifest; no data-set name or snapshot exists for summary rows
+LIVE-REPORT J5LiveLoadIT:   source versions (metadata sourceVersion) bounded-bfs-min-parent-v1=5 collab-metrics-v1=16280 label-propagation-v2=1868
+LIVE-REPORT J5LiveLoadIT:   data scopes (metadata dataScope) REAL_SAMPLE=18153
+LIVE-REPORT J5LiveLoadIT:   source snapshot in institution provenance: OPENALEX openalex-api-by-dblp-doi-20261115 (675 rows)
+LIVE-REPORT J5LiveLoadIT:   source snapshot in work_node provenance: DBLP dblp-xml-2026-11-01 (1580 rows)
+LIVE-REPORT J5LiveLoadIT:   rejected inputs 0
+LIVE-REPORT J5LiveLoadIT:   counters affiliationRowsMatchedByIdentifier=8977 affiliationRowsMatchedWithResearcher=8843 communityIdAbsentNoMembershipRow=0 communityIdAbsentNoRow=0 communityIdAbsentNotConverged=0 institutionIdsDistinct=651 institutionIdsTruncated=0 institutionIdsWithoutInstitutionRow=8 pathResearcherIdsTruncated=0 summaryRows=18153 textsNotNfc=0
+LIVE-REPORT J5LiveLoadIT: 
+LIVE-REPORT J5LiveLoadIT: LIMITATIONS
+LIVE-REPORT J5LiveLoadIT:   - NOT a dry run (dryRun = false). The stores of this load were: LIVE (dryRun=false) region us-east-2: S3 scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2; DynamoDB scholarchain-p7-storage-test-run-ledger,scholarchain-p7-storage-test-artifact-registry,scholarchain-p7-storage-test-researcher-metrics; Neptune bulk loader scholarchain-p7-storage-test.<RESOURCE_ID:7>.us-east-2.neptune.amazonaws.com:8182 (IAM auth); S3 Vectors NOT WRITTEN (not embedded). That description is the statement of the caller that composed the stores; this report read nothing back from them except what its BULK LOAD section says.
+LIVE-REPORT J5LiveLoadIT:   - LIVE LOAD: the submission journal of the Neptune bulk load ends in state LOADED. Only LOADED means that the loader reported LOAD_COMPLETED for the prepared files; apart from the GraphRun pointer no loaded element was read back.
+LIVE-REPORT J5LiveLoadIT:   - openCypher templates UNVERIFIED against Neptune: no Cypher engine has evaluated the read templates; the first deployment must run the live smoke check before relying on them.
+LIVE-REPORT J5LiveLoadIT:   - Backslash and ';' in String values: the Gremlin CSV documentation says ';' separates values only in ARRAY-typed columns (this model declares none) and that other escape characters are stored verbatim. That is documentation, NOT an observation: no real loader has parsed these files, so the rows counted under LOADER RISK must be the first check on a live load.
+LIVE-REPORT J5LiveLoadIT:   - Reload behaviour of the Neptune bulk loader for an ID that already exists in a cluster is NOT DOCUMENTED on the pages read for the Gremlin CSV format (UNVERIFIED): a load that succeeded is therefore never submitted again.
+LIVE-REPORT J5LiveLoadIT:   - No embedding and no vector exists (NOT_EMBEDDED_PHASE_8): real embedding generation is Phase 8. This load wrote texts and vector inputs only; no vector index was written.
+LIVE-REPORT J5LiveLoadIT:   - topicIds is never set: the export has no topic rows (missing source).
+LIVE-REPORT J5LiveLoadIT:   - topic-institution-summary-v1 has NO SOURCE: no topic or institution summary document exists in the export. Nothing is invented for it; the index stays empty.
+LIVE-REPORT J5LiveLoadIT:   - paper-abstract-v1 is fed by GENERATED WORK_SUMMARY texts (documentType work-summary on every input). They are NOT abstracts: the export holds no abstract text. The required index name is used for them by human ruling, on the condition that this is stated wherever they appear.
+LIVE-REPORT J5LiveLoadIT:   - Vector metadata sourceDataset is the DATASET IDENTITY: the source export run id. It is neither the data scope (REAL_SAMPLE is a scope, not a data set) nor the row's sourceVersion. Those are two further filterable metadata fields of their own (sourceVersion, dataScope), each copied from the summary row; no data-set name and no source-system snapshot exists for a summary row, and none is claimed.
+LIVE-REPORT J5LiveLoadIT:   - RESOLVES_TO is built ONLY from the 8933 mention_resolution rows: each RESOLVED row is one MentionResolution vertex and one RESOLVES_TO edge to its Researcher. DERIVED_FROM is NOT BUILT (explicit gap): the export's mention_decision_link table holds its 95388 LINK rows (decision id, outcome, role, counterpart), not match-decision records, and no MatchDecision vertex is fabricated from them.
+LIVE-REPORT J5LiveLoadIT:   - A run that ended COMPLETED_WITH_FAILED_STEPS cannot be completed under the same run id (its report is immutable): load again with a NEW run id; steps that succeeded are skipped as unchanged.
+LIVE-REPORT J5LiveLoadIT:   - SCRATCH CANDIDATE: nothing here is an accepted or production data set.

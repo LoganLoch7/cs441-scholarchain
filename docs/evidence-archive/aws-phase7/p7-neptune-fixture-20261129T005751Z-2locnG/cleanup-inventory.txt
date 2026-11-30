@@ -1,0 +1,10 @@
+LIVE-OBSERVED NeptuneLiveIT load status: Some((LOAD_COMPLETED,Some(467),Some(0),Vector()))
+LIVE-WROTE NeptuneLiveIT: 7 entries attempted or written, left behind (no delete is performed)
+LIVE-WROTE NeptuneLiveIT: s3-object s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/graph/runs/run-92d7c489-499f-4437-964a-44e7bef5b781/live-it/neptune/csv/vertices.csv
+LIVE-WROTE NeptuneLiveIT: s3-object s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/graph/runs/run-92d7c489-499f-4437-964a-44e7bef5b781/live-it/neptune/csv/edges.csv
+LIVE-WROTE NeptuneLiveIT: neptune-load-attempt source=s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/graph/runs/run-92d7c489-499f-4437-964a-44e7bef5b781/live-it/neptune/csv/
+LIVE-WROTE NeptuneLiveIT: neptune-graph the synthetic fixture graph (fixed element IDs) may be in the cluster
+LIVE-WROTE NeptuneLiveIT: neptune-load loadId=661c1b51-f956-4c30-aaa9-adb0229c88ae source=s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/graph/runs/run-92d7c489-499f-4437-964a-44e7bef5b781/live-it/neptune/csv/
+LIVE-WROTE NeptuneLiveIT: neptune-load-attempt read-only principal, expected to be DENIED; source=s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/graph/runs/run-92d7c489-499f-4437-964a-44e7bef5b781/live-it/neptune/csv/
+LIVE-WROTE NeptuneLiveIT: s3-object-attempt read-only principal, expected to be DENIED; s3://scholarchain-p7-storage-test-<ACCOUNT_ID>-us-east-2/graph/runs/run-92d7c489-499f-4437-964a-44e7bef5b781/live-it/read-only-must-not-write.txt
+LIVE-WROTE NeptuneLiveIT: 38 requests (cap 400)

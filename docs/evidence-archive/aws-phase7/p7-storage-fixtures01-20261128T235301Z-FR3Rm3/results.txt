@@ -1,0 +1,3 @@
+S3LiveIT PASSED tests=4
+DynamoLiveIT PASSED tests=5
+VectorsLiveIT PASSED tests=5

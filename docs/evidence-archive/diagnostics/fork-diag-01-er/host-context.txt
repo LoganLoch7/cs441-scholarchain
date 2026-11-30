@@ -1,0 +1,31 @@
+date-utc 2026-11-30T12:06:03Z
+Linux <USER> 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+8
+               total        used        free      shared  buff/cache   available
+Mem:            7849         911        2837           4        4100        6733
+Swap:           2048           0        2047
+ 06:06:03 up 24 min,  0 users,  load average: 2.05, 1.61, 0.92
+--- java
+openjdk version "<IP>" 2026-11-17
+OpenJDK Runtime Environment (build 17.0.21.1+2-1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 17.0.21.1+2-1-22.04.1-Ubuntu, mixed mode, sharing)
+--- sbt script
+/usr/bin/sbt
+/usr/share/sbt/bin/sbt
+--- hostname
+<USER>
+--- nsswitch
+hosts:          files dns
+--- resolver lookups (each bounded at 15 s)
+getent ahostsv4 <USER> rc=0 ms=11 :: 127.0.1.1       STREAM <USER>.localdomain;127.0.1.1       DGRAM  ;127.0.1.1       RAW    ;
+getent ahosts <USER> rc=0 ms=8 :: 127.0.1.1       STREAM <USER>.localdomain;127.0.1.1       DGRAM  ;127.0.1.1       RAW    ;
+getent hosts <USER> rc=0 ms=10 :: <IP> <USER>;<IP> <USER>;<IP> <USER>;<IP> <USER>;
+getent ahostsv4 localhost rc=0 ms=8 :: 127.0.0.1       STREAM localhost;127.0.0.1       DGRAM  ;127.0.0.1       RAW    ;
+getent hosts 127.0.1.1 rc=0 ms=6 :: 127.0.1.1       <USER>.localdomain <USER>;
+getent hosts <IP> rc=2 ms=26 :: 
+--- lo IPv4
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet <IP> brd <IP> scope global lo
+       valid_lft forever preferred_lft forever

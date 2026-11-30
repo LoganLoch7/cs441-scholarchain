@@ -1,0 +1,4 @@
+job state (get-job-run) SUCCESS; run-record final_state SUCCESS
+rc=0 log=<HOME>/scholarchain-recovery/p6-2026-11-11-wiEM73lD/work/logs/p6j5-cmp-ref-01a91ef4.log
+cmp-ref rc=0 outcome=EQUAL (required: rc 0 AND outcome EQUAL; 3 = DIFFERENT or comparator crash, 4 = UNSUPPORTED, 2 = usage); report <HOME>/scholarchain-evidence/p6-emr-job5-compare-p6emr-20261128T071305Z-01a91ef4/compare-ref.json
+mode cmp-ref (job state SUCCESS) exit 0; results in <HOME>/scholarchain-evidence/p6-emr-job5-compare-p6emr-20261128T071305Z-01a91ef4

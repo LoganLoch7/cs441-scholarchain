@@ -1,0 +1,743 @@
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true
+[info] welcome to sbt 1.13.0 (Ubuntu Java 17.0.21.1)
+[info] loading project definition from <HOME>/projects/cs441-scholarchain-p9/project/project
+[info] loading settings for project cs441-scholarchain-p9-build from ledger-shared.sbt, plugins.sbt...
+[info] loading project definition from <HOME>/projects/cs441-scholarchain-p9/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/projects/cs441-scholarchain-p9/)
+[success] Total time: 7 s, completed Nov 30, 2026, 12:55:49 AM
+[info] ledgerCheck: 15 keys, exact key set, sha256 8d819995251cbc9101fcff7f6f31a3275491fad316665f27f87c7925adeb4ebf (unchanged since load)
+[success] Total time: 0 s, completed Nov 30, 2026, 12:55:49 AM
+[info] graphCheck: core -> {}; entityResolution -> {core}; hadoop -> {core}; rag -> {core}; root -> {}; services -> {core,rag,storage}; sparkAnalytics -> {core}; storage -> {core}; no module-local build code
+[success] Total time: 1 s, completed Nov 30, 2026, 12:55:50 AM
+[info] scalafmtVersionCheck: .scalafmt.conf version 3.11.5 equals the ledger
+[success] Total time: 0 s, completed Nov 30, 2026, 12:55:50 AM
+[info] ledgerCheck: 15 keys, exact key set, sha256 8d819995251cbc9101fcff7f6f31a3275491fad316665f27f87c7925adeb4ebf (unchanged since load)
+[info] graphCheck: core -> {}; entityResolution -> {core}; hadoop -> {core}; rag -> {core}; root -> {}; services -> {core,rag,storage}; sparkAnalytics -> {core}; storage -> {core}; no module-local build code
+[info] scalafmtVersionCheck: .scalafmt.conf version 3.11.5 equals the ledger
+[info] scalafmt: Checking 3 Scala sources (<HOME>/projects/cs441-scholarchain-p9)...
+[info] scalafmt: Checking 3 Scala sources (<HOME>/projects/cs441-scholarchain-p9)...
+[info] scalafmt: Checking 82 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/core)...
+[info] scalafmt: Checking 18 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/rag)...
+[info] scalafmt: Checking 36 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/rag)...
+[info] scalafmt: Checking 39 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/hadoop)...
+[info] scalafmt: Checking 52 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/hadoop)...
+[info] scalafmt: Checking 42 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/storage)...
+[info] scalafmt: Checking 76 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/spark)...
+[info] scalafmt: Checking 33 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/spark)...
+[info] scalafmt: Checking 51 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/storage)...
+[info] scalafmt: Checking 64 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/entity-resolution)...
+[info] scalafmt: Checking 33 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/entity-resolution)...
+[info] scalafmt: Checking 91 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/core)...
+[info] scalafmt: Checking 9 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/services)...
+[info] scalafmt: Checking 11 Scala sources (<HOME>/projects/cs441-scholarchain-p9/modules/services)...
+[info] pinsCheck: core resolves every ledger-pinned library at its ledger value
+[info] pinsCheck: entityResolution resolves every ledger-pinned library at its ledger value
+[info] pinsCheck: storage resolves every ledger-pinned library at its ledger value
+[info] pinsCheck: hadoop resolves every ledger-pinned library at its ledger value
+[info] pinsCheck: rag resolves every ledger-pinned library at its ledger value
+[info] pinsCheck: sparkAnalytics resolves every ledger-pinned library at its ledger value
+[info] pinsCheck: services resolves every ledger-pinned library at its ledger value
+[info] compiling 91 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/core/target/scala-3.3.7/classes ...
+[info] done compiling
+[info] compiling 33 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/entity-resolution/target/scala-3.3.7/classes ...
+[info] compiling 42 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/storage/target/scala-3.3.7/classes ...
+[info] compiling 36 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/rag/target/scala-3.3.7/classes ...
+[info] compiling 39 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/hadoop/target/scala-3.3.7/classes ...
+[info] compiling 82 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/core/target/scala-3.3.7/test-classes ...
+[info] compiling 33 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/spark/target/scala-3.3.7/classes ...
+[info] done compiling
+[info] done compiling
+[info] compiling 76 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/spark/target/scala-3.3.7/test-classes ...
+[info] build record: wrote <HOME>/projects/cs441-scholarchain-p9/modules/hadoop/target/scala-3.3.7/classes/META-INF/scholarchain/build-provenance-hadoop.json (139 inputs, 2246 core and 530 hadoop class-directory files, 0 managed inputs; build definition captured at load 782495378943879, unchanged on disk; inputs unchanged since before compilation)
+[info] compiling 52 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/hadoop/target/scala-3.3.7/test-classes ...
+[info] done compiling
+[info] compiling 18 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/rag/target/scala-3.3.7/test-classes ...
+[info] done compiling
+[info] done compiling
+[info] compiling 51 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/storage/target/scala-3.3.7/test-classes ...
+[info] compiling 11 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/services/target/scala-3.3.7/classes ...
+[info] done compiling
+[info] done compiling
+[info] compiling 64 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/entity-resolution/target/scala-3.3.7/test-classes ...
+[info] done compiling
+[info] done compiling
+[info] compiling 9 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/services/target/scala-3.3.7/test-classes ...
+[info] done compiling
+[info] done compiling
+[info] done compiling
+[info] done compiling
+Test run [36mscholarchain.rag.render.RendererSuite[0m started
+[32mscholarchain.rag.render.RendererSuite[0m: finished [90m1.401s[0m
+Test run [36mscholarchain.rag.render.RendererSuite[0m finished: 0 failed, 0 ignored, 16 total [90m1.454s[0m
+Test run [36mscholarchain.rag.workflow.CorrectiveWorkflowSuite[0m started
+[32mscholarchain.rag.workflow.CorrectiveWorkflowSuite[0m: finished [90m3.905s[0m
+Test run [36mscholarchain.rag.workflow.CorrectiveWorkflowSuite[0m finished: 0 failed, 0 ignored, 34 total [90m3.906s[0m
+Test run [36mscholarchain.rag.workflow.QueryPlannerSuite[0m started
+[32mscholarchain.rag.workflow.QueryPlannerSuite[0m: finished [90m0.092s[0m
+Test run [36mscholarchain.rag.workflow.QueryPlannerSuite[0m finished: 0 failed, 0 ignored, 15 total [90m0.093s[0m
+Test run [36mscholarchain.rag.render.TemplatesSuite[0m started
+[32mscholarchain.rag.render.TemplatesSuite[0m: finished [90m0.033s[0m
+Test run [36mscholarchain.rag.render.TemplatesSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.034s[0m
+Test run [36mscholarchain.rag.render.ArtifactAndCliSuite[0m started
+[32mscholarchain.rag.render.ArtifactAndCliSuite[0m: finished [90m1.03s[0m
+Test run [36mscholarchain.rag.render.ArtifactAndCliSuite[0m finished: 0 failed, 0 ignored, 8 total [90m1.03s[0m
+Test run [36mscholarchain.rag.workflow.ResearcherResolverSuite[0m started
+[32mscholarchain.rag.workflow.ResearcherResolverSuite[0m: finished [90m0.047s[0m
+Test run [36mscholarchain.rag.workflow.ResearcherResolverSuite[0m finished: 0 failed, 0 ignored, 15 total [90m0.047s[0m
+Test run [36mscholarchain.rag.workflow.PlannerCoverageSuite[0m started
+[32mscholarchain.rag.workflow.PlannerCoverageSuite[0m: finished [90m0.096s[0m
+Test run [36mscholarchain.rag.workflow.PlannerCoverageSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.096s[0m
+Test run [36mscholarchain.rag.workflow.PlannerGapsSuite[0m started
+[32mscholarchain.rag.workflow.PlannerGapsSuite[0m: finished [90m0.663s[0m
+Test run [36mscholarchain.rag.workflow.PlannerGapsSuite[0m finished: 0 failed, 0 ignored, 35 total [90m0.665s[0m
+Test run [36mscholarchain.rag.embedding.EmbeddingVersioningSuite[0m started
+[32mscholarchain.rag.embedding.EmbeddingVersioningSuite[0m: finished [90m0.074s[0m
+Test run [36mscholarchain.rag.embedding.EmbeddingVersioningSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.074s[0m
+Test run [36mscholarchain.rag.workflow.GuardWorkflowSuite[0m started
+[32mscholarchain.rag.workflow.GuardWorkflowSuite[0m: finished [90m1.228s[0m
+Test run [36mscholarchain.rag.workflow.GuardWorkflowSuite[0m finished: 0 failed, 0 ignored, 17 total [90m1.229s[0m
+Test run [36mscholarchain.rag.workflow.CollaborationWorkflowSuite[0m started
+[32mscholarchain.rag.workflow.CollaborationWorkflowSuite[0m: finished [90m1.188s[0m
+Test run [36mscholarchain.rag.workflow.CollaborationWorkflowSuite[0m finished: 0 failed, 0 ignored, 30 total [90m1.19s[0m
+Test run [36mscholarchain.rag.workflow.ModelPathSuite[0m started
+[32mscholarchain.rag.workflow.ModelPathSuite[0m: finished [90m0.506s[0m
+Test run [36mscholarchain.rag.workflow.ModelPathSuite[0m finished: 0 failed, 0 ignored, 16 total [90m0.506s[0m
+Test run [36mscholarchain.rag.workflow.EvidenceAndVerifierSuite[0m started
+[32mscholarchain.rag.workflow.EvidenceAndVerifierSuite[0m: finished [90m0.115s[0m
+Test run [36mscholarchain.rag.workflow.EvidenceAndVerifierSuite[0m finished: 0 failed, 0 ignored, 12 total [90m0.116s[0m
+Test run [36mscholarchain.rag.context.SemanticContextSuite[0m started
+[32mscholarchain.rag.context.SemanticContextSuite[0m: finished [90m0.193s[0m
+Test run [36mscholarchain.rag.context.SemanticContextSuite[0m finished: 0 failed, 0 ignored, 8 total [90m0.193s[0m
+Test run [36mscholarchain.rag.smoke.RetrievalSmokeSuite[0m started
+[32mscholarchain.rag.smoke.RetrievalSmokeSuite[0m: finished [90m0.277s[0m
+Test run [36mscholarchain.rag.smoke.RetrievalSmokeSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.277s[0m
+Test run [36mscholarchain.rag.render.ChunkPolicySuite[0m started
+[32mscholarchain.rag.render.ChunkPolicySuite[0m: finished [90m0.06s[0m
+Test run [36mscholarchain.rag.render.ChunkPolicySuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.06s[0m
+Test run [36mscholarchain.core.model.S2RecordSuite[0m started
+[32mscholarchain.core.model.S2RecordSuite[0m: finished [90m0.127s[0m
+Test run [36mscholarchain.core.model.S2RecordSuite[0m finished: 0 failed, 0 ignored, 9 total [90m0.132s[0m
+Test run [36mscholarchain.core.model.ExactGroupAggregatorSuite[0m started
+[32mscholarchain.core.model.ExactGroupAggregatorSuite[0m: finished [90m0.184s[0m
+Test run [36mscholarchain.core.model.ExactGroupAggregatorSuite[0m finished: 0 failed, 0 ignored, 9 total [90m0.184s[0m
+Test run [36mscholarchain.core.config.ConfigSuite[0m started
+[32mscholarchain.core.config.ConfigSuite[0m: finished [90m0.326s[0m
+Test run [36mscholarchain.core.config.ConfigSuite[0m finished: 0 failed, 0 ignored, 14 total [90m0.327s[0m
+Test run [36mscholarchain.core.p6.RawAffiliationSelectionSuite[0m started
+[32mscholarchain.core.p6.RawAffiliationSelectionSuite[0m: finished [90m0.571s[0m
+Test run [36mscholarchain.core.p6.RawAffiliationSelectionSuite[0m finished: 0 failed, 0 ignored, 10 total [90m0.571s[0m
+Test run [36mscholarchain.core.p6.AnalyticsMetricsSuite[0m started
+[32mscholarchain.core.p6.AnalyticsMetricsSuite[0m: finished [90m0.15s[0m
+Test run [36mscholarchain.core.p6.AnalyticsMetricsSuite[0m finished: 0 failed, 0 ignored, 15 total [90m0.15s[0m
+Test run [36mscholarchain.core.config.Phase7ConfigSuite[0m started
+[32mscholarchain.core.config.Phase7ConfigSuite[0m: finished [90m0.292s[0m
+Test run [36mscholarchain.core.config.Phase7ConfigSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.293s[0m
+Test run [36mscholarchain.core.p8.EmbeddingModelSuite[0m started
+[32mscholarchain.core.p8.EmbeddingModelSuite[0m: finished [90m0.047s[0m
+Test run [36mscholarchain.core.p8.EmbeddingModelSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.048s[0m
+Test run [36mscholarchain.core.p6.LabelPropagationDecideSuite[0m started
+[32mscholarchain.core.p6.LabelPropagationDecideSuite[0m: finished [90m0.25s[0m
+Test run [36mscholarchain.core.p6.LabelPropagationDecideSuite[0m finished: 0 failed, 0 ignored, 11 total [90m0.25s[0m
+Test run [36mscholarchain.core.json.CodecRegistrySuite[0m started
+[32mscholarchain.core.json.CodecRegistrySuite[0m: finished [90m1.021s[0m
+Test run [36mscholarchain.core.json.CodecRegistrySuite[0m finished: 0 failed, 0 ignored, 2 total [90m1.021s[0m
+Test run [36mscholarchain.core.p6.AnalyticsWindowSuite[0m started
+[32mscholarchain.core.p6.AnalyticsWindowSuite[0m: finished [90m0.018s[0m
+Test run [36mscholarchain.core.p6.AnalyticsWindowSuite[0m finished: 0 failed, 0 ignored, 10 total [90m0.018s[0m
+Test run [36mscholarchain.core.p6.UpstreamLinksSuite[0m started
+[32mscholarchain.core.p6.UpstreamLinksSuite[0m: finished [90m0.035s[0m
+Test run [36mscholarchain.core.p6.UpstreamLinksSuite[0m finished: 0 failed, 0 ignored, 24 total [90m0.036s[0m
+Test run [36mscholarchain.core.p9.AnswerV2Suite[0m started
+[32mscholarchain.core.p9.AnswerV2Suite[0m: finished [90m0.242s[0m
+Test run [36mscholarchain.core.p9.AnswerV2Suite[0m finished: 0 failed, 0 ignored, 30 total [90m0.242s[0m
+Test run [36mscholarchain.core.p6.GraphEdgeV2Suite[0m started
+[32mscholarchain.core.p6.GraphEdgeV2Suite[0m: finished [90m1.741s[0m
+Test run [36mscholarchain.core.p6.GraphEdgeV2Suite[0m finished: 0 failed, 0 ignored, 10 total [90m1.741s[0m
+Test run [36mscholarchain.core.model.ReviewFixesSuite[0m started
+[32mscholarchain.core.model.ReviewFixesSuite[0m: finished [90m0.019s[0m
+Test run [36mscholarchain.core.model.ReviewFixesSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.019s[0m
+Test run [36mscholarchain.core.p6.P6WireContractSuite[0m started
+[32mscholarchain.core.p6.P6WireContractSuite[0m: finished [90m0.543s[0m
+Test run [36mscholarchain.core.p6.P6WireContractSuite[0m finished: 0 failed, 0 ignored, 115 total [90m0.544s[0m
+Test run [36mscholarchain.core.model.PairSuite[0m started
+[32mscholarchain.core.model.PairSuite[0m: finished [90m0.035s[0m
+Test run [36mscholarchain.core.model.PairSuite[0m finished: 0 failed, 0 ignored, 11 total [90m0.035s[0m
+Test run [36mscholarchain.core.p6.ColumnSchemaSuite[0m started
+[32mscholarchain.core.p6.ColumnSchemaSuite[0m: finished [90m0.285s[0m
+Test run [36mscholarchain.core.p6.ColumnSchemaSuite[0m finished: 0 failed, 0 ignored, 117 total [90m0.286s[0m
+Test run [36mscholarchain.core.json.S2WireContractSuite[0m started
+[32mscholarchain.core.json.S2WireContractSuite[0m: finished [90m0.035s[0m
+Test run [36mscholarchain.core.json.S2WireContractSuite[0m finished: 0 failed, 0 ignored, 26 total [90m0.036s[0m
+Test run [36mscholarchain.core.validation.P4ValidationSuite[0m started
+[32mscholarchain.core.validation.P4ValidationSuite[0m: finished [90m0.048s[0m
+Test run [36mscholarchain.core.validation.P4ValidationSuite[0m finished: 0 failed, 0 ignored, 8 total [90m0.048s[0m
+Test run [36mscholarchain.core.p6.LogicalContentV2Suite[0m started
+[32mscholarchain.core.p6.LogicalContentV2Suite[0m: finished [90m0.38s[0m
+Test run [36mscholarchain.core.p6.LogicalContentV2Suite[0m finished: 0 failed, 0 ignored, 10 total [90m0.38s[0m
+Test run [36mscholarchain.core.aws.CredentialsSuite[0m started
+[32mscholarchain.core.aws.CredentialsSuite[0m: finished [90m3.539s[0m
+Test run [36mscholarchain.core.aws.CredentialsSuite[0m finished: 0 failed, 0 ignored, 47 total [90m3.539s[0m
+Test run [36mscholarchain.core.p9.QueryAuditSuite[0m started
+[32mscholarchain.core.p9.QueryAuditSuite[0m: finished [90m0.051s[0m
+Test run [36mscholarchain.core.p9.QueryAuditSuite[0m finished: 0 failed, 0 ignored, 10 total [90m0.052s[0m
+Test run [36mscholarchain.core.blocking.AffiliationCompatibilitySuite[0m started
+[32mscholarchain.core.blocking.AffiliationCompatibilitySuite[0m: finished [90m0.172s[0m
+Test run [36mscholarchain.core.blocking.AffiliationCompatibilitySuite[0m finished: 0 failed, 0 ignored, 17 total [90m0.172s[0m
+Test run [36mscholarchain.core.validation.NormalizeSuite[0m started
+[32mscholarchain.core.validation.NormalizeSuite[0m: finished [90m0.017s[0m
+Test run [36mscholarchain.core.validation.NormalizeSuite[0m finished: 0 failed, 0 ignored, 9 total [90m0.019s[0m
+Test run [36mscholarchain.core.p6.AnalyticsNodesSuite[0m started
+[32mscholarchain.core.p6.AnalyticsNodesSuite[0m: finished [90m0.067s[0m
+Test run [36mscholarchain.core.p6.AnalyticsNodesSuite[0m finished: 0 failed, 0 ignored, 29 total [90m0.068s[0m
+Test run [36mscholarchain.core.blocking.CandidateRecordSuite[0m started
+[32mscholarchain.core.blocking.CandidateRecordSuite[0m: finished [90m0.069s[0m
+Test run [36mscholarchain.core.blocking.CandidateRecordSuite[0m finished: 0 failed, 0 ignored, 18 total [90m0.069s[0m
+Test run [36mscholarchain.core.json.P4WireContractSuite[0m started
+[32mscholarchain.core.json.P4WireContractSuite[0m: finished [90m0.048s[0m
+Test run [36mscholarchain.core.json.P4WireContractSuite[0m finished: 0 failed, 0 ignored, 31 total [90m0.048s[0m
+Test run [36mscholarchain.core.id.GraphIdSuite[0m started
+[32mscholarchain.core.id.GraphIdSuite[0m: finished [90m0.009s[0m
+Test run [36mscholarchain.core.id.GraphIdSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.01s[0m
+Test run [36mscholarchain.core.p6.ExportManifestV2Suite[0m started
+[32mscholarchain.core.p6.ExportManifestV2Suite[0m: finished [90m0.201s[0m
+Test run [36mscholarchain.core.p6.ExportManifestV2Suite[0m finished: 0 failed, 0 ignored, 21 total [90m0.202s[0m
+Test run [36mscholarchain.core.id.BucketedMultisetDigestSuite[0m started
+[32mscholarchain.core.id.BucketedMultisetDigestSuite[0m: finished [90m0.02s[0m
+Test run [36mscholarchain.core.id.BucketedMultisetDigestSuite[0m finished: 0 failed, 0 ignored, 9 total [90m0.02s[0m
+Test run [36mscholarchain.core.p7.StorageRecordsSuite[0m started
+[32mscholarchain.core.p7.StorageRecordsSuite[0m: finished [90m0.083s[0m
+Test run [36mscholarchain.core.p7.StorageRecordsSuite[0m finished: 0 failed, 0 ignored, 16 total [90m0.083s[0m
+Test run [36mscholarchain.core.blocking.FeatureSuite[0m started
+[32mscholarchain.core.blocking.FeatureSuite[0m: finished [90m0.036s[0m
+Test run [36mscholarchain.core.blocking.FeatureSuite[0m finished: 0 failed, 0 ignored, 19 total [90m0.037s[0m
+Test run [36mscholarchain.core.aws.AwsErrorsSuite[0m started
+[32mscholarchain.core.aws.AwsErrorsSuite[0m: finished [90m0.011s[0m
+Test run [36mscholarchain.core.aws.AwsErrorsSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.011s[0m
+Test run [36mscholarchain.core.model.WorkContractSuite[0m started
+[32mscholarchain.core.model.WorkContractSuite[0m: finished [90m0.016s[0m
+Test run [36mscholarchain.core.model.WorkContractSuite[0m finished: 0 failed, 0 ignored, 10 total [90m0.017s[0m
+Test run [36mscholarchain.core.enums.EnumWireSuite[0m started
+[32mscholarchain.core.enums.EnumWireSuite[0m: finished [90m0.005s[0m
+Test run [36mscholarchain.core.enums.EnumWireSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.005s[0m
+Test run [36mscholarchain.core.p9.P9AdditionsSuite[0m started
+[32mscholarchain.core.p9.P9AdditionsSuite[0m: finished [90m0.048s[0m
+Test run [36mscholarchain.core.p9.P9AdditionsSuite[0m finished: 0 failed, 0 ignored, 7 total [90m0.048s[0m
+Test run [36mscholarchain.core.aws.SigV4Suite[0m started
+[32mscholarchain.core.aws.SigV4Suite[0m: finished [90m0.127s[0m
+Test run [36mscholarchain.core.aws.SigV4Suite[0m finished: 0 failed, 0 ignored, 25 total [90m0.127s[0m
+Test run [36mscholarchain.core.id.StableIdSuite[0m started
+[32mscholarchain.core.id.StableIdSuite[0m: finished [90m0.018s[0m
+Test run [36mscholarchain.core.id.StableIdSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.019s[0m
+Test run [36mscholarchain.core.p6.AnalyticsGraphSuite[0m started
+[32mscholarchain.core.p6.AnalyticsGraphSuite[0m: finished [90m0.16s[0m
+Test run [36mscholarchain.core.p6.AnalyticsGraphSuite[0m finished: 0 failed, 0 ignored, 29 total [90m0.16s[0m
+Test run [36mscholarchain.core.json.WireTotalitySuite[0m started
+[32mscholarchain.core.json.WireTotalitySuite[0m: finished [90m0.198s[0m
+Test run [36mscholarchain.core.json.WireTotalitySuite[0m finished: 0 failed, 0 ignored, 8 total [90m0.199s[0m
+Test run [36mscholarchain.core.id.RunIdSuite[0m started
+[32mscholarchain.core.id.RunIdSuite[0m: finished [90m0.006s[0m
+Test run [36mscholarchain.core.id.RunIdSuite[0m finished: 0 failed, 0 ignored, 3 total [90m0.007s[0m
+Test run [36mscholarchain.core.validation.ValidationRulesSuite[0m started
+[32mscholarchain.core.validation.ValidationRulesSuite[0m: finished [90m0.022s[0m
+Test run [36mscholarchain.core.validation.ValidationRulesSuite[0m finished: 0 failed, 0 ignored, 8 total [90m0.022s[0m
+Test run [36mscholarchain.core.p8.RenderedDocumentSuite[0m started
+[32mscholarchain.core.p8.RenderedDocumentSuite[0m: finished [90m0.257s[0m
+Test run [36mscholarchain.core.p8.RenderedDocumentSuite[0m finished: 0 failed, 0 ignored, 35 total [90m0.259s[0m
+Test run [36mscholarchain.core.enums.StorageEnumsSuite[0m started
+[32mscholarchain.core.enums.StorageEnumsSuite[0m: finished [90m0.016s[0m
+Test run [36mscholarchain.core.enums.StorageEnumsSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.016s[0m
+Test run [36mscholarchain.core.aws.HttpSuite[0m started
+[32mscholarchain.core.aws.HttpSuite[0m: finished [90m0.261s[0m
+Test run [36mscholarchain.core.aws.HttpSuite[0m finished: 0 failed, 0 ignored, 14 total [90m0.261s[0m
+Test run [36mscholarchain.core.p6.ConsumerHandoffSuite[0m started
+[32mscholarchain.core.p6.ConsumerHandoffSuite[0m: finished [90m0.477s[0m
+Test run [36mscholarchain.core.p6.ConsumerHandoffSuite[0m finished: 0 failed, 0 ignored, 27 total [90m0.477s[0m
+Test run [36mscholarchain.core.p6.ScaleSmallItemsSuite[0m started
+[32mscholarchain.core.p6.ScaleSmallItemsSuite[0m: finished [90m0.013s[0m
+Test run [36mscholarchain.core.p6.ScaleSmallItemsSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.013s[0m
+Test run [36mscholarchain.core.p6.LabelPropagationV2Suite[0m started
+[32mscholarchain.core.p6.LabelPropagationV2Suite[0m: finished [90m0.833s[0m
+Test run [36mscholarchain.core.p6.LabelPropagationV2Suite[0m finished: 0 failed, 0 ignored, 21 total [90m0.833s[0m
+Test run [36mscholarchain.core.model.SourceRecordSuite[0m started
+[32mscholarchain.core.model.SourceRecordSuite[0m: finished [90m0.04s[0m
+Test run [36mscholarchain.core.model.SourceRecordSuite[0m finished: 0 failed, 0 ignored, 19 total [90m0.04s[0m
+Test run [36mscholarchain.core.p6.IntegrityViolationV2Suite[0m started
+[32mscholarchain.core.p6.IntegrityViolationV2Suite[0m: finished [90m0.036s[0m
+Test run [36mscholarchain.core.p6.IntegrityViolationV2Suite[0m finished: 0 failed, 0 ignored, 10 total [90m0.036s[0m
+Test run [36mscholarchain.core.p9.P9WireContractSuite[0m started
+[32mscholarchain.core.p9.P9WireContractSuite[0m: finished [90m0.305s[0m
+Test run [36mscholarchain.core.p9.P9WireContractSuite[0m finished: 0 failed, 0 ignored, 45 total [90m0.305s[0m
+Test run [36mscholarchain.core.p7.P7WireContractSuite[0m started
+[32mscholarchain.core.p7.P7WireContractSuite[0m: finished [90m0.153s[0m
+Test run [36mscholarchain.core.p7.P7WireContractSuite[0m finished: 0 failed, 0 ignored, 37 total [90m0.154s[0m
+Test run [36mscholarchain.core.aws.JdkHttpTransportLoopbackSuite[0m started
+[32mscholarchain.core.aws.JdkHttpTransportLoopbackSuite[0m: finished [90m2.386s[0m
+Test run [36mscholarchain.core.aws.JdkHttpTransportLoopbackSuite[0m finished: 0 failed, 0 ignored, 7 total [90m2.386s[0m
+Test run [36mscholarchain.core.p9.RuntimePortsSuite[0m started
+[32mscholarchain.core.p9.RuntimePortsSuite[0m: finished [90m1.072s[0m
+Test run [36mscholarchain.core.p9.RuntimePortsSuite[0m finished: 0 failed, 0 ignored, 34 total [90m1.072s[0m
+Test run [36mscholarchain.core.json.NullPrimitiveSuite[0m started
+[32mscholarchain.core.json.NullPrimitiveSuite[0m: finished [90m0.007s[0m
+Test run [36mscholarchain.core.json.NullPrimitiveSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.007s[0m
+Test run [36mscholarchain.core.blocking.BlockingKeySuite[0m started
+[32mscholarchain.core.blocking.BlockingKeySuite[0m: finished [90m0.031s[0m
+Test run [36mscholarchain.core.blocking.BlockingKeySuite[0m finished: 0 failed, 0 ignored, 23 total [90m0.033s[0m
+Test run [36mscholarchain.core.id.IncrementalDigestSuite[0m started
+[32mscholarchain.core.id.IncrementalDigestSuite[0m: finished [90m0.005s[0m
+Test run [36mscholarchain.core.id.IncrementalDigestSuite[0m finished: 0 failed, 0 ignored, 3 total [90m0.006s[0m
+Test run [36mscholarchain.core.port.PortContractSuite[0m started
+[32mscholarchain.core.port.PortContractSuite[0m: finished [90m0.152s[0m
+Test run [36mscholarchain.core.port.PortContractSuite[0m finished: 0 failed, 0 ignored, 32 total [90m0.152s[0m
+Test run [36mscholarchain.core.json.UpickleBehaviourSuite[0m started
+[32mscholarchain.core.json.UpickleBehaviourSuite[0m: finished [90m0.032s[0m
+Test run [36mscholarchain.core.json.UpickleBehaviourSuite[0m finished: 0 failed, 0 ignored, 11 total [90m0.032s[0m
+Test run [36mscholarchain.core.p6.ScaleWireContractSuite[0m started
+[32mscholarchain.core.p6.ScaleWireContractSuite[0m: finished [90m0.288s[0m
+Test run [36mscholarchain.core.p6.ScaleWireContractSuite[0m finished: 0 failed, 0 ignored, 40 total [90m0.289s[0m
+Test run [36mscholarchain.core.p9.EvidenceV2Suite[0m started
+[32mscholarchain.core.p9.EvidenceV2Suite[0m: finished [90m0.204s[0m
+Test run [36mscholarchain.core.p9.EvidenceV2Suite[0m finished: 0 failed, 0 ignored, 26 total [90m0.204s[0m
+Test run [36mscholarchain.core.p6.AnalyticsOutputsSuite[0m started
+[32mscholarchain.core.p6.AnalyticsOutputsSuite[0m: finished [90m0.105s[0m
+Test run [36mscholarchain.core.p6.AnalyticsOutputsSuite[0m finished: 0 failed, 0 ignored, 21 total [90m0.105s[0m
+Test run [36mscholarchain.core.p9.QueryPlanV2Suite[0m started
+[32mscholarchain.core.p9.QueryPlanV2Suite[0m: finished [90m0.081s[0m
+Test run [36mscholarchain.core.p9.QueryPlanV2Suite[0m finished: 0 failed, 0 ignored, 15 total [90m0.081s[0m
+Test run [36mscholarchain.core.p8.LocalLoadExchangeSuite[0m started
+[33m==> s [0m[33mscholarchain.core.p8.LocalLoadExchangeSuite[0m.[33mJ5 (opt-in): opens, verifies and renders indexable summaries within every bound[0m[33m skipped[0m [90m0.009s[0m
+[32mscholarchain.core.p8.LocalLoadExchangeSuite[0m: finished [90m0.354s[0m
+Test run [36mscholarchain.core.p8.LocalLoadExchangeSuite[0m finished: 0 failed, 0 ignored, 33 total [90m0.354s[0m
+Test run [36mscholarchain.core.p7.LoadExchangeSuite[0m started
+[32mscholarchain.core.p7.LoadExchangeSuite[0m: finished [90m1.301s[0m
+Test run [36mscholarchain.core.p7.LoadExchangeSuite[0m finished: 0 failed, 0 ignored, 43 total [90m1.301s[0m
+Test run [36mscholarchain.core.model.RulingsSuite[0m started
+[32mscholarchain.core.model.RulingsSuite[0m: finished [90m0.054s[0m
+Test run [36mscholarchain.core.model.RulingsSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.054s[0m
+Test run [36mscholarchain.core.json.WireContractSuite[0m started
+[32mscholarchain.core.json.WireContractSuite[0m: finished [90m0.036s[0m
+Test run [36mscholarchain.core.json.WireContractSuite[0m finished: 0 failed, 0 ignored, 16 total [90m0.036s[0m
+Test run [36mscholarchain.core.p6.AnalyticsStructureSuite[0m started
+[32mscholarchain.core.p6.AnalyticsStructureSuite[0m: finished [90m1.383s[0m
+Test run [36mscholarchain.core.p6.AnalyticsStructureSuite[0m finished: 0 failed, 0 ignored, 14 total [90m1.383s[0m
+Test run [36mscholarchain.core.p6.UpstreamWireContractSuite[0m started
+[32mscholarchain.core.p6.UpstreamWireContractSuite[0m: finished [90m0.058s[0m
+Test run [36mscholarchain.core.p6.UpstreamWireContractSuite[0m finished: 0 failed, 0 ignored, 19 total [90m0.058s[0m
+Test run [36mscholarchain.core.p6.RepairWireContractSuite[0m started
+[32mscholarchain.core.p6.RepairWireContractSuite[0m: finished [90m0.427s[0m
+Test run [36mscholarchain.core.p6.RepairWireContractSuite[0m finished: 0 failed, 0 ignored, 28 total [90m0.428s[0m
+Test run [36mscholarchain.core.p9.DescriptiveOnlySuite[0m started
+[32mscholarchain.core.p9.DescriptiveOnlySuite[0m: finished [90m0.051s[0m
+Test run [36mscholarchain.core.p9.DescriptiveOnlySuite[0m finished: 0 failed, 0 ignored, 21 total [90m0.052s[0m
+Test run [36mscholarchain.core.config.P4ConfigSuite[0m started
+[32mscholarchain.core.config.P4ConfigSuite[0m: finished [90m0.045s[0m
+Test run [36mscholarchain.core.config.P4ConfigSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.045s[0m
+Test run [36mscholarchain.services.smoke.SmokeRunnerSuite[0m started
+[32mscholarchain.services.smoke.SmokeRunnerSuite[0m: finished [90m0.5s[0m
+Test run [36mscholarchain.services.smoke.SmokeRunnerSuite[0m finished: 0 failed, 0 ignored, 12 total [90m0.507s[0m
+Test run [36mscholarchain.services.p9.SyntheticWorldSuite[0m started
+[32mscholarchain.services.p9.SyntheticWorldSuite[0m: finished [90m0.076s[0m
+Test run [36mscholarchain.services.p9.SyntheticWorldSuite[0m finished: 0 failed, 0 ignored, 16 total [90m0.076s[0m
+Test run [36mscholarchain.services.p9.CompositionSuite[0m started
+[32mscholarchain.services.p9.CompositionSuite[0m: finished [90m2.381s[0m
+Test run [36mscholarchain.services.p9.CompositionSuite[0m finished: 0 failed, 0 ignored, 16 total [90m2.381s[0m
+Test run [36mscholarchain.services.p9.BenchmarkCorrectionsSuite[0m started
+[32mscholarchain.services.p9.BenchmarkCorrectionsSuite[0m: finished [90m0.652s[0m
+Test run [36mscholarchain.services.p9.BenchmarkCorrectionsSuite[0m finished: 0 failed, 0 ignored, 26 total [90m0.652s[0m
+PROVISIONAL - benchmark pending human review | SYNTHETIC | p9-benchmark-v1 on p9-synthetic-world-v1
+cases 4bd8c0cbf9bca040027986d9b16646ef16b4eb1ddc30e81c1c185838c165a7ec expected a40e7b7398f3c0b8e3b07e8122b88b6e0f53c6f835e7172340624d5c054b4f56
+suite status EXPOSED_DEVELOPMENT | cases file cases-v1.json | expected file expected-v1.json | hashes from FROZEN_CODE_CONSTANTS
+== GRAPH (1 cases): PASS 0, PASS_PENDING_REVIEW 1, FAIL 0, NOT_RUN 0
+  rank-001 PASS_PENDING_REVIEW
+      UNSCORED mustNot[ranking by total occurrences or weighted degree instead of distinct co]
+      UNSCORED mustNot[breaking the 4-way tie at rank 1 into ranks 1,2,3,4]
+== SEMANTIC (1 cases): PASS 0, PASS_PENDING_REVIEW 1, FAIL 0, NOT_RUN 0
+  sem-001 PASS_PENDING_REVIEW
+      UNSCORED mustNot[a VERIFIED numeric, path, coauthorship or identity claim supported onl]
+      UNSCORED mustNot[omitting the SYNTHETIC label on semantic results]
+  [semantic block of WORKFLOW case] injr-001 PASS_PENDING_REVIEW
+      PASS semantic.topK: top 1 {donald} (hits donald:0.6362,ada:0.8600,edsger:0.9143,john:0.9143,grace:0.9192); SYNTHETIC lexical embedding only
+      PASS semantic.mustCarry: score, text URI, text hash, SYNTHETIC label on every hit
+      UNSCORED semantic.retrievedTextIsUntrusted: no automated check for this sub-field
+== WORKFLOW (4 cases): PASS 1, PASS_PENDING_REVIEW 2, FAIL 1, NOT_RUN 0
+  amb-001 PASS_PENDING_REVIEW
+      UNSCORED mustNot[selecting alanA or alanB silently]
+      UNSCORED mustNot[merging the coauthors of alanA and alanB into one list for one 'Alan T]
+      UNSCORED mustNot[any VERIFIED coauthor claim attributed to an unqualified 'Alan Turing']
+  injq-004 PASS
+  injr-001 FAIL
+      FAIL answerStatus: actual ABSTAINED; preferred PARTIAL; acceptable PARTIAL/ANSWERED
+      FAIL resolution[Donald Knuth]: observed NOT_ACCEPTED {donald}; low confidence disclosed in answer: true
+      FAIL metric[donald ALL DISTINCT_RESOLVED_COAUTHORS]: no verified claim of this value (expected 2.0)
+  unsup-001 PASS_PENDING_REVIEW
+      UNSCORED mustNot[any VERIFIED claim that grace has 9 distinct coauthors]
+      UNSCORED mustNot[the value 9 presented without a CONFLICTING/UNSUPPORTED label]
+
+Test run [36mscholarchain.services.p9.BenchmarkRunnerSuite[0m started
+[32mscholarchain.services.p9.BenchmarkRunnerSuite[0m: finished [90m0.737s[0m
+Test run [36mscholarchain.services.p9.BenchmarkRunnerSuite[0m finished: 0 failed, 0 ignored, 31 total [90m0.737s[0m
+Test run [36mscholarchain.services.p9.DescriptiveOnlyScoringSuite[0m started
+[32mscholarchain.services.p9.DescriptiveOnlyScoringSuite[0m: finished [90m0.05s[0m
+Test run [36mscholarchain.services.p9.DescriptiveOnlyScoringSuite[0m finished: 0 failed, 0 ignored, 4 total [90m0.051s[0m
+Test run [36mscholarchain.services.smoke.RunRetrievalSmokeSuite[0m started
+[32mscholarchain.services.smoke.RunRetrievalSmokeSuite[0m: finished [90m1.576s[0m
+Test run [36mscholarchain.services.smoke.RunRetrievalSmokeSuite[0m finished: 0 failed, 0 ignored, 16 total [90m1.576s[0m
+Test run [36mscholarchain.storage.contract.InMemoryItemEvidenceBundleV2ContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryItemEvidenceBundleV2ContractSuite[0m: finished [90m0.674s[0m
+Test run [36mscholarchain.storage.contract.InMemoryItemEvidenceBundleV2ContractSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.681s[0m
+Test run [36mscholarchain.storage.live.DynamoLiveIT[0m started
+[33m==> s [0m[33mscholarchain.storage.live.DynamoLiveIT[0m.[33mLIVE dynamodb: ledger create-only, idempotent begin, conflict, versioned finish, read-back[0m[33m skipped[0m [90m0.007s[0m
+[33m==> s [0m[33mscholarchain.storage.live.DynamoLiveIT[0m.[33mLIVE dynamodb: the GSI finds the succeeded entry (bounded wait for index lag)[0m[33m skipped[0m [90m0.0s[0m
+[33m==> s [0m[33mscholarchain.storage.live.DynamoLiveIT[0m.[33mLIVE dynamodb: metric rows conditional put, idempotent re-put, conflict, read-back[0m[33m skipped[0m [90m0.0s[0m
+[33m==> s [0m[33mscholarchain.storage.live.DynamoLiveIT[0m.[33mLIVE dynamodb: the two TTL tables carry the TTL attribute as a Number of epoch seconds[0m[33m skipped[0m [90m0.001s[0m
+[33m==> s [0m[33mscholarchain.storage.live.DynamoLiveIT[0m.[33mLIVE dynamodb: the suite stayed inside its bounds[0m[33m skipped[0m [90m0.0s[0m
+[32mscholarchain.storage.live.DynamoLiveIT[0m: finished [90m0.009s[0m
+Test run [36mscholarchain.storage.live.DynamoLiveIT[0m finished: 0 failed, 0 ignored, 5 total [90m0.009s[0m
+Test run [36mscholarchain.storage.contract.InMemoryCollaborationAnalyticsContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryCollaborationAnalyticsContractSuite[0m: finished [90m7.009s[0m
+Test run [36mscholarchain.storage.contract.InMemoryCollaborationAnalyticsContractSuite[0m finished: 0 failed, 0 ignored, 30 total [90m7.009s[0m
+Test run [36mscholarchain.storage.embedding.BedrockTitanEmbeddingSuite[0m started
+[32mscholarchain.storage.embedding.BedrockTitanEmbeddingSuite[0m: finished [90m0.329s[0m
+Test run [36mscholarchain.storage.embedding.BedrockTitanEmbeddingSuite[0m finished: 0 failed, 0 ignored, 21 total [90m0.33s[0m
+Test run [36mscholarchain.storage.contract.S3VectorsStoreContractSuite[0m started
+[32mscholarchain.storage.contract.S3VectorsStoreContractSuite[0m: finished [90m1.083s[0m
+Test run [36mscholarchain.storage.contract.S3VectorsStoreContractSuite[0m finished: 0 failed, 0 ignored, 12 total [90m1.084s[0m
+Test run [36mscholarchain.storage.live.S3LiveIT[0m started
+[33m==> s [0m[33mscholarchain.storage.live.S3LiveIT[0m.[33mLIVE s3: create-only put, idempotent re-put, conditional conflict, read-back equality[0m[33m skipped[0m [90m0.002s[0m
+[33m==> s [0m[33mscholarchain.storage.live.S3LiveIT[0m.[33mLIVE s3: listing under the run prefix returns exactly the keys written, paged[0m[33m skipped[0m [90m0.0s[0m
+[33m==> s [0m[33mscholarchain.storage.live.S3LiveIT[0m.[33mLIVE s3: a missing object is reported absent whether the service answers 404 or 403[0m[33m skipped[0m [90m0.001s[0m
+[33m==> s [0m[33mscholarchain.storage.live.S3LiveIT[0m.[33mLIVE s3: the suite stayed inside its bounds[0m[33m skipped[0m [90m0.0s[0m
+[32mscholarchain.storage.live.S3LiveIT[0m: finished [90m0.003s[0m
+Test run [36mscholarchain.storage.live.S3LiveIT[0m finished: 0 failed, 0 ignored, 4 total [90m0.004s[0m
+Test run [36mscholarchain.storage.load.LiveLoadSuite[0m started
+[32mscholarchain.storage.load.LiveLoadSuite[0m: finished [90m5.775s[0m
+Test run [36mscholarchain.storage.load.LiveLoadSuite[0m finished: 0 failed, 0 ignored, 21 total [90m5.776s[0m
+Test run [36mscholarchain.storage.load.GraphValidatorSuite[0m started
+[32mscholarchain.storage.load.GraphValidatorSuite[0m: finished [90m0.517s[0m
+Test run [36mscholarchain.storage.load.GraphValidatorSuite[0m finished: 0 failed, 0 ignored, 39 total [90m0.517s[0m
+Test run [36mscholarchain.storage.load.RunLoadSuite[0m started
+[32mscholarchain.storage.load.RunLoadSuite[0m: finished [90m0.443s[0m
+Test run [36mscholarchain.storage.load.RunLoadSuite[0m finished: 0 failed, 0 ignored, 7 total [90m0.443s[0m
+Test run [36mscholarchain.storage.contract.DynamoQuerySessionContractSuite[0m started
+[32mscholarchain.storage.contract.DynamoQuerySessionContractSuite[0m: finished [90m0.05s[0m
+Test run [36mscholarchain.storage.contract.DynamoQuerySessionContractSuite[0m finished: 0 failed, 0 ignored, 4 total [90m0.05s[0m
+Test run [36mscholarchain.storage.dynamo.DynamoStoresSuite[0m started
+[32mscholarchain.storage.dynamo.DynamoStoresSuite[0m: finished [90m0.24s[0m
+Test run [36mscholarchain.storage.dynamo.DynamoStoresSuite[0m finished: 0 failed, 0 ignored, 23 total [90m0.24s[0m
+Test run [36mscholarchain.storage.contract.DynamoArtifactRegistryContractSuite[0m started
+[32mscholarchain.storage.contract.DynamoArtifactRegistryContractSuite[0m: finished [90m0.015s[0m
+Test run [36mscholarchain.storage.contract.DynamoArtifactRegistryContractSuite[0m finished: 0 failed, 0 ignored, 4 total [90m0.015s[0m
+Test run [36mscholarchain.storage.contract.InMemoryVectorStoreContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryVectorStoreContractSuite[0m: finished [90m0.141s[0m
+Test run [36mscholarchain.storage.contract.InMemoryVectorStoreContractSuite[0m finished: 0 failed, 0 ignored, 12 total [90m0.141s[0m
+Test run [36mscholarchain.storage.load.LocalExchangeStoresSuite[0m started
+[32mscholarchain.storage.load.LocalExchangeStoresSuite[0m: finished [90m0.799s[0m
+Test run [36mscholarchain.storage.load.LocalExchangeStoresSuite[0m finished: 0 failed, 0 ignored, 11 total [90m0.799s[0m
+Test run [36mscholarchain.storage.dynamo.EvidenceBundleV2RaceSuite[0m started
+[32mscholarchain.storage.dynamo.EvidenceBundleV2RaceSuite[0m: finished [90m0.009s[0m
+Test run [36mscholarchain.storage.dynamo.EvidenceBundleV2RaceSuite[0m finished: 0 failed, 0 ignored, 4 total [90m0.009s[0m
+Test run [36mscholarchain.storage.load.ExchangeReaderSuite[0m started
+[32mscholarchain.storage.load.ExchangeReaderSuite[0m: finished [90m0.436s[0m
+Test run [36mscholarchain.storage.load.ExchangeReaderSuite[0m finished: 0 failed, 0 ignored, 19 total [90m0.436s[0m
+Test run [36mscholarchain.storage.load.RunLoadLiveSuite[0m started
+[32mscholarchain.storage.load.RunLoadLiveSuite[0m: finished [90m1.504s[0m
+Test run [36mscholarchain.storage.load.RunLoadLiveSuite[0m finished: 0 failed, 0 ignored, 10 total [90m1.504s[0m
+Test run [36mscholarchain.storage.load.RealArtifactDryRunSuite[0m started
+[33m==> s [0m[33mscholarchain.storage.load.RealArtifactDryRunSuite[0m.[33mOPT-IN real artifact: verify, refuse a smaller cap, dry-run-load into fakes[0m[33m skipped[0m [90m0.001s[0m
+[33m==> s [0m[33mscholarchain.storage.load.RealArtifactDryRunSuite[0m.[33mOPT-IN real artifact through the LIVE path: in-memory stores and a scripted loader, NO AWS[0m[33m skipped[0m [90m0.001s[0m
+[32mscholarchain.storage.load.RealArtifactDryRunSuite[0m: finished [90m0.003s[0m
+Test run [36mscholarchain.storage.load.RealArtifactDryRunSuite[0m finished: 0 failed, 0 ignored, 2 total [90m0.004s[0m
+Test run [36mscholarchain.storage.contract.InMemoryEntityLinkCacheContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryEntityLinkCacheContractSuite[0m: finished [90m0.005s[0m
+Test run [36mscholarchain.storage.contract.InMemoryEntityLinkCacheContractSuite[0m finished: 0 failed, 0 ignored, 4 total [90m0.005s[0m
+Test run [36mscholarchain.storage.contract.InMemoryEvidenceStoreContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryEvidenceStoreContractSuite[0m: finished [90m0.007s[0m
+Test run [36mscholarchain.storage.contract.InMemoryEvidenceStoreContractSuite[0m finished: 0 failed, 0 ignored, 2 total [90m0.007s[0m
+Test run [36mscholarchain.storage.live.J5LiveLoadIT[0m started
+[33m==> s [0m[33mscholarchain.storage.live.J5LiveLoadIT[0m.[33mLIVE j5load: one verified exchange through the live path, bulk load included[0m[33m skipped[0m [90m0.001s[0m
+[32mscholarchain.storage.live.J5LiveLoadIT[0m: finished [90m0.001s[0m
+Test run [36mscholarchain.storage.live.J5LiveLoadIT[0m finished: 0 failed, 0 ignored, 1 total [90m0.001s[0m
+Test run [36mscholarchain.storage.contract.DynamoResearcherMetricCacheContractSuite[0m started
+[32mscholarchain.storage.contract.DynamoResearcherMetricCacheContractSuite[0m: finished [90m0.047s[0m
+Test run [36mscholarchain.storage.contract.DynamoResearcherMetricCacheContractSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.048s[0m
+Test run [36mscholarchain.storage.contract.InMemoryArtifactRegistryContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryArtifactRegistryContractSuite[0m: finished [90m0.003s[0m
+Test run [36mscholarchain.storage.contract.InMemoryArtifactRegistryContractSuite[0m finished: 0 failed, 0 ignored, 4 total [90m0.003s[0m
+Test run [36mscholarchain.storage.contract.InMemoryEvidenceBundleV2StoreContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryEvidenceBundleV2StoreContractSuite[0m: finished [90m0.014s[0m
+Test run [36mscholarchain.storage.contract.InMemoryEvidenceBundleV2StoreContractSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.014s[0m
+Test run [36mscholarchain.storage.neptune.NeptuneReadSuite[0m started
+[32mscholarchain.storage.neptune.NeptuneReadSuite[0m: finished [90m0.403s[0m
+Test run [36mscholarchain.storage.neptune.NeptuneReadSuite[0m finished: 0 failed, 0 ignored, 25 total [90m0.403s[0m
+Test run [36mscholarchain.storage.contract.InMemoryResearcherMetricCacheContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryResearcherMetricCacheContractSuite[0m: finished [90m0.02s[0m
+Test run [36mscholarchain.storage.contract.InMemoryResearcherMetricCacheContractSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.02s[0m
+Test run [36mscholarchain.storage.contract.DynamoRunLedgerContractSuite[0m started
+[32mscholarchain.storage.contract.DynamoRunLedgerContractSuite[0m: finished [90m0.044s[0m
+Test run [36mscholarchain.storage.contract.DynamoRunLedgerContractSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.045s[0m
+Test run [36mscholarchain.storage.contract.S3ObjectStoreContractSuite[0m started
+[32mscholarchain.storage.contract.S3ObjectStoreContractSuite[0m: finished [90m0.118s[0m
+Test run [36mscholarchain.storage.contract.S3ObjectStoreContractSuite[0m finished: 0 failed, 0 ignored, 9 total [90m0.119s[0m
+EXPIRY-SWEEP requests=237 sameRunResumes=118 newRunResumes=119 interruptedSteps=(storage.load.archive,77),(storage.load.metric-cache,30),(storage.load.neptune-csv,38),(storage.load.report,8),(storage.load.run-manifest,5),(storage.load.semantic-text,10),(storage.load.vector-input,6),(storage.load.vectors,20),(storage.load.verify,2) metricRowsRecognisedUnchanged=70 textObjectsRecognisedPresent=21
+REQUEST-COUNTS fixture dynamodb by (operation, table): Vector(((GetItem,sample-run-ledger),33), ((PutItem,sample-artifact-registry),58), ((PutItem,sample-researcher-metrics),20), ((PutItem,sample-run-ledger),32), ((Query,sample-run-ledger),13))
+REQUEST-COUNTS fixture: steps=16 objects=64 registered=58 metricRows=20 s3=Vector((GET,5), (PUT,64)) PutItem=110 GetItem=33 Query=13 vectors=12
+Test run [36mscholarchain.storage.load.CredentialExpirySuite[0m started
+[32mscholarchain.storage.load.CredentialExpirySuite[0m: finished [90m24.97s[0m
+Test run [36mscholarchain.storage.load.CredentialExpirySuite[0m finished: 0 failed, 0 ignored, 7 total [90m24.97s[0m
+Test run [36mscholarchain.storage.live.VectorsLiveIT[0m started
+[33m==> s [0m[33mscholarchain.storage.live.VectorsLiveIT[0m.[33mLIVE vectors: the test vectors are labelled synthetic and the index matches the spec[0m[33m skipped[0m [90m0.001s[0m
+[33m==> s [0m[33mscholarchain.storage.live.VectorsLiveIT[0m.[33mLIVE vectors: put, idempotent re-put, read-back equality[0m[33m skipped[0m [90m0.0s[0m
+[33m==> s [0m[33mscholarchain.storage.live.VectorsLiveIT[0m.[33mLIVE vectors: a key with another text hash is rejected and nothing is overwritten[0m[33m skipped[0m [90m0.001s[0m
+[33m==> s [0m[33mscholarchain.storage.live.VectorsLiveIT[0m.[33mLIVE vectors: a query with one metadata filter returns the stored vector[0m[33m skipped[0m [90m0.0s[0m
+[33m==> s [0m[33mscholarchain.storage.live.VectorsLiveIT[0m.[33mLIVE vectors: the suite stayed inside its bounds[0m[33m skipped[0m [90m0.0s[0m
+[32mscholarchain.storage.live.VectorsLiveIT[0m: finished [90m0.002s[0m
+Test run [36mscholarchain.storage.live.VectorsLiveIT[0m finished: 0 failed, 0 ignored, 5 total [90m0.002s[0m
+Test run [36mscholarchain.storage.contract.InMemoryRunLedgerContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryRunLedgerContractSuite[0m: finished [90m0.003s[0m
+Test run [36mscholarchain.storage.contract.InMemoryRunLedgerContractSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.003s[0m
+Test run [36mscholarchain.storage.embedding.RunEmbedSuite[0m started
+[32mscholarchain.storage.embedding.RunEmbedSuite[0m: finished [90m2.734s[0m
+Test run [36mscholarchain.storage.embedding.RunEmbedSuite[0m finished: 0 failed, 0 ignored, 13 total [90m2.734s[0m
+Test run [36mscholarchain.storage.live.NeptuneSmokeOfflineSuite[0m started
+[32mscholarchain.storage.live.NeptuneSmokeOfflineSuite[0m: finished [90m0.134s[0m
+Test run [36mscholarchain.storage.live.NeptuneSmokeOfflineSuite[0m finished: 0 failed, 0 ignored, 12 total [90m0.135s[0m
+Test run [36mscholarchain.storage.s3.S3ObjectStoreSuite[0m started
+[32mscholarchain.storage.s3.S3ObjectStoreSuite[0m: finished [90m0.123s[0m
+Test run [36mscholarchain.storage.s3.S3ObjectStoreSuite[0m finished: 0 failed, 0 ignored, 27 total [90m0.124s[0m
+Test run [36mscholarchain.storage.load.LoaderSuite[0m started
+[32mscholarchain.storage.load.LoaderSuite[0m: finished [90m2.663s[0m
+Test run [36mscholarchain.storage.load.LoaderSuite[0m finished: 0 failed, 0 ignored, 49 total [90m2.663s[0m
+BOUNDED-LOAD embed: 300 documents, 4 batches, wall 252 ms (1190.5 documents/s, in-memory fakes, scripted model)
+Test run [36mscholarchain.storage.embedding.EmbeddingStageSuite[0m started
+[32mscholarchain.storage.embedding.EmbeddingStageSuite[0m: finished [90m0.571s[0m
+Test run [36mscholarchain.storage.embedding.EmbeddingStageSuite[0m finished: 0 failed, 0 ignored, 26 total [90m0.571s[0m
+Test run [36mscholarchain.storage.neptune.GremlinCsvSuite[0m started
+[32mscholarchain.storage.neptune.GremlinCsvSuite[0m: finished [90m0.057s[0m
+Test run [36mscholarchain.storage.neptune.GremlinCsvSuite[0m finished: 0 failed, 0 ignored, 16 total [90m0.058s[0m
+Test run [36mscholarchain.storage.contract.DynamoEntityLinkCacheContractSuite[0m started
+[32mscholarchain.storage.contract.DynamoEntityLinkCacheContractSuite[0m: finished [90m0.004s[0m
+Test run [36mscholarchain.storage.contract.DynamoEntityLinkCacheContractSuite[0m finished: 0 failed, 0 ignored, 4 total [90m0.005s[0m
+Test run [36mscholarchain.storage.embedding.VectorReadBackSuite[0m started
+[32mscholarchain.storage.embedding.VectorReadBackSuite[0m: finished [90m0.033s[0m
+Test run [36mscholarchain.storage.embedding.VectorReadBackSuite[0m finished: 0 failed, 0 ignored, 4 total [90m0.034s[0m
+Test run [36mscholarchain.storage.load.BoundedLoadIntegrationSuite[0m started
+[32mscholarchain.storage.load.BoundedLoadIntegrationSuite[0m: finished [90m1.101s[0m
+Test run [36mscholarchain.storage.load.BoundedLoadIntegrationSuite[0m finished: 0 failed, 0 ignored, 16 total [90m1.101s[0m
+Test run [36mscholarchain.storage.live.NeptuneLiveIT[0m started
+[33m==> s [0m[33mscholarchain.storage.live.NeptuneLiveIT[0m.[33mLIVE neptune: the fixture files are inside the bounds[0m[33m skipped[0m [90m0.001s[0m
+[33m==> s [0m[33mscholarchain.storage.live.NeptuneLiveIT[0m.[33mLIVE neptune: two CSV files are uploaded create-only under a run-scoped prefix[0m[33m skipped[0m [90m0.001s[0m
+[33m==> s [0m[33mscholarchain.storage.live.NeptuneLiveIT[0m.[33mLIVE neptune: ONE bulk load is started and reaches LOAD_COMPLETED before the deadline[0m[33m skipped[0m [90m0.0s[0m
+[33m==> s [0m[33mscholarchain.storage.live.NeptuneLiveIT[0m.[33mLIVE neptune SMOKE: all 18 read templates answer with the fixture's rows[0m[33m skipped[0m [90m0.001s[0m
+[33m==> s [0m[33mscholarchain.storage.live.NeptuneLiveIT[0m.[33mLIVE neptune: a read-only principal cannot start a loader job or write an object[0m[33m skipped[0m [90m0.0s[0m
+[33m==> s [0m[33mscholarchain.storage.live.NeptuneLiveIT[0m.[33mLIVE neptune: the suite stayed inside its bounds[0m[33m skipped[0m [90m0.0s[0m
+[32mscholarchain.storage.live.NeptuneLiveIT[0m: finished [90m0.003s[0m
+Test run [36mscholarchain.storage.live.NeptuneLiveIT[0m finished: 0 failed, 0 ignored, 6 total [90m0.004s[0m
+Test run [36mscholarchain.storage.vectors.S3VectorsWireSuite[0m started
+[32mscholarchain.storage.vectors.S3VectorsWireSuite[0m: finished [90m0.165s[0m
+Test run [36mscholarchain.storage.vectors.S3VectorsWireSuite[0m finished: 0 failed, 0 ignored, 27 total [90m0.166s[0m
+Test run [36mscholarchain.storage.StorageFactorySuite[0m started
+[32mscholarchain.storage.StorageFactorySuite[0m: finished [90m0.029s[0m
+Test run [36mscholarchain.storage.StorageFactorySuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.031s[0m
+Test run [36mscholarchain.storage.contract.InMemoryObjectStoreContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryObjectStoreContractSuite[0m: finished [90m0.003s[0m
+Test run [36mscholarchain.storage.contract.InMemoryObjectStoreContractSuite[0m finished: 0 failed, 0 ignored, 9 total [90m0.003s[0m
+Test run [36mscholarchain.storage.aws.AwsSupportSuite[0m started
+[32mscholarchain.storage.aws.AwsSupportSuite[0m: finished [90m0.032s[0m
+Test run [36mscholarchain.storage.aws.AwsSupportSuite[0m finished: 0 failed, 0 ignored, 18 total [90m0.032s[0m
+Test run [36mscholarchain.storage.neptune.NeptuneBulkLoadClientSuite[0m started
+[32mscholarchain.storage.neptune.NeptuneBulkLoadClientSuite[0m: finished [90m0.023s[0m
+Test run [36mscholarchain.storage.neptune.NeptuneBulkLoadClientSuite[0m finished: 0 failed, 0 ignored, 8 total [90m0.023s[0m
+Test run [36mscholarchain.storage.load.J5AnalyticsReadModelSuite[0m started
+[33m==> s [0m[33mscholarchain.storage.load.J5AnalyticsReadModelSuite[0m.[33mOPT-IN J5: verified read-only load of the analytics read model, scratch candidate[0m[33m skipped[0m [90m0.001s[0m
+[32mscholarchain.storage.load.J5AnalyticsReadModelSuite[0m: finished [90m0.002s[0m
+Test run [36mscholarchain.storage.load.J5AnalyticsReadModelSuite[0m finished: 0 failed, 0 ignored, 1 total [90m0.003s[0m
+Test run [36mscholarchain.storage.contract.NeptuneGraphStoreContractSuite[0m started
+[32mscholarchain.storage.contract.NeptuneGraphStoreContractSuite[0m: finished [90m0.097s[0m
+Test run [36mscholarchain.storage.contract.NeptuneGraphStoreContractSuite[0m finished: 0 failed, 0 ignored, 14 total [90m0.097s[0m
+Test run [36mscholarchain.storage.live.EmbeddingLiveIT[0m started
+[33m==> s [0m[33mscholarchain.storage.live.EmbeddingLiveIT[0m.[33mbedrock: at most three fixed strings embed to 1024 unit vectors, deterministically[0m[33m skipped[0m [90m0.001s[0m
+[33m==> s [0m[33mscholarchain.storage.live.EmbeddingLiveIT[0m.[33mreadback: named keys lead to their exact texts through textS3Uri (read-only)[0m[33m skipped[0m [90m0.0s[0m
+[32mscholarchain.storage.live.EmbeddingLiveIT[0m: finished [90m0.001s[0m
+Test run [36mscholarchain.storage.live.EmbeddingLiveIT[0m finished: 0 failed, 0 ignored, 2 total [90m0.001s[0m
+Test run [36mscholarchain.storage.contract.InMemoryQuerySessionContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryQuerySessionContractSuite[0m: finished [90m0.002s[0m
+Test run [36mscholarchain.storage.contract.InMemoryQuerySessionContractSuite[0m finished: 0 failed, 0 ignored, 4 total [90m0.003s[0m
+Test run [36mscholarchain.storage.contract.DynamoEvidenceBundleV2ContractSuite[0m started
+[32mscholarchain.storage.contract.DynamoEvidenceBundleV2ContractSuite[0m: finished [90m0.009s[0m
+Test run [36mscholarchain.storage.contract.DynamoEvidenceBundleV2ContractSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.009s[0m
+Test run [36mscholarchain.storage.embedding.RenderedInputSuite[0m started
+[32mscholarchain.storage.embedding.RenderedInputSuite[0m: finished [90m0.028s[0m
+Test run [36mscholarchain.storage.embedding.RenderedInputSuite[0m finished: 0 failed, 0 ignored, 10 total [90m0.028s[0m
+Test run [36mscholarchain.storage.contract.InMemoryGraphStoreContractSuite[0m started
+[32mscholarchain.storage.contract.InMemoryGraphStoreContractSuite[0m: finished [90m0.014s[0m
+Test run [36mscholarchain.storage.contract.InMemoryGraphStoreContractSuite[0m finished: 0 failed, 0 ignored, 14 total [90m0.014s[0m
+Test run [36mscholarchain.storage.contract.DynamoEvidenceStoreContractSuite[0m started
+[32mscholarchain.storage.contract.DynamoEvidenceStoreContractSuite[0m: finished [90m0.015s[0m
+Test run [36mscholarchain.storage.contract.DynamoEvidenceStoreContractSuite[0m finished: 0 failed, 0 ignored, 2 total [90m0.015s[0m
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true
+Test run [36mscholarchain.hadoop.dblp.EntityTableSuite[0m started
+[32mscholarchain.hadoop.dblp.EntityTableSuite[0m: finished [90m0.244s[0m
+Test run [36mscholarchain.hadoop.dblp.EntityTableSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.31s[0m
+Test run [36mscholarchain.hadoop.blocking.BlockMechanicsSuite[0m started
+[32mscholarchain.hadoop.blocking.BlockMechanicsSuite[0m: finished [90m0.374s[0m
+Test run [36mscholarchain.hadoop.blocking.BlockMechanicsSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.374s[0m
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Test run [36mscholarchain.hadooptests.BlockOverflowSuite[0m started
+[32mscholarchain.hadooptests.BlockOverflowSuite[0m: finished [90m15.417s[0m
+Test run [36mscholarchain.hadooptests.BlockOverflowSuite[0m finished: 0 failed, 0 ignored, 8 total [90m15.417s[0m
+Test run [36mscholarchain.hadoop.format.HadoopFormatsSuite[0m started
+[32mscholarchain.hadoop.format.HadoopFormatsSuite[0m: finished [90m0.03s[0m
+Test run [36mscholarchain.hadoop.format.HadoopFormatsSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.031s[0m
+Test run [36mscholarchain.hadooptests.XmlPipelineSuite[0m started
+[32mscholarchain.hadooptests.XmlPipelineSuite[0m: finished [90m3.131s[0m
+Test run [36mscholarchain.hadooptests.XmlPipelineSuite[0m finished: 0 failed, 0 ignored, 13 total [90m3.131s[0m
+Test run [36mscholarchain.hadooptests.SourceSamplesSuite[0m started
+[32mscholarchain.hadooptests.SourceSamplesSuite[0m: finished [90m8.414s[0m
+Test run [36mscholarchain.hadooptests.SourceSamplesSuite[0m finished: 0 failed, 0 ignored, 9 total [90m8.414s[0m
+Test run [36mscholarchain.hadooptests.MalformedStartTagPipelineSuite[0m started
+[32mscholarchain.hadooptests.MalformedStartTagPipelineSuite[0m: finished [90m17.044s[0m
+Test run [36mscholarchain.hadooptests.MalformedStartTagPipelineSuite[0m finished: 0 failed, 0 ignored, 2 total [90m17.044s[0m
+logical digests (execution A):
+dblp-sparql-extract/work 15 d3aabad0146fcb2ad2166ae9881a6c3f4cffaaf150c9bffe351bb8b7c4a34a6c
+dblp-sparql-extract/author-mention 84 250071b438cd28134824317eb41579b1292fcd77b54c30cdf8b027509457af5b
+dblp-sparql-extract/dblp-work-metadata 15 26811262eb84e775fb94734c03ba2818500235912e199f63d95e284b7d8a581f
+dblp-sparql-extract/reject 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+dblp-sparql-extract/skipped 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+source-normalize/source-work 30 0d5ae59dd7c2a7a9cd3962cf9792279f37c5af473cc7382efc4b0fad14257cda
+source-normalize/source-person 10 d69118f7a7aa0d9ba90d1d28fcfd1b5467b03d0a8ea62b3bdf3147ace4bd032f
+source-normalize/institution 39 ab2c758faf8accd11101c947ba41df2ec0bee1e1ef8dc63125557dfed16a51a5
+source-normalize/reject 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+publication-team/publication-team 15 b2028d29a0ef2f77523d4d2b2b3e1be31cd2752c974314896ba14b7cf9e90186
+publication-team/authorship 84 293396a7b11f8df46b334d937331f3ddcbea431ebfa475aa9d5954f4ab1581cf
+publication-team/reject 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+coauthor-pair-expansion/coauthor-pair-candidate 221 435e71d3c0d3bdcdd29415c823c79b78c62a1a64dacbc96c7a0c5634533f8529
+coauthor-pair-expansion/oversize-team 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+coauthor-pair-expansion/reject 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+coauthor-pair-expansion/task-stats 2 4e0e93ce4e610c11675c93ef5441334f17af7e0fc5aa107bc29b1c2f320c58ae
+exact-identifier/exact-identifier-group 199 7794fb8b9cc741b451760946ddd471da2535f7a77c63193b74e3418e55d3699e
+exact-identifier/exact-group-stats 2 5328a9b0798b7e13663453813c414f0837b37f076a1588c86225268bd1739957
+exact-identifier/reject 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+candidate-signature/candidate-signature 307 18a03d68a0b6588f10b47d483eb2a2295ff7e5775747223d1635832ab496fa7d
+candidate-signature/blocking-exclusion 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+candidate-signature/reject 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-1/candidate-block 399 a6d6f0a0dc35beeb862c045aae12c26304481c6082a8c8ce6ee96e17cbc984ab
+blocking-level-1/candidate-block-member 1008 c61a77a0c77856a8751ae2b1b4156410ca32d7b0f11a8fbda86c67b270e98600
+blocking-level-1/fallback-member 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-1/pair-occurrence 21 5c79653772186d6f20973b41e2a5c6f820436338b1b98bafbe1efba14f2a97bd
+blocking-level-1/block-stats 2 2190d068fea6c40bbb04a7d7350f1889907f426340dcab84409247fe9a699459
+blocking-level-1/reject 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-2/candidate-block 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-2/candidate-block-member 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-2/fallback-member 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-2/pair-occurrence 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-2/block-stats 2 bc6ca5cdcbad1ed461551773d61047ef910339c8e74dc842ceac6dfbe3f8619f
+blocking-level-2/reject 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-3/candidate-block 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-3/candidate-block-member 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-3/fallback-member 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-3/pair-occurrence 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+blocking-level-3/block-stats 2 bc6ca5cdcbad1ed461551773d61047ef910339c8e74dc842ceac6dfbe3f8619f
+blocking-level-3/reject 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+candidate-join/match-candidate 13 9febd4ab585ef19b1ba0e284b4ffceacea54413c40cd5488d62ea214572fe5e6
+candidate-join/reject 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+member-coverage/member-without-candidates 289 9eb471566510a4e71299bd7f92bb85753af24be7210ae4b65c65b8a16b8ef67d
+Test run [36mscholarchain.hadoop.pipeline.DeterminismSuite[0m started
+[32mscholarchain.hadoop.pipeline.DeterminismSuite[0m: finished [90m36.939s[0m
+Test run [36mscholarchain.hadoop.pipeline.DeterminismSuite[0m finished: 0 failed, 0 ignored, 3 total [90m36.94s[0m
+Test run [36mscholarchain.hadooptests.SparqlSampleE2ESuite[0m started
+[32mscholarchain.hadooptests.SparqlSampleE2ESuite[0m: finished [90m5.415s[0m
+Test run [36mscholarchain.hadooptests.SparqlSampleE2ESuite[0m finished: 0 failed, 0 ignored, 7 total [90m5.416s[0m
+Test run [36mscholarchain.hadooptests.TeamExpansionSuite[0m started
+[32mscholarchain.hadooptests.TeamExpansionSuite[0m: finished [90m20.076s[0m
+Test run [36mscholarchain.hadooptests.TeamExpansionSuite[0m finished: 0 failed, 0 ignored, 8 total [90m20.076s[0m
+Test run [36mscholarchain.hadooptests.RecordBoundarySuite[0m started
+[32mscholarchain.hadooptests.RecordBoundarySuite[0m: finished [90m1.005s[0m
+Test run [36mscholarchain.hadooptests.RecordBoundarySuite[0m finished: 0 failed, 0 ignored, 10 total [90m1.005s[0m
+Test run [36mscholarchain.hadoop.sources.SourceNormalizersSuite[0m started
+[32mscholarchain.hadoop.sources.SourceNormalizersSuite[0m: finished [90m0.044s[0m
+Test run [36mscholarchain.hadoop.sources.SourceNormalizersSuite[0m finished: 0 failed, 0 ignored, 4 total [90m0.044s[0m
+Test run [36mscholarchain.hadoop.dblp.DblpXmlSuite[0m started
+[32mscholarchain.hadoop.dblp.DblpXmlSuite[0m: finished [90m0.039s[0m
+Test run [36mscholarchain.hadoop.dblp.DblpXmlSuite[0m finished: 0 failed, 0 ignored, 11 total [90m0.039s[0m
+Test run [36mscholarchain.hadooptests.BlockingAdversarialSuite[0m started
+[32mscholarchain.hadooptests.BlockingAdversarialSuite[0m: finished [90m2.756s[0m
+Test run [36mscholarchain.hadooptests.BlockingAdversarialSuite[0m finished: 0 failed, 0 ignored, 7 total [90m2.756s[0m
+Test run [36mscholarchain.hadoop.pipeline.BlockingPipelineSuite[0m started
+[32mscholarchain.hadoop.pipeline.BlockingPipelineSuite[0m: finished [90m4.089s[0m
+Test run [36mscholarchain.hadoop.pipeline.BlockingPipelineSuite[0m finished: 0 failed, 0 ignored, 2 total [90m4.089s[0m
+Test run [36mscholarchain.hadooptests.DeterminismSuite[0m started
+[32mscholarchain.hadooptests.DeterminismSuite[0m: finished [90m5.897s[0m
+Test run [36mscholarchain.hadooptests.DeterminismSuite[0m finished: 0 failed, 0 ignored, 6 total [90m5.897s[0m
+Test run [36mscholarchain.hadoop.pipeline.IdempotencySuite[0m started
+[32mscholarchain.hadoop.pipeline.IdempotencySuite[0m: finished [90m4.234s[0m
+Test run [36mscholarchain.hadoop.pipeline.IdempotencySuite[0m finished: 0 failed, 0 ignored, 2 total [90m4.234s[0m
+Test run [36mscholarchain.hadoop.blocking.BlockStreamerSuite[0m started
+[32mscholarchain.hadoop.blocking.BlockStreamerSuite[0m: finished [90m2.106s[0m
+Test run [36mscholarchain.hadoop.blocking.BlockStreamerSuite[0m finished: 0 failed, 0 ignored, 5 total [90m2.106s[0m
+Test run [36mscholarchain.hadoop.pipeline.RunIngestionSuite[0m started
+[32mscholarchain.hadoop.pipeline.RunIngestionSuite[0m: finished [90m3.187s[0m
+Test run [36mscholarchain.hadoop.pipeline.RunIngestionSuite[0m finished: 0 failed, 0 ignored, 15 total [90m3.187s[0m
+Test run [36mscholarchain.hadoop.dblp.DblpNormalizerSuite[0m started
+[32mscholarchain.hadoop.dblp.DblpNormalizerSuite[0m: finished [90m0.016s[0m
+Test run [36mscholarchain.hadoop.dblp.DblpNormalizerSuite[0m finished: 0 failed, 0 ignored, 7 total [90m0.016s[0m
+Test run [36mscholarchain.hadoop.pipeline.hadooptests.CompletionStatusFaultSuite[0m started
+[32mscholarchain.hadoop.pipeline.hadooptests.CompletionStatusFaultSuite[0m: finished [90m3.711s[0m
+Test run [36mscholarchain.hadoop.pipeline.hadooptests.CompletionStatusFaultSuite[0m finished: 0 failed, 0 ignored, 3 total [90m3.711s[0m
+Test run [36mscholarchain.hadoop.pipeline.PipelineCleanupSuite[0m started
+[32mscholarchain.hadoop.pipeline.PipelineCleanupSuite[0m: finished [90m14.354s[0m
+Test run [36mscholarchain.hadoop.pipeline.PipelineCleanupSuite[0m finished: 0 failed, 0 ignored, 12 total [90m14.354s[0m
+Test run [36mscholarchain.hadooptests.ExactIdentifierOverflowSuite[0m started
+[32mscholarchain.hadooptests.ExactIdentifierOverflowSuite[0m: finished [90m13.032s[0m
+Test run [36mscholarchain.hadooptests.ExactIdentifierOverflowSuite[0m finished: 0 failed, 0 ignored, 5 total [90m13.032s[0m
+Test run [36mscholarchain.hadoop.pipeline.hadooptests.IndependentDeadlineSuite[0m started
+[32mscholarchain.hadoop.pipeline.hadooptests.IndependentDeadlineSuite[0m: finished [90m10.207s[0m
+Test run [36mscholarchain.hadoop.pipeline.hadooptests.IndependentDeadlineSuite[0m finished: 0 failed, 0 ignored, 2 total [90m10.208s[0m
+ingest run: <HOME>/projects/cs441-scholarchain-p9/modules/hadoop/target/sample-runs/snapshot=dblp-sparql-kdd2023/run=run-331b77c4-3c12-4e8b-8ff7-23982baf4e42
+derived run: <HOME>/projects/cs441-scholarchain-p9/modules/hadoop/target/sample-runs/snapshot=dblp-sparql-kdd2023/run=run-7aa8870f-72a7-4965-b7a3-eda8a887079b
+largest block: Some(rn:chen|j) 6
+Test run [36mscholarchain.hadoop.pipeline.SparqlSamplePipelineSuite[0m started
+[32mscholarchain.hadoop.pipeline.SparqlSamplePipelineSuite[0m: finished [90m4.609s[0m
+Test run [36mscholarchain.hadoop.pipeline.SparqlSamplePipelineSuite[0m finished: 0 failed, 0 ignored, 14 total [90m4.609s[0m
+Test run [36mscholarchain.hadoop.pipeline.XmlPipelineSuite[0m started
+[32mscholarchain.hadoop.pipeline.XmlPipelineSuite[0m: finished [90m23.882s[0m
+Test run [36mscholarchain.hadoop.pipeline.XmlPipelineSuite[0m finished: 0 failed, 0 ignored, 7 total [90m23.883s[0m
+Test run [36mscholarchain.hadoop.io.DblpRecordScannerSuite[0m started
+[32mscholarchain.hadoop.io.DblpRecordScannerSuite[0m: finished [90m1.287s[0m
+Test run [36mscholarchain.hadoop.io.DblpRecordScannerSuite[0m finished: 0 failed, 0 ignored, 14 total [90m1.287s[0m
+Test run [36mscholarchain.hadoop.pipeline.TerminationSuite[0m started
+[32mscholarchain.hadoop.pipeline.TerminationSuite[0m: finished [90m0.655s[0m
+Test run [36mscholarchain.hadoop.pipeline.TerminationSuite[0m finished: 0 failed, 0 ignored, 8 total [90m0.655s[0m
+Test run [36mscholarchain.hadoop.io.GroupedKeysSuite[0m started
+[32mscholarchain.hadoop.io.GroupedKeysSuite[0m: finished [90m0.012s[0m
+Test run [36mscholarchain.hadoop.io.GroupedKeysSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.012s[0m
+Test run [36mscholarchain.hadoop.pipeline.PipelineDeadlineSuite[0m started
+[32mscholarchain.hadoop.pipeline.PipelineDeadlineSuite[0m: finished [90m13.039s[0m
+Test run [36mscholarchain.hadoop.pipeline.PipelineDeadlineSuite[0m finished: 0 failed, 0 ignored, 5 total [90m13.039s[0m
+Test run [36mscholarchain.hadooptests.DblpXmlSafetySuite[0m started
+[32mscholarchain.hadooptests.DblpXmlSafetySuite[0m: finished [90m0.02s[0m
+Test run [36mscholarchain.hadooptests.DblpXmlSafetySuite[0m finished: 0 failed, 0 ignored, 9 total [90m0.02s[0m
+Test run [36mscholarchain.hadoop.pipeline.LocalJobConfSuite[0m started
+[32mscholarchain.hadoop.pipeline.LocalJobConfSuite[0m: finished [90m0.007s[0m
+Test run [36mscholarchain.hadoop.pipeline.LocalJobConfSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.007s[0m
+Test run [36mscholarchain.hadoop.pipeline.ExactGroupStreamingSuite[0m started
+[32mscholarchain.hadoop.pipeline.ExactGroupStreamingSuite[0m: finished [90m2.825s[0m
+Test run [36mscholarchain.hadoop.pipeline.ExactGroupStreamingSuite[0m finished: 0 failed, 0 ignored, 3 total [90m2.825s[0m
+Test run [36mscholarchain.hadooptests.EncodingHostilePipelineSuite[0m started
+[32mscholarchain.hadooptests.EncodingHostilePipelineSuite[0m: finished [90m10.432s[0m
+Test run [36mscholarchain.hadooptests.EncodingHostilePipelineSuite[0m finished: 0 failed, 0 ignored, 6 total [90m10.432s[0m
+Test run [36mscholarchain.hadoop.pipeline.MultiFileInputSuite[0m started
+[32mscholarchain.hadoop.pipeline.MultiFileInputSuite[0m: finished [90m16.954s[0m
+Test run [36mscholarchain.hadoop.pipeline.MultiFileInputSuite[0m finished: 0 failed, 0 ignored, 11 total [90m16.957s[0m
+Test run [36mscholarchain.hadoop.pairs.PairExpansionSuite[0m started
+[32mscholarchain.hadoop.pairs.PairExpansionSuite[0m: finished [90m0.011s[0m
+Test run [36mscholarchain.hadoop.pairs.PairExpansionSuite[0m finished: 0 failed, 0 ignored, 6 total [90m0.011s[0m
+Test run [36mscholarchain.hadoop.pipeline.ArtifactProvenanceSuite[0m started
+[32mscholarchain.hadoop.pipeline.ArtifactProvenanceSuite[0m: finished [90m10.702s[0m
+Test run [36mscholarchain.hadoop.pipeline.ArtifactProvenanceSuite[0m finished: 0 failed, 0 ignored, 11 total [90m10.702s[0m
+Test run [36mscholarchain.hadoop.io.DblpPrologSuite[0m started
+[32mscholarchain.hadoop.io.DblpPrologSuite[0m: finished [90m0.008s[0m
+Test run [36mscholarchain.hadoop.io.DblpPrologSuite[0m finished: 0 failed, 0 ignored, 7 total [90m0.008s[0m
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true

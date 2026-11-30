@@ -1,0 +1,18 @@
+[info] welcome to sbt 1.13.0 (Ubuntu Java 17.0.21.1)
+[info] loading project definition from <HOME>/projects/cs441-scholarchain/project/project
+[info] loading settings for project cs441-scholarchain-build from ledger-shared.sbt, plugins.sbt...
+[info] loading project definition from <HOME>/projects/cs441-scholarchain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/projects/cs441-scholarchain/)
+LIVE-WROTE DynamoLiveIT: 5 entries attempted or written, left behind (no delete is performed)
+LIVE-WROTE DynamoLiveIT: dynamodb-item scholarchain-p7-storage-test-run-ledger pk=run-543e8ccb-c277-4fee-9ae8-28890f86a83e sk=storage.load.live-it|live-it
+LIVE-WROTE DynamoLiveIT: dynamodb-item scholarchain-p7-storage-test-researcher-metrics pk=run-bfc65a09-d224-40e6-92b3-c0d117e9849e|sc-researcher:v1:04dd9f6926f9b2212bacc2005335b626ad331e60796523bd43cb7d73cad3159c sk=window:valid-year-inclusive-v1:2015-2020|COLLABORATION_METRICS
+LIVE-WROTE DynamoLiveIT: dynamodb-item scholarchain-p7-storage-test-researcher-metrics pk=run-bfc65a09-d224-40e6-92b3-c0d117e9849e|sc-researcher:v1:04dd9f6926f9b2212bacc2005335b626ad331e60796523bd43cb7d73cad3159c sk=window:valid-year-inclusive-v1:2015-2020|K_CORE
+LIVE-WROTE DynamoLiveIT: dynamodb-item scholarchain-p7-storage-test-entity-link-cache pk=run-543e8ccb-c277-4fee-9ae8-28890f86a83e sk=ada example
+LIVE-WROTE DynamoLiveIT: dynamodb-item scholarchain-p7-storage-test-query-sessions pk=ses-84cf0b51-39ee-4b1e-b4dc-d47903d3b15b sk=session
+LIVE-WROTE DynamoLiveIT: 27 requests sent (cap 200)
+Test run [36mscholarchain.storage.live.DynamoLiveIT[0m started
+[32mscholarchain.storage.live.DynamoLiveIT[0m: finished [90m3.243s[0m
+Test run [36mscholarchain.storage.live.DynamoLiveIT[0m finished: 0 failed, 0 ignored, 5 total [90m3.278s[0m
+[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
+[success] Total time: 6 s, completed Nov 28, 2026, 5:53:38 PM

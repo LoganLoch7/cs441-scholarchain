@@ -1,0 +1,3 @@
+# ScholarChain Phase 6 EMR Serverless RUN-5 EXCEPTION ledger (exactly 1 run: J5; ledgers <HOME>/.local/state/scholarchain/p6-emr-validation/run-ledger.tsv, <HOME>/.local/state/scholarchain/p6-emr-validation-run4-exception/run-ledger.tsv and <HOME>/.local/state/scholarchain/p6-emr-validation-run4b-exception/run-ledger.tsv are not modified)
+# run_id	spark_run_id	jar_sha256	authorised_utc	evidence_dir
+p6emr-20261128T071305Z-01a91ef4	run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b	3d071f275b09b5b2731feaf8478d9fede458d6e453c6fe95125cc508ef547383	2026-11-28T07:13:13Z	<HOME>/scholarchain-evidence/p6-emr-job5-20261128T071255Z

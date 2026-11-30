@@ -1,0 +1,7 @@
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true
+START
+null lookup: localhost/127.0.0.1
+localhost lookup: localhost/127.0.0.1
+LOOKUP_OK
+LOOPBACK_CONNECTION_OK
+PROBE_PASS

@@ -1,0 +1,24 @@
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true
+[info] welcome to sbt 1.13.0 (Ubuntu Java 17.0.21.1)
+[info] loading project definition from <HOME>/projects/cs441-scholarchain-p9/project/project
+[info] loading settings for project cs441-scholarchain-p9-build from ledger-shared.sbt, plugins.sbt...
+[info] loading project definition from <HOME>/projects/cs441-scholarchain-p9/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/projects/cs441-scholarchain-p9/)
+[info] entityResolution / sbtVersion
+[info] 	1.13.0
+[info] hadoop / sbtVersion
+[info] 	1.13.0
+[info] sparkAnalytics / sbtVersion
+[info] 	1.13.0
+[info] services / sbtVersion
+[info] 	1.13.0
+[info] core / sbtVersion
+[info] 	1.13.0
+[info] storage / sbtVersion
+[info] 	1.13.0
+[info] rag / sbtVersion
+[info] 	1.13.0
+[info] sbtVersion
+[info] 	1.13.0

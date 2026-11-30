@@ -1,0 +1,41 @@
+PASS	run-record jar_sha256 = the pinned corrected repair-02 jar	3d071f275b09b5b2731feaf8478d9fede458d6e453c6fe95125cc508ef547383
+PASS	run-record spark_run_id = the job-5 Spark run id	run-6cb0853e-508d-4cc9-bb41-bd4c56c1356b
+PASS	original ledger still byte-identical to its post-J3 state (3 runs, not modified)	5eff5cc46cb91abdd512fc18cd3fa1e76276ea0212351a5fbf05c365f85b70d9
+PASS	run-4 exception ledger still byte-identical to its post-J4 state (J4 line only, not modified)	08cf64f15c09aa77d72e5ececa2b1f86aab2e4bc6f55d80bf2b2b940ba0a576f
+PASS	run-4b exception ledger still byte-identical to its post-J4b state (J4b line only, not modified)	27d914dd27bd838548fa016b33263d7b41e7428ef6b5a451987ac5dcd5391241
+PASS	run-5 exception ledger holds exactly one run line, for this RUN_ID	present 1 line(s)
+PASS	no run.lock in the original, run-4, run-4b or run-5 state directory	
+PASS	local configuration-overrides.json = exactly the J2/J3 form (S3 log URI only; no applicationConfiguration)	{"monitoringConfiguration": {"s3MonitoringConfiguration": {"logUri": "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/logs/"}}}
+PASS	local job-driver.json sparkSubmitParameters = the pinned run-5 string (= run-4b's = J3's accepted 16-row string byte for byte, option C)	--class scholarchain.spark.RunCollaborationAnalysis --conf spark.dynamicAllocation.enabled=false --conf spark.executor.instances=2 --conf spark.driver.cores=4 --conf spark.executor.cores=4 --conf spark.driver.memory=12g --conf spark.executor.memory=12g --conf spark.emr-serverless.driver.disk=20G --conf spark.emr-serverless.executor.disk=20G --conf spark.sql.shuffle.partitions=8 --conf spark.default.parallelism=8 --conf spark.sql.session.timeZone=UTC --conf spark.io.compression.codec=zstd --conf spark.sql.catalogImplementation=in-memory --conf spark.emr-serverless.driverEnv.JAVA_HOME=/usr/lib/j
+PASS	caller account	<ACCOUNT_ID>
+PASS	application STOPPED or CREATED	STOPPED
+PASS	no active job run	[]
+PASS	job-run listing readable	
+PASS	job runs = J1 FAILED + J2 SUCCESS + J3 CANCELLED + J4b FAILED + the job runs named this RUN_ID	[('<RESOURCE_ID:6>', 'FAILED'), ('<RESOURCE_ID:5>', 'SUCCESS'), ('<RESOURCE_ID:4>', 'CANCELLED'), ('<RESOURCE_ID:3>', 'FAILED'), ('<RESOURCE_ID:2>', 'SUCCESS')]
+PASS	job run <RESOURCE_ID:3> (J4b) is still named J4b's RUN_ID p6emr-20261127T230644Z-9ac71c66	
+PASS	no job run named J4's RUN_ID p6emr-20261127T172528Z-b3961897	
+PASS	bucket listings readable (now and at pre-check)	
+PASS	pre-existing objects (incl. J4's inputs and J4b's inputs/outputs/checkpoints/logs) unchanged (key, size, ETag; a re-PUT jar keeps its MD5 ETag)	
+PASS	pre-existing objects absent only where their lifecycle expiry is already due	
+INFO	J4 input objects (inputs/p6emr-20261127T172528Z-b3961897/) at pre-check / now	166 / 166
+INFO	J4b objects (inputs/p6emr-20261127T230644Z-9ac71c66/) at pre-check / now	166 / 166
+INFO	J4b objects (outputs/p6emr-20261127T230644Z-9ac71c66/) at pre-check / now	4 / 4
+INFO	J4b objects (checkpoints/p6emr-20261127T230644Z-9ac71c66/) at pre-check / now	1 / 1
+INFO	J4b objects (logs/applications/<RESOURCE_ID:1>/jobs/<RESOURCE_ID:3>/) at pre-check / now	29 / 29
+PASS	new objects only under this run's prefixes	
+INFO	objects now (pre-existing kept / new)	1392 / 349
+INFO	outputs/<RUN_ID>/ objects now	133
+INFO	checkpoints/<RUN_ID>/ objects now (the application deletes its checkpoints on success)	1
+PASS	job run <RESOURCE_ID:2> terminal	SUCCESS
+PASS	job run <RESOURCE_ID:2> attempt 1	1
+PASS	job run <RESOURCE_ID:2> EMR-echoed configurationOverrides = the run-5 set (= run-4b's: S3 log URI only, no applicationConfiguration; EMR default managedPersistenceMonitoringConfiguration allowed)	{"monitoringConfiguration": {"managedPersistenceMonitoringConfiguration": {"enabled": true}, "s3MonitoringConfiguration": {"logUri": "s3://scholarchain-p6-emr-validation-<ACCOUNT_ID>-us-east-2/logs/"}}}
+PASS	job run <RESOURCE_ID:2> EMR-echoed sparkSubmitParameters = the pinned run-5 string (= run-4b's = J3's, option C)	--class scholarchain.spark.RunCollaborationAnalysis --conf spark.dynamicAllocation.enabled=false --conf spark.executor.instances=2 --conf spark.driver.cores=4 --conf spark.executor.cores=4 --conf spark.driver.memory=12g --conf spark.executor.memory=12g --conf spark.emr-serverless.driver.disk=20G --conf spark.emr-serverless.executor.disk=20G --conf spark.sql.shuffle.partitions=8 --conf spark.default.parallelism=8 --conf spark.sql.session.timeZone=UTC --conf spark.io.compression.codec=zstd --conf spark.sql.catalogImplementation=in-memory --conf spark.emr-serverless.driverEnv.JAVA_HOME=/usr/lib/j
+PASS	job run <RESOURCE_ID:2> executionTimeoutMinutes = 40 (run-5 exception runner copy)	40
+INFO	FINAL STATE <RESOURCE_ID:2> state / stateDetails	SUCCESS / 
+INFO	startedAt / endedAt / totalExecutionDurationSeconds	2026-11-28T01:24:21.242000-06:00 / 2026-11-28T01:30:43.530000-06:00 / 382
+INFO	billedResourceUtilization (usage quantities)	{"vCPUHour": 1.262, "memoryGBHour": 4.418, "storageGBHour": 0.0}
+INFO	compute cost (USD, before credits; unit prices: recorded us-east-2 list rates 0.052624/0.0057785 (J3/J4/J4b preflight) and 0.000111 storage)	0.0919
+INFO	compute cost at the recorded list rates 0.052624/0.0057785/0.000111 (USD, before credits)	0.0919
+INFO	total compute cost, given unit prices / recorded list rates (USD, before credits)	0.0919 / 0.0919
+PASS	compute cost within the POST-RUN REPORTING THRESHOLD USD 0.66 (checked after the run; not a spending cap) at BOTH the given unit prices and the recorded list rates (S3 request/storage and other charges not included)	0.0919 / 0.0919
+SUMMARY 26 pass, 0 fail

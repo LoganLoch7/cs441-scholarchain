@@ -1,0 +1,4 @@
+ac278c7416f11720db93fbefe59865f258053a9c85bf5b174fc14f037f751b3c  <HOME>/scholarchain-evidence/p7-storage-verify01-20261128T234325Z-f8CJs8/SHA256SUMS
+f9e9f8b1746fcacc5943add07597d0cfd4c85538336f258c5766e4576a2aa30f  <HOME>/scholarchain-evidence/p7-storage-verify01-20261128T234325Z-f8CJs8/verification.json
+17060591218c3608352aae3a5845a0dab05f8b243be659d1fb87673dcfb2fc53  <HOME>/scholarchain-evidence/p7-storage-plan01-20261128T233224Z-x9Xey0/plan/p7-storage-plan01.json
+e7638cfc0575ebe0c54b434e143b3e44240cfb33d1d8df96ecdba12da93ee426  <HOME>/projects/cs441-scholarchain/infra/terraform/stacks/storage/preflight/preflight-readonly.sh

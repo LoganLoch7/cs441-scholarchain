@@ -1,0 +1,84 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p9-2026-11-29/evidence/full-check-04/sbt-clean-check.log
+# original sha256: 9cf1bc2d22a47a6ddb0ea00114422a8220c7e1872e8b3b952590c287b2cb986b
+# original lines: 14312
+# taken: all lines matching /Passed: Total|Failed: Total|\[error\]|finished: [1-9][0-9]* failed|TimeoutException|Total time/ plus the last 60 lines
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+# exit-code (<HOME>/scholarchain-recovery/p9-2026-11-29/evidence/full-check-04/exit-code.txt, sha256 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa): 0
+# start-utc (<HOME>/scholarchain-recovery/p9-2026-11-29/evidence/full-check-04/start-utc.txt, sha256 8062c2bdde26df55720f21d37c6e6ae8aca801b4fcdc877ea2077118d0b39dd2): 2026-11-29T17:56:26Z
+# end-utc (<HOME>/scholarchain-recovery/p9-2026-11-29/evidence/full-check-04/end-utc.txt, sha256 d6eaf5de8520b300ed99dcdddad7a8d60c5cfbe5a589c908af724c282e056a9a): 2026-11-29T19:57:50Z
+[L0007] [success] Total time: 2 s, completed Nov 29, 2026, 11:56:32 AM
+[.....] (lines 8-8 omitted)
+[L0009] [success] Total time: 0 s, completed Nov 29, 2026, 11:56:32 AM
+[.....] (lines 10-10 omitted)
+[L0011] [success] Total time: 0 s, completed Nov 29, 2026, 11:56:32 AM
+[.....] (lines 12-12 omitted)
+[L0013] [success] Total time: 0 s, completed Nov 29, 2026, 11:56:32 AM
+[.....] (lines 14-14117 omitted)
+[L14118] [info] Passed: Total 269, Failed 0, Errors 0, Passed 269
+[L14119] [info] Passed: Total 513, Failed 0, Errors 0, Passed 482, Skipped 31
+[L14120] [info] Passed: Total 117, Failed 0, Errors 0, Passed 117
+[L14121] [info] Passed: Total 203, Failed 0, Errors 0, Passed 203
+[L14122] [info] Passed: Total 1410, Failed 0, Errors 0, Passed 1409, Skipped 1
+[L14123] [info] Passed: Total 613, Failed 0, Errors 0, Passed 587, Skipped 26
+[.....] (lines 14124-14252 omitted)
+[L14253] [32mscholarchain.entityresolution.resolve.DuplicateInputKeysSuite[0m: finished [90m0.134s[0m
+[L14254] Test run [36mscholarchain.entityresolution.resolve.DuplicateInputKeysSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.134s[0m
+[L14255] Test run [36mscholarchain.entityresolution.upstream.ErRunReaderStreamingSuite[0m started
+[L14256] [32mscholarchain.entityresolution.upstream.ErRunReaderStreamingSuite[0m: finished [90m0.578s[0m
+[L14257] Test run [36mscholarchain.entityresolution.upstream.ErRunReaderStreamingSuite[0m finished: 0 failed, 0 ignored, 22 total [90m0.579s[0m
+[L14258] Test run [36mscholarchain.entityresolutiontests.LibraryIdentityV5AdversarialSuite[0m started
+[L14259] [32mscholarchain.entityresolutiontests.LibraryIdentityV5AdversarialSuite[0m: finished [90m0.368s[0m
+[L14260] Test run [36mscholarchain.entityresolutiontests.LibraryIdentityV5AdversarialSuite[0m finished: 0 failed, 0 ignored, 14 total [90m0.369s[0m
+[L14261] Test run [36mscholarchain.entityresolutiontests.CommonNameSuite[0m started
+[L14262] [32mscholarchain.entityresolutiontests.CommonNameSuite[0m: finished [90m0.024s[0m
+[L14263] Test run [36mscholarchain.entityresolutiontests.CommonNameSuite[0m finished: 0 failed, 0 ignored, 5 total [90m0.024s[0m
+[L14264] Test run [36mscholarchain.entityresolutiontests.VersionSemanticsP0r7Suite[0m started
+[L14265] [32mscholarchain.entityresolutiontests.VersionSemanticsP0r7Suite[0m: finished [90m0.141s[0m
+[L14266] Test run [36mscholarchain.entityresolutiontests.VersionSemanticsP0r7Suite[0m finished: 0 failed, 0 ignored, 12 total [90m0.142s[0m
+[L14267] Test run [36mscholarchain.entityresolutiontests.StreamingOutputAdversarialSuite[0m started
+[L14268] [33m==> s [0m[33mscholarchain.entityresolutiontests.StreamingOutputAdversarialSuite[0m.[33mopt-in: export the c11 fixture input run directories (scholarchain.er.c11.fixtureOut)[0m[33m skipped[0m [90m0.001s[0m
+[L14269] [32mscholarchain.entityresolutiontests.StreamingOutputAdversarialSuite[0m: finished [90m10.712s[0m
+[L14270] Test run [36mscholarchain.entityresolutiontests.StreamingOutputAdversarialSuite[0m finished: 0 failed, 0 ignored, 21 total [90m10.712s[0m
+[L14271] Test run [36mscholarchain.entityresolutiontests.AffiliationAdversarialSuite[0m started
+[L14272] [32mscholarchain.entityresolutiontests.AffiliationAdversarialSuite[0m: finished [90m0.072s[0m
+[L14273] Test run [36mscholarchain.entityresolutiontests.AffiliationAdversarialSuite[0m finished: 0 failed, 0 ignored, 13 total [90m0.072s[0m
+[L14274] Test run [36mscholarchain.entityresolutiontests.MetadataSharingAdversarialSuite[0m started
+[L14275] [32mscholarchain.entityresolutiontests.MetadataSharingAdversarialSuite[0m: finished [90m1.2s[0m
+[L14276] Test run [36mscholarchain.entityresolutiontests.MetadataSharingAdversarialSuite[0m finished: 0 failed, 0 ignored, 15 total [90m1.2s[0m
+[L14277] Test run [36mscholarchain.entityresolutiontests.WorkVersionAdversarialSuite[0m started
+[L14278] [32mscholarchain.entityresolutiontests.WorkVersionAdversarialSuite[0m: finished [90m0.067s[0m
+[L14279] Test run [36mscholarchain.entityresolutiontests.WorkVersionAdversarialSuite[0m finished: 0 failed, 0 ignored, 18 total [90m0.067s[0m
+[L14280] Test run [36mscholarchain.entityresolutiontests.ProjectionReadingAdversarialSuite[0m started
+[L14281] [33m==> s [0m[33mscholarchain.entityresolutiontests.ProjectionReadingAdversarialSuite[0m.[33mopt-in: generate an amplified projection input pair (scholarchain.er.c12.largeOut)[0m[33m skipped[0m [90m0.001s[0m
+[L14282] [32mscholarchain.entityresolutiontests.ProjectionReadingAdversarialSuite[0m: finished [90m0.621s[0m
+[L14283] Test run [36mscholarchain.entityresolutiontests.ProjectionReadingAdversarialSuite[0m finished: 0 failed, 0 ignored, 10 total [90m0.621s[0m
+[L14284] Test run [36mscholarchain.entityresolution.eval.MetricsSuite[0m started
+[L14285] [32mscholarchain.entityresolution.eval.MetricsSuite[0m: finished [90m0.013s[0m
+[L14286] Test run [36mscholarchain.entityresolution.eval.MetricsSuite[0m finished: 0 failed, 0 ignored, 9 total [90m0.013s[0m
+[L14287] Test run [36mscholarchain.entityresolution.review.QueueBuilderSuite[0m started
+[L14288] [32mscholarchain.entityresolution.review.QueueBuilderSuite[0m: finished [90m0.375s[0m
+[L14289] Test run [36mscholarchain.entityresolution.review.QueueBuilderSuite[0m finished: 0 failed, 0 ignored, 20 total [90m0.375s[0m
+[L14290] Test run [36mscholarchain.entityresolutiontests.MissingEvidenceSuite[0m started
+[L14291] [32mscholarchain.entityresolutiontests.MissingEvidenceSuite[0m: finished [90m0.021s[0m
+[L14292] Test run [36mscholarchain.entityresolutiontests.MissingEvidenceSuite[0m finished: 0 failed, 0 ignored, 7 total [90m0.021s[0m
+[L14293] Test run [36mscholarchain.entityresolutiontests.ClusteringAdversarialSuite[0m started
+[L14294] [32mscholarchain.entityresolutiontests.ClusteringAdversarialSuite[0m: finished [90m0.031s[0m
+[L14295] Test run [36mscholarchain.entityresolutiontests.ClusteringAdversarialSuite[0m finished: 0 failed, 0 ignored, 14 total [90m0.031s[0m
+[L14296] Test run [36mscholarchain.entityresolutiontests.LabelsEvaluationSuite[0m started
+[L14297] [32mscholarchain.entityresolutiontests.LabelsEvaluationSuite[0m: finished [90m0.057s[0m
+[L14298] Test run [36mscholarchain.entityresolutiontests.LabelsEvaluationSuite[0m finished: 0 failed, 0 ignored, 19 total [90m0.057s[0m
+[L14299] Test run [36mscholarchain.entityresolutiontests.AdjudicationAdversarialSuite[0m started
+[L14300] [32mscholarchain.entityresolutiontests.AdjudicationAdversarialSuite[0m: finished [90m0.059s[0m
+[L14301] Test run [36mscholarchain.entityresolutiontests.AdjudicationAdversarialSuite[0m finished: 0 failed, 0 ignored, 15 total [90m0.059s[0m
+[L14302] Test run [36mscholarchain.entityresolution.resolve.DblpRouteSuite[0m started
+[L14303] [32mscholarchain.entityresolution.resolve.DblpRouteSuite[0m: finished [90m0.668s[0m
+[L14304] Test run [36mscholarchain.entityresolution.resolve.DblpRouteSuite[0m finished: 0 failed, 0 ignored, 14 total [90m0.668s[0m
+[L14305] Test run [36mscholarchain.entityresolution.upstream.ProjectionSuite[0m started
+[L14306] [32mscholarchain.entityresolution.upstream.ProjectionSuite[0m: finished [90m8.511s[0m
+[L14307] Test run [36mscholarchain.entityresolution.upstream.ProjectionSuite[0m finished: 0 failed, 0 ignored, 15 total [90m8.512s[0m
+[L14308] [info] Passed: Total 717, Failed 0, Errors 0, Passed 713, Skipped 4
+[L14309] [info] markTestRun: pre-write ledger re-validation passed (sha256 8d819995251cbc9101fcff7f6f31a3275491fad316665f27f87c7925adeb4ebf)
+[L14310] [info] markTestRun: wrote <HOME>/projects/cs441-scholarchain-p9/.claude/.last-test-run
+[L14311] [success] Total time: 7276 s (02:01:16.0), completed Nov 29, 2026, 1:57:49 PM
+[L14312] [warn] In the last 7128 seconds, 14.392 (0.2%) were spent in GC. [Heap: 0.72GB free of 1.00GB, max 1.00GB] Consider increasing the JVM heap using `-Xmx` or try a different collector, e.g. `-XX:+UseG1GC`, for better performance.

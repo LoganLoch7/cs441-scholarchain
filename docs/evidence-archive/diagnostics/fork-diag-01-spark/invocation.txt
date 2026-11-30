@@ -1,0 +1,1 @@
+sbt -batch "sparkAnalytics/testOnly scholarchain.spark.CommunitiesSuite"; leg spark; JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true; XDG_RUNTIME_DIR=/tmp/p9-sbt-runtime-tqlKIpMz; watchdog cap 600s, TERM, 20s grace, KILL; dumps at fork+45 120 300 s and 510s; every diagnostic subprocess bounded by timeout -k 3

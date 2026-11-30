@@ -1,0 +1,16 @@
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true
+[info] welcome to sbt 1.13.0 (Ubuntu Java 17.0.21.1)
+[info] loading project definition from <HOME>/projects/cs441-scholarchain-p9/project/project
+[info] loading settings for project cs441-scholarchain-p9-build from ledger-shared.sbt, plugins.sbt...
+[info] loading project definition from <HOME>/projects/cs441-scholarchain-p9/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<HOME>/projects/cs441-scholarchain-p9/)
+[info] compiling 64 Scala sources to <HOME>/projects/cs441-scholarchain-p9/modules/entity-resolution/target/scala-3.3.7/test-classes ...
+[info] done compiling
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true
+Test run [36mscholarchain.entityresolution.resolve.RecordTypeAndProvisionalSuite[0m started
+[32mscholarchain.entityresolution.resolve.RecordTypeAndProvisionalSuite[0m: finished [90m0.616s[0m
+Test run [36mscholarchain.entityresolution.resolve.RecordTypeAndProvisionalSuite[0m finished: 0 failed, 0 ignored, 4 total [90m0.632s[0m
+[info] Passed: Total 4, Failed 0, Errors 0, Passed 4
+[success] Total time: 57 s, completed Nov 30, 2026, 6:07:09 AM

@@ -1,0 +1,58 @@
+{
+    "DBCluster": {
+        "AllocatedStorage": 1,
+        "AvailabilityZones": [
+            "us-east-2b",
+            "us-east-2c",
+            "us-east-2a"
+        ],
+        "BackupRetentionPeriod": 1,
+        "DBClusterIdentifier": "scholarchain-p7-storage-test",
+        "DBClusterParameterGroup": "default.neptune1.5",
+        "DBSubnetGroup": "scholarchain-p7-storage-test",
+        "Status": "available",
+        "EarliestRestorableTime": "2026-11-29T00:30:27.275000+00:00",
+        "Endpoint": "scholarchain-p7-storage-test.<RESOURCE_ID:7>.us-east-2.neptune.amazonaws.com",
+        "ReaderEndpoint": "scholarchain-p7-storage-test.<RESOURCE_ID:9>.us-east-2.neptune.amazonaws.com",
+        "MultiAZ": false,
+        "Engine": "neptune",
+        "EngineVersion": "<IP>",
+        "LatestRestorableTime": "2026-11-29T02:42:35.093000+00:00",
+        "Port": 8182,
+        "MasterUsername": "admin",
+        "PreferredBackupWindow": "05:51-06:21",
+        "PreferredMaintenanceWindow": "thu:09:51-thu:10:21",
+        "ReadReplicaIdentifiers": [],
+        "DBClusterMembers": [
+            {
+                "DBInstanceIdentifier": "scholarchain-p7-storage-test-1",
+                "IsClusterWriter": true,
+                "DBClusterParameterGroupStatus": "in-sync",
+                "PromotionTier": 0
+            }
+        ],
+        "VpcSecurityGroups": [
+            {
+                "VpcSecurityGroupId": "<RESOURCE_ID:10>",
+                "Status": "active"
+            }
+        ],
+        "HostedZoneId": "Z18MU2VX5LLW0S",
+        "StorageEncrypted": true,
+        "KmsKeyId": "arn:aws:kms:us-east-2:<ACCOUNT_ID>:<REDACTED>",
+        "DbClusterResourceId": "<RESOURCE_ID:11>",
+        "DBClusterArn": "arn:aws:rds:us-east-2:<ACCOUNT_ID>:<REDACTED>",
+        "AssociatedRoles": [
+            {
+                "RoleArn": "arn:aws:iam::<ACCOUNT_ID>:<REDACTED>",
+                "Status": "ACTIVE"
+            }
+        ],
+        "IAMDatabaseAuthenticationEnabled": true,
+        "ClusterCreateTime": "2026-11-29T00:30:07.415000+00:00",
+        "CopyTagsToSnapshot": true,
+        "DeletionProtection": true,
+        "CrossAccountClone": false,
+        "NetworkType": "IPV4"
+    }
+}

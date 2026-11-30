@@ -1,0 +1,7 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-evidence/p7-storage-plan01-20261128T233224Z-x9Xey0/apply-01/apply.log
+# original sha256: 9e54d1cda87f5d426cfee971d819f5853353b485695f5db583ef50618cd2c7d7
+# original lines: 248
+# taken: only lines matching /Plan:|Apply complete|Destroy complete|No changes/
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0065] Apply complete! Resources: 26 added, 0 changed, 0 destroyed.

@@ -1,0 +1,2 @@
+LISTEN 0      50                        0.0.0.0:46471              0.0.0.0:*     users:(("java",pid=7358,fd=347)) uid:1000 ino:25063 sk:6001 cgroup:/non-systemd <->                           
+ESTAB  0      0                       127.0.0.1:46471            127.0.0.1:46644 users:(("java",pid=7358,fd=348)) uid:1000 ino:24319 sk:6002 cgroup:/non-systemd <->                           

@@ -1,0 +1,11 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p9-2026-11-29/reports/02-deviations-and-hook-blocks.md
+# original sha256: e454778186a39c251656e987e99a30e6dd4fa0e630fd01bc2642e58b625f0b67
+# original lines: 108
+# taken: markdown sections starting with ['## Findings'] (line ranges [(10, 14)])
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0010] ## Findings
+[L0011] - **F-P9-1 (pre-existing, accepted Phase 7 code):** `modules/core/src/main/scala/scholarchain/core/port/GraphStore.scala` (last changed in 994ea00, identical in accepted main 00e109a and in 5a92f1e) is NOT formatted per scalafmt 3.11.5 + repo `.scalafmt.conf`. Earlier full checks passed because sbt-scalafmt checks incrementally (P8 log: "Checking 3 Scala sources"); a fresh worktree checks every file (orch-fmtcheckall-1.log). Consequence: a clean-checkout `sbt clean check` of accepted main would fail at scalafmtCheckAll. Fix on the provisional branch: formatting-only change by domain-engineer (disclosed). Fix on main: a human decision (part of a later accepted commit).
+[L0012] - Earlier P9 orchestrator note corrected: domain-engineer's log core-wo1-fmt-1.log was taken after new files existed, not "before the work"; the GraphStore conclusion stands on the git diff above.
+[L0013] | P9-HB-5, P9-HB-6 | night | storage-engineer | guard: word `case` inside a command substitution (two read-only exploration commands). | Not retried. Agent then read the same files with Read/plain grep - a tool switch on a read-only lookup, contrary to the brief; disclosed by the agent; recorded as DEV-P9-1 for the human. |
+[L0014] 

@@ -1,0 +1,65 @@
+7358	java	S	futex_do_wait
+7546	java	S	futex_do_wait
+7547	GC Thread#0	S	futex_do_wait
+7548	G1 Main Marker	S	futex_do_wait
+7549	G1 Conc#0	S	futex_do_wait
+7550	G1 Refine#0	S	futex_do_wait
+7551	G1 Service	S	futex_do_wait
+7552	VM Thread	S	futex_do_wait
+7553	Reference Handl	S	futex_do_wait
+7554	Finalizer	S	futex_do_wait
+7555	Signal Dispatch	S	futex_do_wait
+7556	Service Thread	S	futex_do_wait
+7557	Monitor Deflati	S	futex_do_wait
+7558	C2 CompilerThre	S	futex_do_wait
+7559	C1 CompilerThre	S	futex_do_wait
+7560	Sweeper thread	S	futex_do_wait
+7561	Notification Th	S	futex_do_wait
+7562	VM Periodic Tas	S	futex_do_wait
+7563	Common-Cleaner	S	futex_do_wait
+7566	pool-1-thread-1	S	futex_do_wait
+7567	pool-1-thread-2	S	futex_do_wait
+7569	pool-1-thread-3	S	futex_do_wait
+7570	pool-1-thread-4	S	futex_do_wait
+7571	pool-1-thread-5	S	futex_do_wait
+7573	GC Thread#1	S	futex_do_wait
+7574	GC Thread#2	S	futex_do_wait
+7575	GC Thread#3	S	futex_do_wait
+7576	GC Thread#4	S	futex_do_wait
+7577	GC Thread#5	S	futex_do_wait
+7578	GC Thread#6	S	futex_do_wait
+7579	GC Thread#7	S	futex_do_wait
+7582	process reaper 	S	do_wait
+7583	JNA Cleaner	S	futex_do_wait
+7584	boot-server-soc	S	__skb_wait_for_more_packets
+7585	G1 Conc#1	S	futex_do_wait
+7586	classloader-cac	S	futex_do_wait
+7587	sbt-command-exc	S	futex_do_wait
+7591	scala-execution	S	futex_do_wait
+7592	scala-execution	S	futex_do_wait
+7593	scala-execution	S	futex_do_wait
+7594	scala-execution	S	futex_do_wait
+7595	scala-execution	S	futex_do_wait
+7596	scala-execution	S	futex_do_wait
+7597	scala-execution	S	futex_do_wait
+7598	scala-execution	S	futex_do_wait
+7678	G1 Refine#1	S	futex_do_wait
+7679	G1 Refine#2	S	futex_do_wait
+7688	FileSystemWatch	S	poll_schedule_timeout.constprop.0
+7689	NioPathWatcher-	S	futex_do_wait
+7690	com.swoval.file	S	futex_do_wait
+7691	FileTreeReposit	S	futex_do_wait
+7692	FileSystemWatch	S	poll_schedule_timeout.constprop.0
+7693	NioPathWatcher-	S	futex_do_wait
+7731	FileSystemWatch	S	poll_schedule_timeout.constprop.0
+7732	NioPathWatcher-	S	futex_do_wait
+7733	com.swoval.file	S	futex_do_wait
+7734	FileTreeReposit	S	futex_do_wait
+7735	FileSystemWatch	S	poll_schedule_timeout.constprop.0
+7736	NioPathWatcher-	S	futex_do_wait
+7737	sbt-task-progre	S	futex_do_wait
+7741	sbt-progress-re	S	futex_do_wait
+7756	pool-15-thread-	S	futex_do_wait
+7760	Thread-1	S	wait_woken
+7763	Thread-3	S	anon_pipe_read
+7764	Thread-4	S	anon_pipe_read

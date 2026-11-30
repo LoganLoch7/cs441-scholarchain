@@ -1,0 +1,54 @@
+# EXCERPT (redacted) of <HOME>/scholarchain-recovery/p9-2026-11-29/reports/17-critical-path-to-monday.md
+# original sha256: da36f8750f45d1d59a5a07546bcdc61742fd526f9ab0a819cf3714e771810436
+# original lines: 123
+# taken: markdown sections starting with ['## 1.', '## 6.'] (line ranges [(12, 32), (94, 119)])
+# Every line below is copied verbatim from the original (then redacted); '[LNNNN]' prefixes give the original line number.
+# ---------------------------------------------------------------
+[L0012] ## 1. Which remaining steps explicitly require a full check
+[L0013] | Step | Course text | Full check required? |
+[L0014] |---|---|---|
+[L0015] | Phase 9 (in repair) | 1560 "Run sbt check and the benchmark-query suite." | **Yes.** FREEZE-02 passed (check 04). The repaired FREEZE-03 needs one. |
+[L0016] | Phase 10 REST | 1648 "Run sbt check." | **Yes** |
+[L0017] | Phase 11 adversarial and full review | 1743 "All tests pass under their declared profiles." | Effectively yes (the test-engineer final run) |
+[L0018] | Phase 12 Terraform | 1858-1870: fmt, validate, non-destructive plan; human signs the plan | No sbt; Terraform validation plus human review |
+[L0019] | Phase 13 automation | 1950 "A clean checkout can run all non-cloud validation through the documented script." | Yes, inside the script, from a clean checkout |
+[L0020] | Phase 14 deploy | 1992-1997: healthy services, digests, smoke | No sbt (deployment); human approval |
+[L0021] | Phase 15 elasticity | 2063-2068: scale-out and scale-in shown | No sbt; cloud experiment |
+[L0022] | Phase 16 evaluation | 2134-2139 | No sbt; frozen raw outputs |
+[L0023] | Phase 17 final | 2183 "`sbt clean check` succeeds from a clean checkout." | **Yes, from a clean checkout of the submitted commit** |
+[L0024] | Baseline | 2821 "The repository builds with `sbt clean check` from a clean checkout." | Yes (same run as Phase 17) |
+[L0025] 
+[L0026] **Minimum full checks still needed, under the explicit requirements:**
+[L0027] - (1) Phase 9 FREEZE-03;
+[L0028] - (2) Phase 10, after REST;
+[L0029] - (3) the final clean-checkout check of the commit to be submitted.
+[L0030] 
+[L0031] (2) and (3) can be the same run only if Phase 10 is the last code change and the human commits that exact tree. Phase 11 "all tests pass" can cite that same run if no code changes afterwards. **About 3 × 2 h = 6 h of serial machine time, at minimum.**
+[L0032] 
+[.....] (lines 33-93 omitted)
+[L0094] ## 6. Later-phase evidence after the M18-M26 audit (2026-11-29; key claims verified against the raw files)
+[L0095] **Facts that frame everything below:**
+[L0096] - **None of the M18-M26 commits is in accepted `main`.** They exist only as provisional checkpoints in the Phase 6 recovery tree and the evidence backups.
+[L0097] - **None is ratified.** The human instruction at the time was: "Keep M26 deployment/demo results as historical evidence". The Phase 7 prompt calls M26 an "unaccepted reference … Do not merge the provisional history wholesale".
+[L0098] - **The current candidate (main + provisional Phase 8 + Phase 9) contains none of it:** no REST server, no runtime, network, emr-ec2 or acm stacks, no deploy, check, rollback or smoke scripts.
+[L0099] - **So all M18-M26 evidence is HISTORICAL-ONLY.** It shows that older, unaccepted code ran. It validates nothing in the current code.
+[L0100] 
+[L0101] | Requirement | Historical evidence (unaccepted code; reusable as disclosed history or as a source to port, after review) | Valid for the current candidate | Honest status by Monday |
+[L0102] |---|---|---|---|
+[L0103] | Phase 10 REST | ECS query-api at <PROJECT_DOMAIN>, images M21-M26 (11-23/24); q04 HTTP 200 with evidence and explain GETs 200 (`E/p6-runtime-live-queries/`) | none (no REST service in the tree) | must be (re)built; minimal REST is on the plan (§5); porting M26 query-api code is possible only via owner work and review |
+[L0104] | Phase 12 Terraform | M20/M26 runtime, network, emr-ec2 and acm stacks; applied plans for phases 1-3, the resize and M22-M26; offline tf tests (c44). No security scan was run | Phase 7 storage stack only (accepted) | runtime stacks NOT in the current tree, so NOT MET unless ported and reviewed (no apply is authorized) |
+[L0105] | Phase 13 automation | script tests 77/0, 125/0, 167/0; `smoke-test.sh` **never run** | none of those scripts in the tree | NOT MET unless ported; clean-checkout validation will be shown via `sbt clean check` only |
+[L0106] | Phase 14 deploy | M26 verify 11-24 20:22Z (3 services 1/1; healthz/readyz 200); **no CloudWatch alarms configured**; smoke gate incomplete; torn down 11-24 | none | NOT MET for the current candidate (no deploy is authorized) |
+[L0107] | Phase 15 elasticity (criterion 12) | **none**: the c8 run was NOT RUN (human NO-GO 11-24); only runbook, plan and templates exist | none | **NOT MET** |
+[L0108] | Phase 16 evaluation | none from M18-M26 | Phase 5 gold set; Phase 6 invariants; Phase 9 synthetic benchmarks (exposed / held-out labelled) | partial: synthetic and gold-set only |
+[L0109] | Phase 17 release | drafts (`W/delivery/submission/r8-staging`) | reports 03/06/13-18 (drafts outside the repo) | to be written |
+[L0110] | Criterion 7 (S3 Vectors) | vectors loaded at M23 (2-dimension synthetic in Phase 7; M23 load); **q04 queried no index** | Phase 7 live Vectors 5/5 (synthetic dimension); no real embeddings | NOT MET unless live Voyage validation runs (S1-S8) |
+[L0111] | Criterion 8 (graph + vector RAG runtime) | q04: graph-only, `indexesQueried: []` | Phase 9 local workflow with SYNTHETIC vectors only | NOT MET live |
+[L0112] | Criterion 9 (LLM evidence-backed claims) | **q04 (unaccepted M26): live claude-haiku-5-5 synthesis, 8 VERIFIED / 3 PARTIAL claims with evidence IDs.** This corrects the earlier "template fallback" claim | Phase 9: scripted fake only | historical yes, current NOT MET unless the Anthropic adapter is validated live |
+[L0113] | Hadoop on EMR (criterion 3) | dry-h1a2 on EMR-on-EC2 <RESOURCE_ID:13>, step COMPLETED 11-22 (jar M19); dry-h1a1 failed | accepted Phase 4: local MapReduce, "No EMR" | historical run exists on unaccepted code; accepted status stays local-only (disclose) |
+[L0114] | Demo recordings | `<WINHOME>/Videos/Screen Recordings/441recording1-4.mp4` (11-24 14:29-15:28 CST; sha256 recorded in `reports/03` §5.1; contents not verified) | n/a | usable only with the corrected label (`reports/06`) as historical, unaccepted footage; the README requires the demo not rely only on prerecorded material |
+[L0115] 
+[L0116] **Still explicitly unmet in the current candidate:**
+[L0117] - Phase 9 institution filtering (L-F1) and full synthesis merging (L-F2).
+[L0118] - No phase after Phase 7 is accepted.
+[L0119] 
