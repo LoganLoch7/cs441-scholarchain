@@ -1,5 +1,8 @@
 # ScholarChain final report
 
+> **Final submission logistics update:** See the [submission addendum](../docs/submission-logistics-addendum.md). The final revision is tagged `submission-final-2026-11-30`; the earlier `submission-2026-11-30` tag remains the video-link revision. The human selected December 1, 2026, by 6 PM CST as the cleanup target; a current cloud inventory is still outstanding. This notice supersedes older final-revision and undecided-cleanup wording below. No implementation, phase acceptance, or cleanup execution is implied.
+
+
 > **Not a gate record.** documentation-engineer drafted this report on 2026-11-30, outside the repository, under human decision D4 option (a): drafts are written outside the repository, reviewed read-only by code-reviewer, and placed and committed by the human. code-reviewer reviewed r3 (REQUEST CHANGES); fixes applied in r4; re-review verdict APPROVE WITH MINORS (r4); minors A-C applied in r5; decisions D2(a), D3, tag/video ordering applied in r6 (re-review verdict APPROVE WITH MINORS (r7; minors applied in r8)); SHA self-reference resolved in r7; public-repository correction in r9 (orchestrator diff-checked). Nothing in it accepts, ratifies or waives anything. Every number cites its source; secondary records are marked. Where a source was not re-verified, the citation is kept and the claim is marked **(cited, not re-verified)**. Evidence from outside the repository is cited through the redacted evidence archive (`A/`, Appendix B), with its KIND; anything not archived is marked "retained privately (not in the archive)" with its original sha256.
 
 ## Status vocabulary (used in every section)

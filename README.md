@@ -1,5 +1,8 @@
 # ScholarChain
 
+> **Final submission logistics update:** See the [submission addendum](docs/submission-logistics-addendum.md). The final revision is tagged `submission-final-2026-11-30`; the earlier `submission-2026-11-30` tag remains the video-link revision. The human selected December 1, 2026, by 6 PM CST as the cleanup target; a current cloud inventory is still outstanding. This notice supersedes older final-revision and undecided-cleanup wording below. No implementation, phase acceptance, or cleanup execution is implied.
+
+
 
 
 > **Status at submission (2026-11-30)**
